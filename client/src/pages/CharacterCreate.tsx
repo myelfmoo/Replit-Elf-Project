@@ -3,16 +3,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLocation } from "wouter";
-import { Sparkles } from "lucide-react";
+import { Sparkles, User } from "lucide-react";
 import elfMascot from "@assets/generated_images/Educational_elf_mascot_character_62fa86e2.png";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 const GENDER_OPTIONS = [
-  { id: 'male', label: 'Boy', icon: '👦' },
-  { id: 'female', label: 'Girl', icon: '👧' },
-  { id: 'neutral', label: 'Neutral', icon: '🧒' },
+  { id: 'male', label: 'Boy', iconColor: 'text-blue-600', bgColor: 'bg-blue-100' },
+  { id: 'female', label: 'Girl', iconColor: 'text-pink-600', bgColor: 'bg-pink-100' },
+  { id: 'neutral', label: 'Neutral', iconColor: 'text-purple-600', bgColor: 'bg-purple-100' },
 ];
 
 const SKIN_TONES = [
@@ -24,9 +24,9 @@ const SKIN_TONES = [
 ];
 
 const OUTFITS = [
-  { id: 'default1', name: 'Classic Red & Green', emoji: '🎄' },
-  { id: 'default2', name: 'Winter Blue', emoji: '❄️' },
-  { id: 'default3', name: 'Magical Purple', emoji: '✨' },
+  { id: 'default1', name: 'Classic Red & Green', color: 'bg-red-500' },
+  { id: 'default2', name: 'Winter Blue', color: 'bg-blue-500' },
+  { id: 'default3', name: 'Magical Purple', color: 'bg-purple-500' },
 ];
 
 export default function CharacterCreate() {
@@ -87,13 +87,26 @@ export default function CharacterCreate() {
           <div className="card-3d p-8 order-2 lg:order-1">
             <div className="text-center space-y-8">
               <div className="relative">
-                <div className="character-platform w-56 h-56 mx-auto rounded-full"></div>
+                {/* 3D Platform with shadows */}
+                <div className="character-platform w-56 h-56 mx-auto rounded-full relative">
+                  <div className="absolute inset-0 bg-gradient-to-b from-gray-100 to-gray-200 rounded-full shadow-inner"></div>
+                  <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-8 bg-gray-400/30 rounded-full blur-md"></div>
+                </div>
+                
+                {/* Enhanced 3D Elf */}
                 <img 
                   src={elfMascot} 
                   alt="Elf Preview" 
-                  className="w-48 h-48 object-contain mx-auto -mt-52 relative z-10"
-                  style={{ filter: skinTone === 'tone5' ? 'brightness(0.8)' : skinTone === 'tone1' ? 'brightness(1.2)' : 'none' }}
+                  className="w-48 h-48 object-contain mx-auto -mt-52 relative z-10 transition-all duration-300"
+                  style={{ 
+                    filter: `brightness(${skinTone === 'tone5' ? '0.8' : skinTone === 'tone1' ? '1.2' : '1'}) drop-shadow(0 15px 25px rgba(0,0,0,0.3)) drop-shadow(0 8px 12px rgba(0,0,0,0.2))`,
+                  }}
                 />
+                
+                {/* Gender indicator ring */}
+                <div className={`absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full flex items-center justify-center shadow-ultra ${GENDER_OPTIONS.find(g => g.id === gender)?.bgColor}`}>
+                  <User className={`w-8 h-8 ${GENDER_OPTIONS.find(g => g.id === gender)?.iconColor}`} />
+                </div>
               </div>
               
               <div className="space-y-4">
@@ -101,11 +114,13 @@ export default function CharacterCreate() {
                   {name || 'Your Elf'}
                 </h2>
                 <div className="flex items-center justify-center gap-3 flex-wrap">
-                  <span className="text-sm font-bold px-4 py-2 bg-blue-100 text-blue-700 rounded-full shadow-subtle">
-                    {GENDER_OPTIONS.find(g => g.id === gender)?.icon} {GENDER_OPTIONS.find(g => g.id === gender)?.label}
+                  <span className={`text-sm font-bold px-4 py-2 rounded-full shadow-subtle flex items-center gap-2 ${GENDER_OPTIONS.find(g => g.id === gender)?.bgColor}`}>
+                    <User className={`w-4 h-4 ${GENDER_OPTIONS.find(g => g.id === gender)?.iconColor}`} />
+                    {GENDER_OPTIONS.find(g => g.id === gender)?.label}
                   </span>
-                  <span className="text-sm font-bold px-4 py-2 bg-green-100 text-green-700 rounded-full shadow-subtle">
-                    {OUTFITS.find(o => o.id === outfit)?.emoji} {OUTFITS.find(o => o.id === outfit)?.name}
+                  <span className="text-sm font-bold px-4 py-2 bg-green-100 text-green-700 rounded-full shadow-subtle flex items-center gap-2">
+                    <div className={`w-4 h-4 rounded-full ${OUTFITS.find(o => o.id === outfit)?.color}`}></div>
+                    {OUTFITS.find(o => o.id === outfit)?.name}
                   </span>
                 </div>
               </div>
@@ -138,13 +153,15 @@ export default function CharacterCreate() {
                   {GENDER_OPTIONS.map((option) => (
                     <label
                       key={option.id}
-                      className={`flex flex-col items-center gap-2 p-4 rounded-2xl cursor-pointer transition-all ${
-                        gender === option.id ? 'bg-blue-100 shadow-subtle scale-105' : 'bg-gray-50 hover:bg-blue-50'
+                      className={`flex flex-col items-center gap-3 p-4 rounded-2xl cursor-pointer transition-all ${
+                        gender === option.id ? `${option.bgColor} shadow-subtle scale-105` : 'bg-gray-50 hover:bg-gray-100'
                       }`}
                       data-testid={`radio-gender-${option.id}`}
                     >
                       <RadioGroupItem value={option.id} className="sr-only" />
-                      <span className="text-4xl">{option.icon}</span>
+                      <div className={`w-12 h-12 rounded-full ${option.bgColor} flex items-center justify-center shadow-md`}>
+                        <User className={`w-6 h-6 ${option.iconColor}`} />
+                      </div>
                       <span className="text-sm font-bold text-gray-900">{option.label}</span>
                     </label>
                   ))}
@@ -191,7 +208,7 @@ export default function CharacterCreate() {
                       data-testid={`radio-outfit-${o.id}`}
                     >
                       <RadioGroupItem value={o.id} className="sr-only" />
-                      <span className="text-3xl">{o.emoji}</span>
+                      <div className={`w-10 h-10 rounded-full ${o.color} shadow-md`}></div>
                       <span className="font-bold text-gray-900">{o.name}</span>
                     </label>
                   ))}

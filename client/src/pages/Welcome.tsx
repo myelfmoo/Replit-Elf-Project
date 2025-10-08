@@ -69,13 +69,39 @@ export default function Welcome() {
             {/* Right: Elf Character */}
             <div className="flex justify-center md:justify-end">
               <div className="relative">
-                <div className="absolute inset-0 bg-gradient-green rounded-full blur-3xl opacity-30 scale-110"></div>
-                <div className="relative card-3d p-8">
-                  <img 
-                    src={elfMascot} 
-                    alt="Friendly Elf Mascot" 
-                    className="w-64 h-64 md:w-80 md:h-80 object-contain animate-bounce"
-                  />
+                {/* Layered glow effects for depth */}
+                <div className="absolute inset-0 bg-gradient-to-br from-green-400/40 to-blue-400/40 rounded-full blur-3xl scale-110"></div>
+                <div className="absolute inset-0 bg-gradient-to-tl from-yellow-300/20 to-transparent rounded-full blur-2xl scale-105"></div>
+                
+                {/* 3D Card Container */}
+                <div className="relative">
+                  {/* Shadow layers for 3D depth */}
+                  <div className="absolute -inset-4 bg-gradient-to-br from-white/30 to-white/10 rounded-3xl blur-xl"></div>
+                  <div className="absolute -inset-2 bg-white/50 rounded-3xl blur-md"></div>
+                  
+                  {/* Main card with perspective */}
+                  <div className="relative bg-white rounded-3xl p-10 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.4)] transform perspective-1000">
+                    {/* Platform shadow */}
+                    <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-48 h-8 bg-gradient-to-b from-gray-300/60 to-transparent rounded-full blur-lg"></div>
+                    
+                    {/* Elf with 3D effects */}
+                    <div className="relative">
+                      <img 
+                        src={elfMascot} 
+                        alt="Friendly Elf Mascot" 
+                        className="w-64 h-64 md:w-80 md:h-80 object-contain animate-bounce relative z-10"
+                        style={{
+                          filter: 'drop-shadow(0 20px 30px rgba(0,0,0,0.25)) drop-shadow(0 10px 15px rgba(0,0,0,0.15))',
+                          transform: 'translateZ(20px)'
+                        }}
+                      />
+                    </div>
+                    
+                    {/* Sparkle accents */}
+                    <div className="absolute top-8 right-8 w-4 h-4 bg-yellow-300 rounded-full animate-pulse shadow-lg"></div>
+                    <div className="absolute top-16 left-12 w-3 h-3 bg-blue-300 rounded-full animate-pulse delay-75 shadow-md"></div>
+                    <div className="absolute bottom-20 right-12 w-2 h-2 bg-green-300 rounded-full animate-pulse delay-150 shadow-sm"></div>
+                  </div>
                 </div>
               </div>
             </div>
