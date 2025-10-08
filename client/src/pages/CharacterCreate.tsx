@@ -93,18 +93,72 @@ export default function CharacterCreate() {
                   <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-32 sm:w-40 h-6 sm:h-8 bg-gray-400/30 rounded-full blur-md"></div>
                 </div>
                 
-                {/* Enhanced 3D Elf */}
-                <img 
-                  src={elfMascot} 
-                  alt="Elf Preview" 
-                  className="w-40 h-40 sm:w-48 sm:h-48 object-contain mx-auto -mt-44 sm:-mt-52 relative z-10 transition-all duration-300"
-                  style={{ 
-                    filter: `brightness(${skinTone === 'tone5' ? '0.8' : skinTone === 'tone1' ? '1.2' : '1'}) drop-shadow(0 15px 25px rgba(0,0,0,0.3)) drop-shadow(0 8px 12px rgba(0,0,0,0.2))`,
-                  }}
-                />
+                {/* Enhanced 3D Elf with Dynamic Changes */}
+                <div className="w-40 h-40 sm:w-48 sm:h-48 mx-auto -mt-44 sm:-mt-52 relative z-10 transition-all duration-500">
+                  {/* Base elf image with skin tone filter */}
+                  <img 
+                    src={elfMascot} 
+                    alt="Elf Preview" 
+                    className="w-full h-full object-contain transition-all duration-500"
+                    style={{ 
+                      filter: `
+                        hue-rotate(${skinTone === 'tone1' ? '-10deg' : skinTone === 'tone2' ? '0deg' : skinTone === 'tone3' ? '5deg' : skinTone === 'tone4' ? '10deg' : '15deg'})
+                        saturate(${skinTone === 'tone1' ? '0.9' : skinTone === 'tone5' ? '1.3' : '1'})
+                        brightness(${skinTone === 'tone1' ? '1.15' : skinTone === 'tone2' ? '1.05' : skinTone === 'tone3' ? '0.95' : skinTone === 'tone4' ? '0.85' : '0.7'})
+                        contrast(${skinTone === 'tone5' ? '1.1' : '1'})
+                        drop-shadow(0 15px 25px rgba(0,0,0,0.3)) 
+                        drop-shadow(0 8px 12px rgba(0,0,0,0.2))
+                      `,
+                    }}
+                  />
+                  
+                  {/* Outfit color overlay on the elf's clothes */}
+                  <div 
+                    className="absolute inset-0 pointer-events-none transition-all duration-500"
+                    style={{
+                      background: outfit === 'default1' ? 'linear-gradient(135deg, rgba(220, 38, 38, 0.15) 0%, rgba(22, 163, 74, 0.15) 100%)' :
+                                  outfit === 'default2' ? 'linear-gradient(135deg, rgba(37, 99, 235, 0.2) 0%, rgba(147, 197, 253, 0.15) 100%)' :
+                                  'linear-gradient(135deg, rgba(147, 51, 234, 0.2) 0%, rgba(192, 132, 252, 0.15) 100%)',
+                      mixBlendMode: 'multiply',
+                      opacity: 0.6
+                    }}
+                  />
+                  
+                  {/* Gender-specific accessories */}
+                  {gender === 'female' && (
+                    <div className="absolute top-2 right-8 sm:right-10">
+                      {/* Hair bow */}
+                      <div className="w-8 h-8 sm:w-10 sm:h-10 relative animate-pulse">
+                        <div className="absolute inset-0 bg-pink-400 rounded-full transform rotate-45"></div>
+                        <div className="absolute inset-0 bg-pink-400 rounded-full transform -rotate-45"></div>
+                        <div className="absolute inset-x-3 inset-y-3 bg-pink-500 rounded-full shadow-lg"></div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {gender === 'male' && (
+                    <div className="absolute top-0 left-1/2 transform -translate-x-1/2">
+                      {/* Baseball cap */}
+                      <div className="relative">
+                        <div className="w-16 h-3 bg-blue-600 rounded-full shadow-lg"></div>
+                        <div className="w-12 h-6 bg-blue-600 rounded-t-full mx-auto -mt-1 shadow-md"></div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {gender === 'neutral' && (
+                    <div className="absolute -top-2 left-1/2 transform -translate-x-1/2">
+                      {/* Star accessory */}
+                      <svg width="32" height="32" viewBox="0 0 24 24" className="animate-pulse">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" 
+                              fill="#a855f7" stroke="#9333ea" strokeWidth="1"/>
+                      </svg>
+                    </div>
+                  )}
+                </div>
                 
                 {/* Gender indicator ring */}
-                <div className={`absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-14 sm:w-16 h-14 sm:h-16 rounded-full flex items-center justify-center shadow-ultra ${GENDER_OPTIONS.find(g => g.id === gender)?.bgColor}`}>
+                <div className={`absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-14 sm:w-16 h-14 sm:h-16 rounded-full flex items-center justify-center shadow-ultra transition-all duration-300 ${GENDER_OPTIONS.find(g => g.id === gender)?.bgColor}`}>
                   <User className={`w-7 sm:w-8 h-7 sm:h-8 ${GENDER_OPTIONS.find(g => g.id === gender)?.iconColor}`} />
                 </div>
               </div>
