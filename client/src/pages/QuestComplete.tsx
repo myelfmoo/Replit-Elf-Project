@@ -1,6 +1,3 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { useLocation, useParams } from "wouter";
 import { Trophy, Star, Package, Home } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -38,7 +35,6 @@ export default function QuestComplete() {
   const destinationId = params.id;
   const [, setLocation] = useLocation();
 
-  // Fetch destination info
   const { data: destination, isLoading: destLoading } = useQuery<Destination>({
     queryKey: ["/api/destinations", destinationId],
     queryFn: async () => {
@@ -51,7 +47,6 @@ export default function QuestComplete() {
     enabled: !!destinationId,
   });
 
-  // Fetch progress
   const { data: progress, isLoading: progressLoading } = useQuery<Progress>({
     queryKey: ["/api/progress", destinationId],
     queryFn: async () => {
@@ -64,17 +59,16 @@ export default function QuestComplete() {
     enabled: !!destinationId,
   });
 
-  // Fetch inventory to get the outfit details
   const { data: inventory = [] } = useQuery<InventoryItem[]>({
     queryKey: ["/api/inventory"],
   });
 
   if (destLoading || progressLoading) {
     return (
-      <div className="min-h-screen bg-gradient-success flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-green flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-white">Loading results...</p>
+          <p className="text-white font-semibold">Loading results...</p>
         </div>
       </div>
     );
@@ -82,21 +76,19 @@ export default function QuestComplete() {
 
   if (!destination || !progress) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-green flex items-center justify-center">
         <div className="text-center space-y-4">
-          <p className="text-muted-foreground">Quest data not found</p>
-          <Button onClick={() => setLocation('/dashboard')}>Back to Dashboard</Button>
+          <p className="text-white font-semibold">Quest data not found</p>
+          <button className="btn-pill-white" onClick={() => setLocation('/dashboard')}>BACK TO DASHBOARD</button>
         </div>
       </div>
     );
   }
 
-  // Find the unlocked outfit in inventory
   const unlockedOutfit = destination.unlocksOutfit
     ? inventory.find(item => item.itemId === destination.unlocksOutfit && item.source === 'destination')
     : null;
 
-  // Map outfit IDs to display names (could be from a config or database)
   const outfitNames: Record<string, { name: string; emoji: string }> = {
     'dubai_traditional': { name: 'Traditional UAE Outfit', emoji: '👘' },
     'paris_beret': { name: 'Parisian Style', emoji: '🎨' },
@@ -106,22 +98,22 @@ export default function QuestComplete() {
   const outfitInfo = destination.unlocksOutfit ? outfitNames[destination.unlocksOutfit] : null;
 
   return (
-    <div className="min-h-screen bg-gradient-success flex items-center justify-center p-4">
-      <div className="max-w-3xl w-full space-y-6 animate-in zoom-in-95 duration-500">
+    <div className="min-h-screen bg-gradient-green flex items-center justify-center p-4">
+      <div className="max-w-3xl w-full space-y-8 animate-in zoom-in-95 duration-500">
         {/* Success Header */}
-        <div className="text-center space-y-4">
+        <div className="text-center space-y-6">
           <div className="flex justify-center">
-            <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-2xl animate-bounce">
-              <Trophy className="w-12 h-12 text-chart-4" />
+            <div className="w-28 h-28 bg-white rounded-full flex items-center justify-center shadow-ultra animate-bounce">
+              <Trophy className="w-16 h-16 text-yellow-500" />
             </div>
           </div>
-          <div className="space-y-2">
-            <h1 className="text-4xl md:text-5xl font-display font-bold text-white drop-shadow-lg">
-              Quest Complete!
+          <div className="space-y-3">
+            <h1 className="text-5xl md:text-6xl font-display font-extrabold text-white drop-shadow-2xl">
+              QUEST COMPLETE!
             </h1>
-            <div className="flex items-center justify-center gap-2">
-              {destination.flag && <span className="text-3xl">{destination.flag}</span>}
-              <p className="text-xl text-white/90 font-semibold">
+            <div className="flex items-center justify-center gap-3">
+              {destination.flag && <span className="text-4xl">{destination.flag}</span>}
+              <p className="text-2xl text-white font-bold">
                 {destination.name}
               </p>
             </div>
@@ -129,88 +121,83 @@ export default function QuestComplete() {
         </div>
 
         {/* Stats Card */}
-        <Card className="border-0 shadow-2xl">
-          <CardContent className="p-8 space-y-6">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="text-center p-4 bg-primary/10 rounded-lg">
-                <div className="text-3xl font-display font-bold text-primary">
-                  {progress.currentStep}
-                </div>
-                <p className="text-sm text-muted-foreground">Questions Solved</p>
+        <div className="card-3d p-8 space-y-8">
+          <div className="grid grid-cols-2 gap-6">
+            <div className="text-center p-6 bg-blue-50 rounded-3xl">
+              <div className="text-4xl font-display font-extrabold text-blue-600">
+                {progress.currentStep}
               </div>
-              <div className="text-center p-4 bg-chart-3/10 rounded-lg">
-                <div className="text-3xl font-display font-bold text-chart-3">
-                  {progress.attemptsCount}
+              <p className="text-sm font-bold text-gray-700 mt-2">Questions Solved</p>
+            </div>
+            <div className="text-center p-6 bg-green-50 rounded-3xl">
+              <div className="text-4xl font-display font-extrabold text-green-600">
+                {progress.attemptsCount}
+              </div>
+              <p className="text-sm font-bold text-gray-700 mt-2">Total Attempts</p>
+            </div>
+          </div>
+
+          {/* Unlocked Outfit */}
+          {unlockedOutfit && outfitInfo && (
+            <div className="bg-yellow-50 rounded-3xl p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 px-4 py-2 bg-yellow-400 text-yellow-900 rounded-full font-bold">
+                  <Star className="w-4 h-4" />
+                  NEW OUTFIT UNLOCKED!
                 </div>
-                <p className="text-sm text-muted-foreground">Total Attempts</p>
+                <span className="text-5xl">{outfitInfo.emoji}</span>
+              </div>
+              <div>
+                <h3 className="font-display font-extrabold text-2xl text-gray-900">
+                  {outfitInfo.name}
+                </h3>
+                <p className="text-sm text-gray-600 font-semibold mt-1">
+                  Added to your inventory
+                </p>
               </div>
             </div>
+          )}
 
-            {/* Unlocked Outfit */}
-            {unlockedOutfit && outfitInfo && (
-              <div className="border-2 border-primary/30 bg-primary/5 rounded-lg p-6 space-y-3">
-                <div className="flex items-center justify-between">
-                  <Badge className="gap-1">
-                    <Star className="w-3 h-3" />
-                    New Outfit Unlocked!
-                  </Badge>
-                  <span className="text-4xl">{outfitInfo.emoji}</span>
-                </div>
-                <div>
-                  <h3 className="font-display font-semibold text-lg">
-                    {outfitInfo.name}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Added to your inventory
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Fun Facts */}
-            {destination.funFacts && destination.funFacts.length > 0 && (
+          {/* Fun Facts */}
+          {destination.funFacts && destination.funFacts.length > 0 && (
+            <div className="space-y-4">
+              <h3 className="font-display font-extrabold text-xl text-gray-900 flex items-center gap-2">
+                <Star className="w-6 h-6 text-yellow-500" />
+                DID YOU KNOW?
+              </h3>
               <div className="space-y-3">
-                <h3 className="font-display font-semibold text-lg flex items-center gap-2">
-                  <Star className="w-5 h-5 text-chart-4" />
-                  Did You Know?
-                </h3>
-                <div className="space-y-2">
-                  {destination.funFacts.map((fact, index) => (
-                    <div 
-                      key={index}
-                      className="bg-muted/50 p-3 rounded-lg text-sm animate-in fade-in-50 slide-in-from-left-5"
-                      style={{ animationDelay: `${index * 100}ms` }}
-                    >
-                      <span className="font-character">{fact}</span>
-                    </div>
-                  ))}
-                </div>
+                {destination.funFacts.map((fact, index) => (
+                  <div 
+                    key={index}
+                    className="bg-blue-50 p-4 rounded-2xl animate-in fade-in-50 slide-in-from-left-5"
+                    style={{ animationDelay: `${index * 100}ms` }}
+                  >
+                    <span className="font-character text-gray-800">{fact}</span>
+                  </div>
+                ))}
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </div>
+          )}
+        </div>
 
         {/* Action Buttons */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Button 
-            size="lg"
-            variant="outline"
-            className="h-14 bg-white font-display font-semibold"
+          <button
+            className="btn-pill bg-white text-gray-900 flex items-center justify-center gap-2 text-lg"
             onClick={() => setLocation('/inventory')}
             data-testid="button-view-inventory"
           >
-            <Package className="mr-2 w-5 h-5" />
-            View Outfit
-          </Button>
-          <Button 
-            size="lg"
-            className="h-14 bg-white text-primary hover:bg-white/90 font-display font-semibold"
+            <Package className="w-5 h-5" />
+            VIEW OUTFIT
+          </button>
+          <button
+            className="btn-pill bg-yellow-400 text-gray-900 flex items-center justify-center gap-2 text-lg hover:bg-yellow-500"
             onClick={() => setLocation('/dashboard')}
             data-testid="button-back-home"
           >
-            <Home className="mr-2 w-5 h-5" />
-            Back Home
-          </Button>
+            <Home className="w-5 h-5" />
+            BACK HOME
+          </button>
         </div>
       </div>
     </div>

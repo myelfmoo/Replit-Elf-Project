@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
-import { ArrowLeft, MapPin, Compass, HelpCircle } from "lucide-react";
+import { ArrowLeft, MapPin, Compass, Lock } from "lucide-react";
 import globeIcon from "@assets/generated_images/Interactive_3D_globe_icon_69996f40.png";
 import { useQuery } from "@tanstack/react-query";
 
@@ -32,12 +30,10 @@ export default function Globe() {
   const [, setLocation] = useLocation();
   const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
 
-  // Fetch destinations
   const { data: destinations = [], isLoading: destinationsLoading } = useQuery<Destination[]>({
     queryKey: ["/api/destinations"],
   });
 
-  // Fetch user progress
   const { data: progress = [], isLoading: progressLoading } = useQuery<Progress[]>({
     queryKey: ["/api/progress"],
   });
@@ -52,25 +48,19 @@ export default function Globe() {
     }
   };
 
-  // Create a map of progress by destinationId for quick lookup
   const progressMap = progress.reduce((acc, p) => {
     acc[p.destinationId] = p;
     return acc;
   }, {} as Record<string, Progress>);
 
-  // Determine which destinations are locked
-  // First destination is always unlocked
-  // Subsequent destinations unlock after previous is completed
   const destinationsWithStatus = destinations.map((dest, index) => {
     const destProgress = progressMap[dest.id];
     const completed = destProgress?.completed || false;
     
-    // First destination is always unlocked
     if (index === 0) {
       return { ...dest, completed, locked: false };
     }
     
-    // Check if previous destination is completed
     const prevDest = destinations[index - 1];
     const prevProgress = progressMap[prevDest?.id];
     const locked = !prevProgress?.completed;
@@ -82,146 +72,146 @@ export default function Globe() {
 
   if (destinationsLoading || progressLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-sky flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-muted-foreground">Loading destinations...</p>
+          <div className="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-white font-semibold">Loading destinations...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-sky">
       {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur sticky top-0 z-10">
+      <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Button 
-            variant="ghost" 
+          <button
+            className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-full font-semibold transition-all flex items-center gap-2"
             onClick={() => setLocation('/dashboard')}
             data-testid="button-back-to-dashboard"
           >
-            <ArrowLeft className="mr-2 w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
             Back
-          </Button>
-          <h1 className="font-display font-bold text-xl">Find Your Elf</h1>
-          <div className="w-20" /> {/* Spacer */}
+          </button>
+          <h1 className="font-display font-extrabold text-xl text-white">FIND YOUR ELF</h1>
+          <div className="w-24" />
         </div>
       </header>
 
       <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-8">
         {/* Globe Display */}
-        <Card className="border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-chart-2/5">
-          <CardContent className="p-8 md:p-12">
-            <div className="relative">
-              {/* Globe Image */}
-              <div className="flex justify-center mb-6">
-                <div className="relative">
-                  <img 
-                    src={globeIcon} 
-                    alt="Interactive Globe" 
-                    className="w-64 h-64 md:w-80 md:h-80 object-contain animate-pulse"
-                  />
-                  {/* Destination Pins Overlay */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="relative w-full h-full">
-                      <MapPin className="w-6 h-6 text-chart-4 absolute top-1/3 left-1/4 animate-bounce" />
-                      <MapPin className="w-6 h-6 text-chart-3 absolute top-1/2 right-1/3 animate-bounce delay-100" />
-                      <MapPin className="w-6 h-6 text-primary absolute bottom-1/3 left-1/2 animate-bounce delay-200" />
-                    </div>
+        <div className="card-3d p-10 text-center">
+          <div className="relative">
+            <div className="flex justify-center mb-8">
+              <div className="relative">
+                <img 
+                  src={globeIcon} 
+                  alt="Interactive Globe" 
+                  className="w-64 h-64 md:w-80 md:h-80 object-contain"
+                />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="relative w-full h-full">
+                    <MapPin className="w-8 h-8 text-red-500 absolute top-1/3 left-1/4 animate-bounce" />
+                    <MapPin className="w-8 h-8 text-green-500 absolute top-1/2 right-1/3 animate-bounce" style={{ animationDelay: '0.1s' }} />
+                    <MapPin className="w-8 h-8 text-blue-500 absolute bottom-1/3 left-1/2 animate-bounce" style={{ animationDelay: '0.2s' }} />
                   </div>
                 </div>
               </div>
-
-              {/* Hint */}
-              <div className="text-center space-y-2">
-                <div className="flex items-center justify-center gap-2">
-                  <Compass className="w-5 h-5 text-primary" />
-                  <h2 className="text-xl md:text-2xl font-display font-bold">
-                    Where is your elf hiding?
-                  </h2>
-                </div>
-                <p className="text-muted-foreground">
-                  Select a destination below to start your adventure
-                </p>
-              </div>
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Destinations List */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-center gap-3">
+                <Compass className="w-6 h-6 text-blue-600" />
+                <h2 className="text-2xl md:text-3xl font-display font-extrabold text-gray-900">
+                  WHERE IS YOUR ELF HIDING?
+                </h2>
+              </div>
+              <p className="text-gray-600 font-semibold">
+                Select a destination below to start your adventure
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Destinations Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {destinationsWithStatus.map((dest) => (
-            <Card
+            <button
               key={dest.id}
-              className={`border-2 cursor-pointer transition-all ${
+              className={`card-3d p-6 text-left transition-all ${
                 selectedDestination === dest.id
-                  ? 'border-primary bg-primary/5 shadow-lg'
+                  ? 'ring-4 ring-blue-500 scale-105'
                   : dest.locked
-                  ? 'border-muted opacity-60'
-                  : 'border-border hover-elevate'
-              } ${dest.locked ? 'cursor-not-allowed' : ''}`}
+                  ? 'opacity-60 cursor-not-allowed'
+                  : 'hover:scale-105'
+              }`}
               onClick={() => !dest.locked && handleDestinationClick(dest.id)}
+              disabled={dest.locked}
               data-testid={`card-globe-destination-${dest.id}`}
             >
-              <CardContent className="p-6 space-y-4">
+              <div className="space-y-4">
                 <div className="flex items-start justify-between">
-                  <div className="text-4xl">{dest.flag}</div>
+                  <span className="text-5xl">{dest.flag}</span>
                   {dest.completed && (
-                    <Badge variant="default" className="text-xs">
+                    <Badge className="bg-green-500 text-white font-bold">
                       Completed
                     </Badge>
                   )}
                   {dest.locked && (
-                    <Badge variant="secondary" className="text-xs">
+                    <Badge className="bg-gray-400 text-white font-bold flex items-center gap-1">
+                      <Lock className="w-3 h-3" />
                       Locked
                     </Badge>
                   )}
                 </div>
                 
                 <div>
-                  <h3 className="font-display font-semibold text-lg mb-1">
+                  <h3 className="font-display font-bold text-xl text-gray-900">
                     {dest.name}
                   </h3>
-                  <p className="text-sm text-muted-foreground">{dest.country}</p>
+                  <p className="text-sm text-gray-600 mt-1">
+                    {dest.country}
+                  </p>
                 </div>
 
                 {!dest.locked && (
-                  <div className="pt-2 border-t">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <HelpCircle className="w-4 h-4" />
-                      <span className="font-character">Hint: {dest.greeting}</span>
-                    </div>
+                  <div className="pt-2">
+                    <p className="text-sm font-semibold text-blue-600 italic">
+                      "{dest.greeting}"
+                    </p>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </button>
           ))}
         </div>
 
-        {/* Selected Destination Action */}
+        {/* Selected Destination Details */}
         {selected && !selected.locked && (
-          <div className="fixed bottom-0 left-0 right-0 p-4 bg-card/95 backdrop-blur border-t animate-in slide-in-from-bottom-5 duration-300">
-            <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="text-3xl">{selected.flag}</div>
-                <div>
-                  <h3 className="font-semibold">{selected.name}</h3>
-                  <p className="text-xs text-muted-foreground">
-                    {selected.greeting} - Ready for an adventure?
-                  </p>
-                </div>
+          <div className="card-3d p-8 space-y-6 animate-in fade-in-50 duration-300">
+            <div className="text-center space-y-4">
+              <span className="text-6xl">{selected.flag}</span>
+              <div>
+                <h3 className="text-3xl font-display font-extrabold text-gray-900">
+                  {selected.name}
+                </h3>
+                <p className="text-gray-600 font-semibold mt-2">
+                  {selected.country}
+                </p>
               </div>
-              <Button 
-                size="lg"
-                onClick={handleStartQuest}
-                className="font-display font-semibold"
-                data-testid="button-start-quest"
-              >
-                Start Quest
-                <MapPin className="ml-2 w-5 h-5" />
-              </Button>
+              <p className="text-lg font-semibold text-blue-600 italic max-w-2xl mx-auto">
+                "{selected.greeting}"
+              </p>
             </div>
+
+            <button
+              className="btn-pill-action w-full text-xl"
+              onClick={handleStartQuest}
+              data-testid="button-start-quest"
+            >
+              START QUEST
+            </button>
           </div>
         )}
       </div>
