@@ -1,0 +1,191 @@
+// Database schema for Where's My Elf educational platform
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, integer, boolean, timestamp, json } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Users table - for authentication and profile
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull().unique(),
+  parentEmail: text("parent_email"), // For COPPA compliance
+  parentConsentDate: timestamp("parent_consent_date"),
+  parentConsentIp: text("parent_consent_ip"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Character customization options
+export const characters = pgTable("characters", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  gender: text("gender").notNull(), // 'male', 'female', 'neutral'
+  skinTone: text("skin_tone").notNull(), // 'tone1', 'tone2', 'tone3', 'tone4', 'tone5'
+  currentOutfit: text("current_outfit").notNull().default('default1'), // outfit id
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Destinations / Locations for the elf to visit
+export const destinations = pgTable("destinations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  country: text("country").notNull(),
+  latitude: text("latitude").notNull(),
+  longitude: text("longitude").notNull(),
+  greeting: text("greeting").notNull(), // Language hint e.g., "Bonjour"
+  imagePath: text("image_path"), // Image of the location
+  unlocksOutfit: text("unlocks_outfit"), // Outfit id that gets unlocked
+  order: integer("order").notNull(), // Sequence order
+});
+
+// Questions for educational content
+export const questions = pgTable("questions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  destinationId: varchar("destination_id").notNull().references(() => destinations.id, { onDelete: "cascade" }),
+  questionText: text("question_text").notNull(),
+  questionType: text("question_type").notNull(), // 'multiple_choice', 'image_id', 'video', 'math', 'hint'
+  mediaPath: text("media_path"), // Path to image or video
+  correctAnswer: text("correct_answer").notNull(),
+  options: json("options").$type<string[]>().notNull(), // Array of answer options (up to 5)
+  hintText: text("hint_text"), // Optional hint for the question
+  stepOrder: integer("step_order").notNull(), // Order within the destination (1-10)
+});
+
+// User progress tracking
+export const userProgress = pgTable("user_progress", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  destinationId: varchar("destination_id").notNull().references(() => destinations.id, { onDelete: "cascade" }),
+  currentStep: integer("current_step").notNull().default(0), // 0-10
+  completed: boolean("completed").notNull().default(false),
+  completedAt: timestamp("completed_at"),
+  attemptsCount: integer("attempts_count").notNull().default(0),
+});
+
+// Inventory system for outfits and items
+export const inventory = pgTable("inventory", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  itemId: text("item_id").notNull(), // outfit id or item id
+  itemType: text("item_type").notNull(), // 'outfit', 'accessory'
+  acquired: boolean("acquired").notNull().default(false),
+  acquiredAt: timestamp("acquired_at"),
+  source: text("source").notNull(), // 'default', 'destination', 'purchase'
+});
+
+// Virtual store items
+export const storeItems = pgTable("store_items", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  itemId: text("item_id").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  itemType: text("item_type").notNull(), // 'outfit', 'accessory'
+  price: integer("price").notNull(), // In app currency or cents
+  imagePath: text("image_path"),
+  available: boolean("available").notNull().default(true),
+});
+
+// Relations
+export const usersRelations = relations(users, ({ one, many }) => ({
+  character: one(characters),
+  progress: many(userProgress),
+  inventory: many(inventory),
+}));
+
+export const charactersRelations = relations(characters, ({ one }) => ({
+  user: one(users, {
+    fields: [characters.userId],
+    references: [users.id],
+  }),
+}));
+
+export const destinationsRelations = relations(destinations, ({ many }) => ({
+  questions: many(questions),
+  progress: many(userProgress),
+}));
+
+export const questionsRelations = relations(questions, ({ one }) => ({
+  destination: one(destinations, {
+    fields: [questions.destinationId],
+    references: [destinations.id],
+  }),
+}));
+
+export const userProgressRelations = relations(userProgress, ({ one }) => ({
+  user: one(users, {
+    fields: [userProgress.userId],
+    references: [users.id],
+  }),
+  destination: one(destinations, {
+    fields: [userProgress.destinationId],
+    references: [destinations.id],
+  }),
+}));
+
+export const inventoryRelations = relations(inventory, ({ one }) => ({
+  user: one(users, {
+    fields: [inventory.userId],
+    references: [users.id],
+  }),
+}));
+
+// Insert schemas for Zod validation
+export const insertUserSchema = createInsertSchema(users).pick({
+  email: true,
+  parentEmail: true,
+});
+
+export const insertCharacterSchema = createInsertSchema(characters).omit({
+  id: true,
+  createdAt: true,
+}).extend({
+  name: z.string().min(1).max(50),
+  gender: z.enum(['male', 'female', 'neutral']),
+  skinTone: z.enum(['tone1', 'tone2', 'tone3', 'tone4', 'tone5']),
+  currentOutfit: z.string(),
+});
+
+export const insertDestinationSchema = createInsertSchema(destinations).omit({
+  id: true,
+});
+
+export const insertQuestionSchema = createInsertSchema(questions).omit({
+  id: true,
+});
+
+export const insertProgressSchema = createInsertSchema(userProgress).omit({
+  id: true,
+  completedAt: true,
+});
+
+export const insertInventorySchema = createInsertSchema(inventory).omit({
+  id: true,
+  acquiredAt: true,
+});
+
+export const insertStoreItemSchema = createInsertSchema(storeItems).omit({
+  id: true,
+});
+
+// Type exports
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type Character = typeof characters.$inferSelect;
+export type InsertCharacter = z.infer<typeof insertCharacterSchema>;
+
+export type Destination = typeof destinations.$inferSelect;
+export type InsertDestination = z.infer<typeof insertDestinationSchema>;
+
+export type Question = typeof questions.$inferSelect;
+export type InsertQuestion = z.infer<typeof insertQuestionSchema>;
+
+export type UserProgress = typeof userProgress.$inferSelect;
+export type InsertUserProgress = z.infer<typeof insertProgressSchema>;
+
+export type Inventory = typeof inventory.$inferSelect;
+export type InsertInventory = z.infer<typeof insertInventorySchema>;
+
+export type StoreItem = typeof storeItems.$inferSelect;
+export type InsertStoreItem = z.infer<typeof insertStoreItemSchema>;

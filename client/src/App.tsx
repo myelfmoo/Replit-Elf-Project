@@ -1,0 +1,49 @@
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import NotFound from "@/pages/not-found";
+import Welcome from "@/pages/Welcome";
+import CoppaConsent from "@/pages/CoppaConsent";
+import Auth from "@/pages/Auth";
+import CharacterCreate from "@/pages/CharacterCreate";
+import Dashboard from "@/pages/Dashboard";
+import Globe from "@/pages/Globe";
+import Quest from "@/pages/Quest";
+import QuestComplete from "@/pages/QuestComplete";
+import Inventory from "@/pages/Inventory";
+import Store from "@/pages/Store";
+import Loading from "@/pages/Loading";
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Welcome} />
+      <Route path="/coppa-consent" component={CoppaConsent} />
+      <Route path="/auth" component={Auth} />
+      <Route path="/character-create" component={CharacterCreate} />
+      <Route path="/dashboard" component={Dashboard} />
+      <Route path="/globe" component={Globe} />
+      <Route path="/quest/:id" component={Quest} />
+      <Route path="/quest-complete/:id" component={QuestComplete} />
+      <Route path="/inventory" component={Inventory} />
+      <Route path="/store" component={Store} />
+      <Route path="/loading" component={Loading} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Router />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

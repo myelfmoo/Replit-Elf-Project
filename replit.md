@@ -1,0 +1,225 @@
+# Where's My Elf? - Educational Adventure Platform
+
+## Project Overview
+An interactive educational mobile-first web application where children find their animated elf character around the world by completing geography and culture-based learning challenges. The app features COPPA-compliant authentication, character customization, a 3D globe interface, quest-based learning, and a virtual store system.
+
+## Architecture
+
+### Frontend Stack
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter (lightweight React router)
+- **Styling**: Tailwind CSS + Shadcn UI components
+- **State Management**: TanStack Query (React Query v5) for server state
+- **Forms**: React Hook Form with Zod validation
+- **Icons**: Lucide React + React Icons (for brand logos)
+
+### Backend Stack
+- **Server**: Express.js
+- **Database**: PostgreSQL (Neon)
+- **ORM**: Drizzle ORM
+- **Authentication**: Replit Auth (supports Google, Apple, Facebook, Email/Password)
+- **File Storage**: Replit Object Storage
+- **Session Management**: Express sessions with PostgreSQL store
+
+### Design System
+- **Primary Font**: Fredoka (display/headers) - Friendly, rounded, child-appropriate
+- **Body Font**: Inter - Clean, highly readable
+- **Character Speech Font**: Comic Neue - Playful for elf dialogue
+- **Color Palette**:
+  - Magical Purple (270 75% 60%) - Primary brand color
+  - Adventure Teal (180 65% 55%) - Secondary/discovery moments
+  - Success Green (145 70% 50%) - Correct answers
+  - Gentle Coral (15 85% 65%) - Important CTAs
+
+## Key Features Implemented
+
+### Phase 1: Schema & Frontend ✓
+
+1. **Authentication Flow**
+   - COPPA-compliant consent form with 2-step process
+   - Parental email verification
+   - Multi-provider auth UI (Apple, Google, Facebook, Email)
+   - Privacy policy and terms acceptance
+
+2. **Character Creation**
+   - Customizable gender (3 options: Boy, Girl, Neutral)
+   - 5 skin tone options with visual selection
+   - 3 default starter outfits
+   - Live preview of character
+
+3. **Dashboard**
+   - Progress overview (destinations, outfits, quests)
+   - Recent adventures display
+   - Quick navigation to Globe, Inventory, Store
+
+4. **Interactive Globe**
+   - Destination selection interface
+   - Language hints for each location
+   - Locked/unlocked destination states
+   - Quest initiation
+
+5. **Quest System**
+   - Step-by-step question flow (up to 10 per destination)
+   - Multiple question types: multiple choice, math, image ID
+   - Hint system for each question
+   - Progress tracking with visual progress bar
+   - Conditional progression (correct = advance, incorrect = retry)
+
+6. **Quest Completion**
+   - Celebration screen with stats
+   - Outfit unlocking mechanism
+   - Fun facts display
+   - Navigation to inventory or dashboard
+
+7. **Inventory Management**
+   - Tabbed interface (Outfits & Accessories)
+   - Visual grid of items with lock states
+   - Equip/unequip functionality
+   - Source tracking (default, destination, purchase)
+
+8. **Virtual Store**
+   - Premium outfits and accessories
+   - Featured items section
+   - Purchase flow with coin pricing
+   - Informational content about earning coins
+
+9. **Loading Screen**
+   - Animated elf with bouncing animation
+   - Rotating educational messages
+   - Loading indicators
+
+## Database Schema
+
+### Core Tables
+- **users**: User accounts with COPPA compliance fields (parent email, consent date/IP)
+- **characters**: Elf customization (name, gender, skin tone, current outfit)
+- **destinations**: Locations around the world with coordinates, greetings, unlock rewards
+- **questions**: Educational content with multiple types, options, correct answers, hints
+- **userProgress**: Tracks completion status for each destination
+- **inventory**: User's collected outfits and accessories
+- **storeItems**: Available items for purchase
+
+### Relations
+- Users → Characters (one-to-one)
+- Users → Progress (one-to-many)
+- Users → Inventory (one-to-many)
+- Destinations → Questions (one-to-many)
+- Destinations → Progress (one-to-many)
+
+## File Structure
+```
+client/
+├── src/
+│   ├── components/
+│   │   └── ui/          # Shadcn UI components
+│   ├── pages/           # All route pages
+│   │   ├── Welcome.tsx
+│   │   ├── CoppaConsent.tsx
+│   │   ├── Auth.tsx
+│   │   ├── CharacterCreate.tsx
+│   │   ├── Dashboard.tsx
+│   │   ├── Globe.tsx
+│   │   ├── Quest.tsx
+│   │   ├── QuestComplete.tsx
+│   │   ├── Inventory.tsx
+│   │   ├── Store.tsx
+│   │   └── Loading.tsx
+│   ├── lib/
+│   │   └── queryClient.ts
+│   ├── App.tsx
+│   └── index.css
+server/
+├── db.ts               # Database connection
+├── storage.ts          # Data access layer
+├── routes.ts           # API endpoints
+└── index.ts
+shared/
+└── schema.ts           # Drizzle schema + Zod types
+```
+
+## Routes
+
+### Frontend Pages
+- `/` - Welcome landing page
+- `/coppa-consent` - COPPA compliance and parental consent
+- `/auth` - Multi-provider authentication
+- `/character-create` - Elf customization
+- `/dashboard` - Main user dashboard
+- `/globe` - Interactive globe for destination selection
+- `/quest/:id` - Educational quest gameplay
+- `/quest-complete/:id` - Quest completion celebration
+- `/inventory` - Outfit and accessory management
+- `/store` - Virtual store for purchases
+- `/loading` - Loading screen with animations
+
+### API Endpoints (To Be Implemented)
+- `POST /api/auth/*` - Authentication endpoints (via Replit Auth)
+- `POST /api/characters` - Create character
+- `GET /api/characters/:userId` - Get character
+- `PATCH /api/characters/:id` - Update character
+- `GET /api/destinations` - List all destinations
+- `GET /api/destinations/:id/questions` - Get quest questions
+- `POST /api/progress` - Update quest progress
+- `GET /api/progress/:userId` - Get user progress
+- `GET /api/inventory/:userId` - Get user inventory
+- `POST /api/inventory` - Add item to inventory
+- `GET /api/store/items` - List store items
+- `POST /api/store/purchase` - Process purchase
+
+## Development Guidelines
+
+### Design Principles
+1. **Mobile-First**: All layouts responsive and touch-friendly (min 44px targets)
+2. **Child-Safe**: Age-appropriate visuals, no dark patterns
+3. **Educational Focus**: Clear learning objectives in every quest
+4. **Accessibility**: WCAG AA compliance, proper ARIA labels, screen reader support
+5. **COPPA Compliance**: Clear parent/child interface separation
+
+### Component Patterns
+- Use Shadcn UI components consistently
+- Apply `hover-elevate` and `active-elevate-2` for interactions
+- Use `data-testid` attributes on all interactive elements
+- Follow font hierarchy (Fredoka for headers, Inter for body, Comic Neue for character speech)
+- Implement beautiful loading and error states everywhere
+
+### State Management
+- TanStack Query for all server data
+- localStorage for temporary client state (to be replaced with backend in integration)
+- Optimistic updates for character changes
+- Proper error handling and retry logic
+
+## Next Steps (Tasks 2 & 3)
+
+### Task 2: Backend Implementation
+- [ ] Set up Replit Auth with multi-provider support
+- [ ] Implement all API endpoints
+- [ ] Database migrations and seeding
+- [ ] COPPA compliance tracking (parent email verification)
+- [ ] File upload for educational content (images/videos)
+- [ ] Session management
+- [ ] IAP integration for virtual store
+
+### Task 3: Integration & Testing
+- [ ] Connect all frontend to backend APIs
+- [ ] Replace localStorage with real backend calls
+- [ ] Add comprehensive error handling
+- [ ] Implement loading states with TanStack Query
+- [ ] End-to-end testing of user journeys
+- [ ] Performance optimization
+- [ ] Final polish and bug fixes
+
+## Running the Project
+```bash
+npm run dev  # Starts both frontend (Vite) and backend (Express) on same port
+npm run db:push  # Sync database schema
+```
+
+## Environment Variables
+- `DATABASE_URL` - PostgreSQL connection string
+- `SESSION_SECRET` - Express session secret
+- `DEFAULT_OBJECT_STORAGE_BUCKET_ID` - Replit object storage bucket
+- `PUBLIC_OBJECT_SEARCH_PATHS` - Public asset paths
+- `PRIVATE_OBJECT_DIR` - Private object directory
+
+## Recent Changes
+- 2025-01-08: Phase 1 Complete - All schemas and frontend components built with exceptional visual quality following design guidelines
