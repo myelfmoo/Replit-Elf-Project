@@ -382,4 +382,65 @@
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
+
+  /* 3D Card Design System - Gradient Backgrounds */
+  .bg-gradient-ocean {
+    background: linear-gradient(to bottom, hsl(210, 90%, 35%), hsl(205, 80%, 60%));
+  }
+
+  .bg-gradient-sky {
+    background: linear-gradient(to bottom, hsl(195, 85%, 75%), hsl(200, 80%, 85%));
+  }
+
+  .bg-gradient-green {
+    background: linear-gradient(to bottom, hsl(145, 70%, 45%), hsl(150, 65%, 55%));
+  }
+
+  /* 3D Shadow System */
+  .shadow-ultra {
+    box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.3);
+  }
+
+  .shadow-elevated {
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.2);
+  }
+
+  .shadow-subtle {
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.1);
+  }
+
+  .shadow-inset-soft {
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Card with border glow effect */
+  .card-3d {
+    @apply rounded-3xl bg-white shadow-ultra;
+    border: 3px solid rgba(255, 255, 255, 0.2);
+  }
+
+  /* Pill-style input */
+  .input-pill {
+    @apply rounded-full px-6 py-4 bg-blue-50 border-2 border-blue-200;
+    @apply font-bold placeholder:text-gray-500 placeholder:uppercase;
+  }
+
+  /* Pill-style button */
+  .btn-pill {
+    @apply rounded-full px-12 py-5 font-bold uppercase shadow-elevated;
+    @apply transition-transform hover:scale-105 active:scale-95;
+  }
+
+  .btn-pill-white {
+    @apply btn-pill bg-white text-gray-900;
+  }
+
+  .btn-pill-action {
+    @apply btn-pill bg-green-500 text-white;
+  }
+
+  /* Circular platform for character */
+  .character-platform {
+    background: radial-gradient(circle at center, rgba(0, 0, 0, 0.1) 0%, transparent 70%);
+  }
 }
