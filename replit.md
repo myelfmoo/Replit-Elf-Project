@@ -21,15 +21,28 @@ An interactive educational mobile-first web application where children find thei
 - **File Storage**: Replit Object Storage
 - **Session Management**: Express sessions with PostgreSQL store
 
-### Design System
+### Design System - 3D Card-Based UI
 - **Primary Font**: Fredoka (display/headers) - Friendly, rounded, child-appropriate
-- **Body Font**: Inter - Clean, highly readable
+- **Body Font**: Inter - Clean, highly readable  
 - **Character Speech Font**: Comic Neue - Playful for elf dialogue
-- **Color Palette**:
-  - Magical Purple (270 75% 60%) - Primary brand color
-  - Adventure Teal (180 65% 55%) - Secondary/discovery moments
-  - Success Green (145 70% 50%) - Correct answers
-  - Gentle Coral (15 85% 65%) - Important CTAs
+- **Typography Enhancement**: Bold/extrabold weights, uppercase headings for playful child-friendly readability
+
+#### 3D Visual Language
+- **Gradient Backgrounds**:
+  - Ocean Gradient (#E0F4FF → #BFEBFF) - Welcome, COPPA, Auth, Globe, Store, Inventory
+  - Sky Gradient (#D4E8FF → #A8D5FF) - Dashboard, Quest pages
+  - Green Gradient (#D4F4DD → #A8E6BC) - Character Creation, Quest Completion celebrations
+  
+- **3D Card System**:
+  - `card-3d` class: White background, rounded-3xl corners, shadow-ultra depth
+  - `shadow-ultra`: 0 20px 50px rgba(0,0,0,0.3) - Maximum 3D depth
+  - `shadow-elevated`: 0 10px 30px rgba(0,0,0,0.2) - Secondary elements
+  - `shadow-subtle`: 0 4px 15px rgba(0,0,0,0.1) - Gentle depth
+
+- **Button Styles**:
+  - `btn-pill-action`: Primary CTA buttons (rounded-full, bold, uppercase)
+  - `btn-pill-white`: Secondary white pill buttons
+  - All buttons maintain hover/active states with proper elevation
 
 ## Key Features Implemented
 
@@ -231,6 +244,14 @@ npm run db:push  # Sync database schema
 - `PRIVATE_OBJECT_DIR` - Private object directory
 
 ## Recent Changes
+- 2025-10-08: **3D CARD-BASED DESIGN SYSTEM COMPLETE** - Transformed entire UI with playful, child-friendly 3D design:
+  - **Gradient Backgrounds**: Ocean (#E0F4FF→#BFEBFF), Sky (#D4E8FF→#A8D5FF), Green (#D4F4DD→#A8E6BC) gradients for thematic visual hierarchy
+  - **3D Card System**: Implemented card-3d class with shadow-ultra (20px depth), shadow-elevated, and shadow-subtle for layered UI
+  - **Pill Button Redesign**: All buttons converted to rounded-full pill style with btn-pill-action (primary) and btn-pill-white (secondary)
+  - **Typography Enhancement**: Upgraded to font-bold/extrabold weights with uppercase headings for improved child readability
+  - **Pages Updated**: Welcome, COPPA Consent, Auth, Character Creation (green gradient), Dashboard (sky), Globe, Quest, QuestComplete (green celebration), Store (ocean), Inventory (ocean)
+  - **Maintained Functionality**: All test IDs preserved, no breaking changes, full e2e test passed
+  - **Design Documentation**: Updated design_guidelines.md with comprehensive 3D design specifications
 - 2025-10-08: **COMPLETE MVP INTEGRATION** - All frontend pages now fully connected to backend APIs with real data. Tasks 4-8 complete:
   - **Globe Integration**: Fetches destinations and progress from backend, implements sequential unlocking
   - **Quest System**: Real question fetching, answer submission, sequential progression enforced by backend
