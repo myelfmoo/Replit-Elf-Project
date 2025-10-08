@@ -1,5 +1,3 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocation } from "wouter";
@@ -8,17 +6,13 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
-// Define all possible outfits with their display information
 const OUTFIT_CATALOG: Record<string, { name: string; emoji: string; locked?: boolean }> = {
-  // Default outfits
   'default1': { name: 'Classic Red & Green', emoji: '🎄' },
   'default2': { name: 'Winter Blue', emoji: '❄️' },
   'default3': { name: 'Magical Purple', emoji: '✨' },
-  // Destination outfits
   'dubai_traditional': { name: 'Traditional UAE', emoji: '👘', locked: true },
   'paris_beret': { name: 'Parisian Style', emoji: '🎨', locked: true },
   'tokyo_kimono': { name: 'Japanese Kimono', emoji: '🎎', locked: true },
-  // Store outfits (available for purchase)
   'premium1': { name: 'Galaxy Explorer', emoji: '🌌' },
   'premium2': { name: 'Ocean Diver', emoji: '🌊' },
   'premium3': { name: 'Mountain Climber', emoji: '⛰️' },
@@ -44,17 +38,14 @@ export default function Inventory() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
-  // Fetch character
   const { data: character } = useQuery<Character>({
     queryKey: ["/api/characters/me"],
   });
 
-  // Fetch inventory
   const { data: inventory = [], isLoading } = useQuery<InventoryItem[]>({
     queryKey: ["/api/inventory"],
   });
 
-  // Equip outfit mutation
   const equipOutfitMutation = useMutation({
     mutationFn: async (outfitId: string) => {
       if (!character) throw new Error("No character found");
@@ -83,11 +74,9 @@ export default function Inventory() {
     equipOutfitMutation.mutate(outfitId);
   };
 
-  // Filter outfits and accessories
   const outfitItems = inventory.filter(item => item.itemType === 'outfit');
   const accessoryItems = inventory.filter(item => item.itemType === 'accessory');
 
-  // Build display list for outfits (includes locked ones)
   const allOutfits = Object.keys(OUTFIT_CATALOG).map(outfitId => {
     const catalogItem = OUTFIT_CATALOG[outfitId];
     const inventoryItem = outfitItems.find(item => item.itemId === outfitId);
@@ -99,189 +88,178 @@ export default function Inventory() {
       acquired: !!inventoryItem,
       equipped: character?.currentOutfit === outfitId,
       source: inventoryItem?.source || 'unknown',
-      // Locked if: destination outfit not unlocked OR store/premium outfit not purchased
       locked: !inventoryItem,
     };
   });
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-ocean flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-muted-foreground">Loading your collection...</p>
+          <div className="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-white font-semibold">Loading your collection...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-ocean">
       {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur sticky top-0 z-10">
+      <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Button 
-            variant="ghost" 
+          <button
+            className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-full font-semibold transition-all flex items-center gap-2"
             onClick={() => setLocation('/dashboard')}
             data-testid="button-back-to-dashboard"
           >
-            <ArrowLeft className="mr-2 w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
             Back
-          </Button>
-          <h1 className="font-display font-bold text-xl">My Collection</h1>
-          <div className="w-20" />
+          </button>
+          <h1 className="font-display font-extrabold text-xl text-white">MY COLLECTION</h1>
+          <div className="w-24" />
         </div>
       </header>
 
       <div className="max-w-7xl mx-auto p-4 md:p-8">
         <Tabs defaultValue="outfits" className="w-full">
-          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">
-            <TabsTrigger value="outfits" className="text-base" data-testid="tab-outfits">
-              Outfits
+          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8 bg-white/90 p-2 rounded-full">
+            <TabsTrigger value="outfits" className="text-base rounded-full data-[state=active]:bg-blue-500 data-[state=active]:text-white font-bold" data-testid="tab-outfits">
+              OUTFITS
             </TabsTrigger>
-            <TabsTrigger value="accessories" className="text-base" data-testid="tab-accessories">
-              Accessories
+            <TabsTrigger value="accessories" className="text-base rounded-full data-[state=active]:bg-purple-500 data-[state=active]:text-white font-bold" data-testid="tab-accessories">
+              ACCESSORIES
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="outfits" className="space-y-6">
             {/* Stats */}
-            <Card className="border-2 border-primary/20">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-display font-semibold text-lg">Outfits Collected</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {allOutfits.filter(o => o.acquired).length} of {allOutfits.length} unlocked
-                    </p>
-                  </div>
-                  <div className="text-3xl font-display font-bold text-primary">
-                    {allOutfits.filter(o => o.acquired).length}/{allOutfits.length}
-                  </div>
+            <div className="card-3d p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-display font-extrabold text-xl text-gray-900">Outfits Collected</h3>
+                  <p className="text-sm text-gray-600 font-semibold mt-1">
+                    {allOutfits.filter(o => o.acquired).length} of {allOutfits.length} unlocked
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
+                <div className="text-4xl font-display font-extrabold text-blue-500">
+                  {allOutfits.filter(o => o.acquired).length}/{allOutfits.length}
+                </div>
+              </div>
+            </div>
 
             {/* Outfits Grid */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {allOutfits.map((outfit) => (
-                <Card
+                <button
                   key={outfit.id}
-                  className={`border-2 transition-all ${
+                  className={`card-3d p-6 space-y-4 transition-all ${
                     outfit.locked
-                      ? 'opacity-60 cursor-not-allowed border-muted'
+                      ? 'opacity-60 cursor-not-allowed'
                       : outfit.equipped
-                      ? 'border-primary bg-primary/5 shadow-lg'
-                      : 'border-border hover-elevate cursor-pointer'
+                      ? 'ring-4 ring-green-500 scale-105'
+                      : 'hover:scale-105'
                   }`}
                   onClick={() => !outfit.locked && !equipOutfitMutation.isPending && handleEquipOutfit(outfit.id)}
+                  disabled={outfit.locked}
                   data-testid={`card-outfit-${outfit.id}`}
                 >
-                  <CardContent className="p-6 space-y-4">
-                    <div className="aspect-square bg-muted/30 rounded-lg flex items-center justify-center relative">
-                      <span className="text-6xl">{outfit.emoji}</span>
-                      {outfit.locked && (
-                        <div className="absolute inset-0 bg-background/80 rounded-lg flex items-center justify-center">
-                          <Lock className="w-8 h-8 text-muted-foreground" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <h3 className="font-semibold text-sm line-clamp-1">{outfit.name}</h3>
-                      {outfit.equipped && (
-                        <Badge variant="default" className="w-full justify-center gap-1">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Equipped
-                        </Badge>
-                      )}
-                      {outfit.locked && (
-                        <Badge variant="secondary" className="w-full justify-center text-xs">
-                          Complete quest to unlock
-                        </Badge>
-                      )}
-                      {outfit.acquired && !outfit.equipped && (
-                        <Badge variant="outline" className="w-full justify-center text-xs">
-                          {outfit.source === 'default' ? 'Starter' : 'Unlocked'}
-                        </Badge>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
+                  <div className="aspect-square bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl flex items-center justify-center relative">
+                    <span className="text-6xl">{outfit.emoji}</span>
+                    {outfit.locked && (
+                      <div className="absolute inset-0 bg-gray-900/60 rounded-3xl flex items-center justify-center">
+                        <Lock className="w-10 h-10 text-white" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-sm line-clamp-1 text-gray-900">{outfit.name}</h3>
+                    {outfit.equipped && (
+                      <Badge className="w-full justify-center gap-1 bg-green-500 text-white font-bold">
+                        <CheckCircle2 className="w-3 h-3" />
+                        Equipped
+                      </Badge>
+                    )}
+                    {outfit.locked && (
+                      <Badge className="w-full justify-center text-xs bg-gray-400 text-white font-bold">
+                        Complete quest to unlock
+                      </Badge>
+                    )}
+                    {outfit.acquired && !outfit.equipped && (
+                      <Badge className="w-full justify-center text-xs bg-blue-100 text-blue-700 font-bold">
+                        {outfit.source === 'default' ? 'Starter' : 'Unlocked'}
+                      </Badge>
+                    )}
+                  </div>
+                </button>
               ))}
             </div>
           </TabsContent>
 
           <TabsContent value="accessories" className="space-y-6">
             {/* Stats */}
-            <Card className="border-2 border-chart-3/20">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-display font-semibold text-lg">Accessories Collected</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {accessoryItems.length} items owned
-                    </p>
-                  </div>
-                  <div className="text-3xl font-display font-bold text-chart-3">
-                    {accessoryItems.length}
-                  </div>
+            <div className="card-3d p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-display font-extrabold text-xl text-gray-900">Accessories Collected</h3>
+                  <p className="text-sm text-gray-600 font-semibold mt-1">
+                    {accessoryItems.length} items owned
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
+                <div className="text-4xl font-display font-extrabold text-purple-500">
+                  {accessoryItems.length}
+                </div>
+              </div>
+            </div>
 
             {/* Accessories Grid */}
             {accessoryItems.length > 0 ? (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {accessoryItems.map((accessory) => (
-                  <Card
+                  <div
                     key={accessory.id}
-                    className="border-2 border-border"
+                    className="card-3d p-6 space-y-4"
                     data-testid={`card-accessory-${accessory.itemId}`}
                   >
-                    <CardContent className="p-6 space-y-4">
-                      <div className="aspect-square bg-muted/30 rounded-lg flex items-center justify-center">
-                        <span className="text-6xl">🎁</span>
-                      </div>
-                      <div className="space-y-2">
-                        <h3 className="font-semibold text-sm line-clamp-1">{accessory.itemId}</h3>
-                        <Badge variant="outline" className="w-full justify-center text-xs">
-                          Owned
-                        </Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
+                    <div className="aspect-square bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl flex items-center justify-center">
+                      <span className="text-6xl">🎁</span>
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="font-bold text-sm line-clamp-1 text-gray-900">{accessory.itemId}</h3>
+                      <Badge className="w-full justify-center text-xs bg-purple-100 text-purple-700 font-bold">
+                        Owned
+                      </Badge>
+                    </div>
+                  </div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 text-muted-foreground">
-                <p>No accessories yet. Visit the store!</p>
+              <div className="text-center py-12">
+                <p className="text-white font-semibold">No accessories yet. Visit the store!</p>
               </div>
             )}
           </TabsContent>
         </Tabs>
 
         {/* Visit Store CTA */}
-        <Card className="mt-8 border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-chart-4/5">
-          <CardContent className="p-8 text-center space-y-4">
-            <div className="flex justify-center">
-              <Sparkles className="w-12 h-12 text-primary" />
-            </div>
-            <div>
-              <h3 className="font-display font-bold text-xl mb-2">Want More Outfits?</h3>
-              <p className="text-muted-foreground">
-                Visit the store to purchase exclusive items and accessories!
-              </p>
-            </div>
-            <Button 
-              size="lg"
-              onClick={() => setLocation('/store')}
-              className="font-display font-semibold"
-              data-testid="button-visit-store"
-            >
-              Visit Store
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="mt-8 card-3d p-10 text-center space-y-6 bg-gradient-to-br from-purple-400 to-pink-400">
+          <div className="flex justify-center">
+            <Sparkles className="w-16 h-16 text-white" />
+          </div>
+          <div>
+            <h3 className="font-display font-extrabold text-3xl text-white mb-3 drop-shadow-lg">WANT MORE OUTFITS?</h3>
+            <p className="text-xl text-white/95 font-semibold">
+              Visit the store to purchase exclusive items and accessories!
+            </p>
+          </div>
+          <button
+            className="btn-pill-action text-xl"
+            onClick={() => setLocation('/store')}
+            data-testid="button-visit-store"
+          >
+            VISIT STORE
+          </button>
+        </div>
       </div>
     </div>
   );
