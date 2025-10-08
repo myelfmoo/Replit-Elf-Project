@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLocation } from "wouter";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import elfMascot from "@assets/generated_images/Educational_elf_mascot_character_62fa86e2.png";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -72,164 +70,147 @@ export default function CharacterCreate() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-green p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 mb-4">
-            <Sparkles className="w-6 h-6 text-primary" />
-            <h1 className="text-3xl md:text-4xl font-display font-bold">Create Your Elf</h1>
-            <Sparkles className="w-6 h-6 text-primary" />
+        <div className="text-center mb-10">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <Sparkles className="w-8 h-8 text-white" />
+            <h1 className="text-4xl md:text-5xl font-display font-extrabold text-white">CREATE YOUR ELF</h1>
+            <Sparkles className="w-8 h-8 text-white" />
           </div>
-          <p className="text-muted-foreground">Design your magical companion!</p>
+          <p className="text-xl text-white/90">Design your magical companion!</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Preview Section */}
-          <Card className="border-2 order-2 lg:order-1">
-            <CardContent className="p-8">
-              <div className="text-center space-y-6">
-                <div className="w-48 h-48 mx-auto bg-primary/5 rounded-full flex items-center justify-center">
-                  <img 
-                    src={elfMascot} 
-                    alt="Elf Preview" 
-                    className="w-40 h-40 object-contain"
-                    style={{ filter: skinTone === 'tone5' ? 'brightness(0.8)' : skinTone === 'tone1' ? 'brightness(1.2)' : 'none' }}
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <h2 className="text-2xl font-display font-bold">
-                    {name || 'Your Elf'}
-                  </h2>
-                  <div className="flex items-center justify-center gap-2">
-                    <span className="text-sm px-3 py-1 bg-primary/10 text-primary rounded-full">
-                      {GENDER_OPTIONS.find(g => g.id === gender)?.icon} {GENDER_OPTIONS.find(g => g.id === gender)?.label}
-                    </span>
-                    <span className="text-sm px-3 py-1 bg-chart-2/10 text-chart-2 rounded-full">
-                      {OUTFITS.find(o => o.id === outfit)?.emoji} {OUTFITS.find(o => o.id === outfit)?.name}
-                    </span>
-                  </div>
+          <div className="card-3d p-8 order-2 lg:order-1">
+            <div className="text-center space-y-8">
+              <div className="relative">
+                <div className="character-platform w-56 h-56 mx-auto rounded-full"></div>
+                <img 
+                  src={elfMascot} 
+                  alt="Elf Preview" 
+                  className="w-48 h-48 object-contain mx-auto -mt-52 relative z-10"
+                  style={{ filter: skinTone === 'tone5' ? 'brightness(0.8)' : skinTone === 'tone1' ? 'brightness(1.2)' : 'none' }}
+                />
+              </div>
+              
+              <div className="space-y-4">
+                <h2 className="text-3xl font-display font-extrabold text-gray-900">
+                  {name || 'Your Elf'}
+                </h2>
+                <div className="flex items-center justify-center gap-3 flex-wrap">
+                  <span className="text-sm font-bold px-4 py-2 bg-blue-100 text-blue-700 rounded-full shadow-subtle">
+                    {GENDER_OPTIONS.find(g => g.id === gender)?.icon} {GENDER_OPTIONS.find(g => g.id === gender)?.label}
+                  </span>
+                  <span className="text-sm font-bold px-4 py-2 bg-green-100 text-green-700 rounded-full shadow-subtle">
+                    {OUTFITS.find(o => o.id === outfit)?.emoji} {OUTFITS.find(o => o.id === outfit)?.name}
+                  </span>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Customization Section */}
           <div className="space-y-6 order-1 lg:order-2">
             {/* Name Input */}
-            <Card>
-              <CardContent className="p-6 space-y-3">
-                <Label className="text-base font-semibold">Elf Name</Label>
-                <Input 
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your elf's name..."
-                  className="h-12 text-lg"
-                  maxLength={50}
-                  data-testid="input-elf-name"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Choose a magical name for your companion!
-                </p>
-              </CardContent>
-            </Card>
+            <div className="card-3d p-6 space-y-4">
+              <Label className="text-sm font-bold uppercase text-gray-700">Elf Name</Label>
+              <Input 
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="ENTER NAME"
+                className="input-pill h-14 text-lg text-center"
+                maxLength={50}
+                data-testid="input-elf-name"
+              />
+              <p className="text-xs text-gray-600 text-center">
+                Choose a magical name for your companion!
+              </p>
+            </div>
 
             {/* Gender Selection */}
-            <Card>
-              <CardContent className="p-6 space-y-4">
-                <Label className="text-base font-semibold">Gender Expression</Label>
-                <RadioGroup value={gender} onValueChange={setGender}>
-                  <div className="grid grid-cols-3 gap-3">
-                    {GENDER_OPTIONS.map((option) => (
-                      <label
-                        key={option.id}
-                        className={`flex flex-col items-center gap-2 p-4 border-2 rounded-lg cursor-pointer transition-all hover-elevate ${
-                          gender === option.id ? 'border-primary bg-primary/5' : 'border-border'
-                        }`}
-                        data-testid={`radio-gender-${option.id}`}
-                      >
-                        <RadioGroupItem value={option.id} className="sr-only" />
-                        <span className="text-3xl">{option.icon}</span>
-                        <span className="text-sm font-medium">{option.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </RadioGroup>
-              </CardContent>
-            </Card>
+            <div className="card-3d p-6 space-y-4">
+              <Label className="text-sm font-bold uppercase text-gray-700">Gender Expression</Label>
+              <RadioGroup value={gender} onValueChange={setGender}>
+                <div className="grid grid-cols-3 gap-3">
+                  {GENDER_OPTIONS.map((option) => (
+                    <label
+                      key={option.id}
+                      className={`flex flex-col items-center gap-2 p-4 rounded-2xl cursor-pointer transition-all ${
+                        gender === option.id ? 'bg-blue-100 shadow-subtle scale-105' : 'bg-gray-50 hover:bg-blue-50'
+                      }`}
+                      data-testid={`radio-gender-${option.id}`}
+                    >
+                      <RadioGroupItem value={option.id} className="sr-only" />
+                      <span className="text-4xl">{option.icon}</span>
+                      <span className="text-sm font-bold text-gray-900">{option.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </RadioGroup>
+            </div>
 
             {/* Skin Tone Selection */}
-            <Card>
-              <CardContent className="p-6 space-y-4">
-                <Label className="text-base font-semibold">Skin Tone</Label>
-                <RadioGroup value={skinTone} onValueChange={setSkinTone}>
-                  <div className="grid grid-cols-5 gap-3">
-                    {SKIN_TONES.map((tone) => (
-                      <label
-                        key={tone.id}
-                        className={`aspect-square border-2 rounded-lg cursor-pointer transition-all hover-elevate ${
-                          skinTone === tone.id ? 'border-primary ring-2 ring-primary ring-offset-2' : 'border-border'
-                        }`}
-                        title={tone.label}
-                        data-testid={`radio-skin-${tone.id}`}
-                      >
-                        <RadioGroupItem value={tone.id} className="sr-only" />
-                        <div 
-                          className="w-full h-full rounded-md" 
-                          style={{ backgroundColor: tone.color }}
-                        />
-                      </label>
-                    ))}
-                  </div>
-                </RadioGroup>
-              </CardContent>
-            </Card>
+            <div className="card-3d p-6 space-y-4">
+              <Label className="text-sm font-bold uppercase text-gray-700">Skin Tone</Label>
+              <RadioGroup value={skinTone} onValueChange={setSkinTone}>
+                <div className="flex justify-center gap-3">
+                  {SKIN_TONES.map((tone) => (
+                    <label
+                      key={tone.id}
+                      className={`w-14 h-14 rounded-full cursor-pointer transition-all ${
+                        skinTone === tone.id ? 'ring-4 ring-blue-500 ring-offset-2 scale-110' : 'hover:scale-105'
+                      }`}
+                      title={tone.label}
+                      data-testid={`radio-skin-${tone.id}`}
+                    >
+                      <RadioGroupItem value={tone.id} className="sr-only" />
+                      <div 
+                        className="w-full h-full rounded-full shadow-subtle" 
+                        style={{ backgroundColor: tone.color }}
+                      />
+                    </label>
+                  ))}
+                </div>
+              </RadioGroup>
+            </div>
 
             {/* Outfit Selection */}
-            <Card>
-              <CardContent className="p-6 space-y-4">
-                <Label className="text-base font-semibold">Starting Outfit</Label>
-                <RadioGroup value={outfit} onValueChange={setOutfit}>
-                  <div className="space-y-2">
-                    {OUTFITS.map((o) => (
-                      <label
-                        key={o.id}
-                        className={`flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer transition-all hover-elevate ${
-                          outfit === o.id ? 'border-primary bg-primary/5' : 'border-border'
-                        }`}
-                        data-testid={`radio-outfit-${o.id}`}
-                      >
-                        <RadioGroupItem value={o.id} className="sr-only" />
-                        <span className="text-2xl">{o.emoji}</span>
-                        <span className="font-medium">{o.name}</span>
-                      </label>
-                    ))}
-                  </div>
-                </RadioGroup>
-                <p className="text-xs text-muted-foreground">
-                  Unlock more outfits by exploring destinations!
-                </p>
-              </CardContent>
-            </Card>
+            <div className="card-3d p-6 space-y-4">
+              <Label className="text-sm font-bold uppercase text-gray-700">Starting Outfit</Label>
+              <RadioGroup value={outfit} onValueChange={setOutfit}>
+                <div className="space-y-3">
+                  {OUTFITS.map((o) => (
+                    <label
+                      key={o.id}
+                      className={`flex items-center gap-4 p-4 rounded-2xl cursor-pointer transition-all ${
+                        outfit === o.id ? 'bg-green-100 shadow-subtle scale-105' : 'bg-gray-50 hover:bg-green-50'
+                      }`}
+                      data-testid={`radio-outfit-${o.id}`}
+                    >
+                      <RadioGroupItem value={o.id} className="sr-only" />
+                      <span className="text-3xl">{o.emoji}</span>
+                      <span className="font-bold text-gray-900">{o.name}</span>
+                    </label>
+                  ))}
+                </div>
+              </RadioGroup>
+              <p className="text-xs text-gray-600 text-center">
+                Unlock more outfits by exploring destinations!
+              </p>
+            </div>
 
             {/* Create Button */}
-            <Button 
-              size="lg"
-              className="w-full h-14 text-lg font-display font-semibold"
+            <button
+              className="btn-pill-action w-full text-xl"
               onClick={handleCreate}
               disabled={!name.trim() || createCharacterMutation.isPending}
               data-testid="button-create-character"
             >
-              {createCharacterMutation.isPending ? (
-                <>Creating...</>
-              ) : (
-                <>
-                  Start Adventure
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </>
-              )}
-            </Button>
+              {createCharacterMutation.isPending ? 'CREATING...' : 'START ADVENTURE'}
+            </button>
           </div>
         </div>
       </div>

@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -14,35 +13,28 @@ export default function Dashboard() {
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
 
-  // Check if user has COPPA consent
   const needsCoppaConsent = user && !user.parentEmail;
 
-  // Check if user has a character
   const { data: character, isLoading: characterLoading, error: characterError } = useQuery({
     queryKey: ["/api/characters/me"],
     retry: false,
     enabled: !!user && !needsCoppaConsent,
   });
 
-  // Treat 404 as "no character" (not an error)
   const is404 = characterError && (characterError as Error).message.includes('404');
   const hasCharacter = !!character;
-  // Only check for character creation AFTER COPPA consent is satisfied
   const needsCharacterCreation = !needsCoppaConsent && !characterLoading && !hasCharacter && (is404 || !characterError);
 
-  // Get user progress
   const { data: progress = [] } = useQuery({
     queryKey: ["/api/progress"],
     enabled: hasCharacter,
   });
 
-  // Get user inventory
   const { data: inventory = [] } = useQuery({
     queryKey: ["/api/inventory"],
     enabled: hasCharacter,
   });
 
-  // Handle unauthorized errors (but not 404s)
   useEffect(() => {
     if (characterError && !is404 && isUnauthorizedError(characterError as Error)) {
       toast({
@@ -56,14 +48,12 @@ export default function Dashboard() {
     }
   }, [characterError, is404, toast]);
 
-  // Redirect to COPPA consent if needed
   useEffect(() => {
     if (needsCoppaConsent) {
       setLocation('/coppa-consent');
     }
   }, [needsCoppaConsent, setLocation]);
 
-  // Redirect to character creation if no character (including 404 case)
   useEffect(() => {
     if (needsCharacterCreation) {
       setLocation('/character-create');
@@ -72,184 +62,163 @@ export default function Dashboard() {
 
   if (authLoading || characterLoading || needsCoppaConsent || needsCharacterCreation) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-sky flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-muted-foreground">Loading your adventure...</p>
+          <div className="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-white font-semibold">Loading your adventure...</p>
         </div>
       </div>
     );
   }
 
   if (!hasCharacter) {
-    return null; // Will redirect to character creation
+    return null;
   }
 
   const completedDestinations = progress.filter((p: any) => p.completed).length;
   const ownedOutfits = inventory.filter((i: any) => i.itemType === 'outfit').length;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-sky">
       {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur sticky top-0 z-10">
+      <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <User className="w-5 h-5 text-muted-foreground" />
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-subtle">
+                <User className="w-5 h-5 text-blue-600" />
+              </div>
               <div>
-                <h2 className="font-display font-semibold">{character.name}</h2>
-                <p className="text-xs text-muted-foreground">{user?.email}</p>
+                <h2 className="font-display font-bold text-white">{character.name}</h2>
+                <p className="text-xs text-white/80">{user?.email}</p>
               </div>
             </div>
           </div>
           <a href="/api/logout">
-            <Button variant="ghost" size="sm" data-testid="button-logout">
-              <LogOut className="mr-2 w-4 h-4" />
+            <button className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-full font-semibold transition-all" data-testid="button-logout">
+              <LogOut className="mr-2 w-4 h-4 inline" />
               Logout
-            </Button>
+            </button>
           </a>
         </div>
       </header>
 
       <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8">
         {/* Welcome Section */}
-        <div className="space-y-2">
-          <h1 className="text-3xl md:text-4xl font-display font-bold">
-            Welcome back, {character.name}!
+        <div className="text-center space-y-3">
+          <h1 className="text-4xl md:text-5xl font-display font-extrabold text-white drop-shadow-lg">
+            WELCOME BACK, {character.name.toUpperCase()}!
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-xl text-white/90 font-semibold">
             Ready for your next adventure?
           </p>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-chart-4" />
-                Destinations Completed
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-display font-bold">{completedDestinations}</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Keep exploring the world!
-              </p>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="card-3d p-6 text-center space-y-3">
+            <div className="w-16 h-16 mx-auto bg-yellow-100 rounded-full flex items-center justify-center shadow-subtle">
+              <Trophy className="w-8 h-8 text-yellow-600" />
+            </div>
+            <div className="text-4xl font-display font-extrabold text-gray-900">{completedDestinations}</div>
+            <p className="text-sm text-gray-600 font-semibold">
+              Destinations Completed
+            </p>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium flex items-center gap-2">
-                <Package className="w-4 h-4 text-primary" />
-                Outfits Collected
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-display font-bold">{ownedOutfits}</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Unlock more by completing quests!
-              </p>
-            </CardContent>
-          </Card>
+          <div className="card-3d p-6 text-center space-y-3">
+            <div className="w-16 h-16 mx-auto bg-purple-100 rounded-full flex items-center justify-center shadow-subtle">
+              <Package className="w-8 h-8 text-purple-600" />
+            </div>
+            <div className="text-4xl font-display font-extrabold text-gray-900">{ownedOutfits}</div>
+            <p className="text-sm text-gray-600 font-semibold">
+              Outfits Collected
+            </p>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium flex items-center gap-2">
-                <Globe className="w-4 h-4 text-chart-3" />
-                Current Outfit
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Badge variant="outline" className="text-sm">
-                {character.currentOutfit || 'Default'}
-              </Badge>
-              <p className="text-xs text-muted-foreground mt-2">
-                Change in inventory
-              </p>
-            </CardContent>
-          </Card>
+          <div className="card-3d p-6 text-center space-y-3">
+            <div className="w-16 h-16 mx-auto bg-blue-100 rounded-full flex items-center justify-center shadow-subtle">
+              <Globe className="w-8 h-8 text-blue-600" />
+            </div>
+            <Badge className="text-base px-4 py-2 bg-green-100 text-green-700 font-bold">
+              {character.currentOutfit || 'Default'}
+            </Badge>
+            <p className="text-sm text-gray-600 font-semibold">
+              Current Outfit
+            </p>
+          </div>
         </div>
 
         {/* Quick Actions */}
-        <div className="space-y-4">
-          <h2 className="text-2xl font-display font-semibold">Quick Actions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card 
-              className="hover-elevate active-elevate-2 cursor-pointer"
+        <div className="space-y-6">
+          <h2 className="text-3xl font-display font-bold text-white text-center">QUICK ACTIONS</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <button
+              className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform"
               onClick={() => setLocation('/globe')}
               data-testid="card-explore-destinations"
             >
-              <CardContent className="p-6 text-center space-y-3">
-                <div className="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
-                  <Globe className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="font-display font-semibold text-lg">Explore Destinations</h3>
-                <p className="text-sm text-muted-foreground">
-                  Start a new quest around the world
-                </p>
-              </CardContent>
-            </Card>
+              <div className="w-20 h-20 mx-auto bg-blue-500 rounded-full flex items-center justify-center shadow-elevated">
+                <Globe className="w-10 h-10 text-white" />
+              </div>
+              <h3 className="font-display font-extrabold text-xl text-gray-900">EXPLORE DESTINATIONS</h3>
+              <p className="text-sm text-gray-600">
+                Start a new quest around the world
+              </p>
+            </button>
 
-            <Card 
-              className="hover-elevate active-elevate-2 cursor-pointer"
+            <button
+              className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform"
               onClick={() => setLocation('/inventory')}
               data-testid="card-my-collection"
             >
-              <CardContent className="p-6 text-center space-y-3">
-                <div className="w-16 h-16 mx-auto bg-chart-3/10 rounded-full flex items-center justify-center">
-                  <Package className="w-8 h-8 text-chart-3" />
-                </div>
-                <h3 className="font-display font-semibold text-lg">My Collection</h3>
-                <p className="text-sm text-muted-foreground">
-                  View and equip your outfits
-                </p>
-              </CardContent>
-            </Card>
+              <div className="w-20 h-20 mx-auto bg-green-500 rounded-full flex items-center justify-center shadow-elevated">
+                <Package className="w-10 h-10 text-white" />
+              </div>
+              <h3 className="font-display font-extrabold text-xl text-gray-900">MY COLLECTION</h3>
+              <p className="text-sm text-gray-600">
+                View and equip your outfits
+              </p>
+            </button>
 
-            <Card 
-              className="hover-elevate active-elevate-2 cursor-pointer"
+            <button
+              className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform"
               onClick={() => setLocation('/store')}
               data-testid="card-elf-store"
             >
-              <CardContent className="p-6 text-center space-y-3">
-                <div className="w-16 h-16 mx-auto bg-chart-4/10 rounded-full flex items-center justify-center">
-                  <Store className="w-8 h-8 text-chart-4" />
-                </div>
-                <h3 className="font-display font-semibold text-lg">Elf Store</h3>
-                <p className="text-sm text-muted-foreground">
-                  Get exclusive items and outfits
-                </p>
-              </CardContent>
-            </Card>
+              <div className="w-20 h-20 mx-auto bg-purple-500 rounded-full flex items-center justify-center shadow-elevated">
+                <Store className="w-10 h-10 text-white" />
+              </div>
+              <h3 className="font-display font-extrabold text-xl text-gray-900">ELF STORE</h3>
+              <p className="text-sm text-gray-600">
+                Get exclusive items and outfits
+              </p>
+            </button>
           </div>
         </div>
 
         {/* Recent Progress */}
         {progress.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-display font-semibold">Recent Adventures</h2>
+          <div className="space-y-6">
+            <h2 className="text-3xl font-display font-bold text-white text-center">RECENT ADVENTURES</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {progress.slice(0, 4).map((p: any) => (
-                <Card key={p.id}>
-                  <CardContent className="p-4 flex items-center justify-between">
-                    <div>
-                      <h4 className="font-semibold">Destination {p.destinationId}</h4>
-                      <p className="text-sm text-muted-foreground">
-                        Step {p.currentStep} • {p.attemptsCount} attempts
-                      </p>
-                    </div>
-                    {p.completed ? (
-                      <Badge variant="default" className="gap-1">
-                        <Trophy className="w-3 h-3" />
-                        Completed
-                      </Badge>
-                    ) : (
-                      <Badge variant="secondary">In Progress</Badge>
-                    )}
-                  </CardContent>
-                </Card>
+                <div key={p.id} className="bg-white/90 backdrop-blur rounded-2xl p-4 flex items-center justify-between shadow-subtle">
+                  <div>
+                    <h4 className="font-bold text-gray-900">Destination {p.destinationId}</h4>
+                    <p className="text-sm text-gray-600">
+                      Step {p.currentStep} • {p.attemptsCount} attempts
+                    </p>
+                  </div>
+                  {p.completed ? (
+                    <Badge className="gap-1 bg-green-500 text-white font-bold">
+                      <Trophy className="w-3 h-3" />
+                      Done
+                    </Badge>
+                  ) : (
+                    <Badge className="bg-blue-100 text-blue-700 font-bold">In Progress</Badge>
+                  )}
+                </div>
               ))}
             </div>
           </div>
