@@ -1,97 +1,84 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { SiApple, SiGoogle, SiFacebook } from "react-icons/si";
 import { Mail } from "lucide-react";
-import { useLocation } from "wouter";
 
 export default function Auth() {
-  const [, setLocation] = useLocation();
-
   const handleSocialLogin = (provider: string) => {
-    // Will be implemented with Replit Auth in backend integration
-    console.log(`Login with ${provider}`);
-    // For now, simulate login and go to character creation
-    setLocation('/character-create');
+    // Implemented with Replit Auth - redirects handled by backend
+    window.location.href = `/api/login?provider=${provider}`;
   };
 
   const handleEmailLogin = () => {
-    // Email/password flow (will be implemented in backend)
-    setLocation('/character-create');
+    // Email/password flow
+    window.location.href = '/api/login?provider=email';
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-ocean flex items-center justify-center p-4">
       <div className="max-w-md w-full">
-        <Card className="border-2">
-          <CardHeader className="space-y-2 text-center">
-            <CardTitle className="text-3xl font-display">Welcome Back!</CardTitle>
-            <CardDescription className="text-base">
-              Choose how you'd like to sign in
-            </CardDescription>
-          </CardHeader>
+        <div className="card-3d p-10">
+          {/* Header */}
+          <div className="text-center space-y-4 mb-10">
+            <h1 className="text-3xl md:text-4xl font-display font-extrabold text-gray-900">
+              LOG IN
+            </h1>
+            <p className="text-gray-600">
+              Welcome back! Please log in with your email and password.
+            </p>
+          </div>
 
-          <CardContent className="space-y-6">
-            {/* Social Login Buttons */}
-            <div className="space-y-3">
-              <Button 
-                variant="outline"
-                size="lg"
-                className="w-full h-14 text-base font-semibold border-2 hover:border-primary/50"
-                onClick={() => handleSocialLogin('apple')}
-                data-testid="button-login-apple"
-              >
-                <SiApple className="mr-3 w-5 h-5" />
-                Continue with Apple
-              </Button>
+          {/* Login Buttons */}
+          <div className="space-y-4">
+            <button
+              className="btn-pill w-full bg-black text-white hover:bg-gray-800 flex items-center justify-center gap-3"
+              onClick={() => handleSocialLogin('apple')}
+              data-testid="button-login-apple"
+            >
+              <SiApple className="w-5 h-5" />
+              Continue with Apple
+            </button>
 
-              <Button 
-                variant="outline"
-                size="lg"
-                className="w-full h-14 text-base font-semibold border-2 hover:border-primary/50"
-                onClick={() => handleSocialLogin('google')}
-                data-testid="button-login-google"
-              >
-                <SiGoogle className="mr-3 w-5 h-5" />
-                Continue with Google
-              </Button>
+            <button
+              className="btn-pill w-full bg-white text-gray-900 hover:bg-gray-50 flex items-center justify-center gap-3 border-2 border-gray-200"
+              onClick={() => handleSocialLogin('google')}
+              data-testid="button-login-google"
+            >
+              <SiGoogle className="w-5 h-5" />
+              Continue with Google
+            </button>
 
-              <Button 
-                variant="outline"
-                size="lg"
-                className="w-full h-14 text-base font-semibold border-2 hover:border-primary/50"
-                onClick={() => handleSocialLogin('facebook')}
-                data-testid="button-login-facebook"
-              >
-                <SiFacebook className="mr-3 w-5 h-5" />
-                Continue with Facebook
-              </Button>
+            <button
+              className="btn-pill w-full bg-blue-600 text-white hover:bg-blue-700 flex items-center justify-center gap-3"
+              onClick={() => handleSocialLogin('facebook')}
+              data-testid="button-login-facebook"
+            >
+              <SiFacebook className="w-5 h-5" />
+              Continue with Facebook
+            </button>
+
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t-2 border-gray-200"></div>
+              </div>
+              <div className="relative flex justify-center">
+                <span className="px-4 bg-white text-sm font-bold text-gray-500 rounded-full">OR</span>
+              </div>
             </div>
 
-            <div className="relative">
-              <Separator className="my-4" />
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-3 text-xs text-muted-foreground">
-                OR
-              </span>
-            </div>
-
-            {/* Email Login */}
-            <Button 
-              size="lg"
-              className="w-full h-14 text-base font-semibold"
+            <button
+              className="btn-pill w-full bg-blue-500 text-white hover:bg-blue-600 flex items-center justify-center gap-3"
               onClick={handleEmailLogin}
               data-testid="button-login-email"
             >
-              <Mail className="mr-3 w-5 h-5" />
+              <Mail className="w-5 h-5" />
               Continue with Email
-            </Button>
+            </button>
+          </div>
 
-            {/* Footer */}
-            <p className="text-xs text-center text-muted-foreground pt-4">
-              By continuing, you agree to our Terms of Service and Privacy Policy
-            </p>
-          </CardContent>
-        </Card>
+          {/* Footer */}
+          <p className="text-xs text-center text-gray-500 mt-8">
+            By continuing, you agree to our Terms of Service and Privacy Policy
+          </p>
+        </div>
       </div>
     </div>
   );
