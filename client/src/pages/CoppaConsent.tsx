@@ -41,10 +41,7 @@ export default function CoppaConsent() {
 
   const consentMutation = useMutation({
     mutationFn: async (data: ConsentForm) => {
-      await apiRequest("/api/user/coppa-consent", {
-        method: "POST",
-        body: JSON.stringify({ parentEmail: data.parentEmail }),
-      });
+      await apiRequest("POST", "/api/user/coppa-consent", { parentEmail: data.parentEmail });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });

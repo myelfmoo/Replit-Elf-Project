@@ -41,14 +41,11 @@ export default function CharacterCreate() {
 
   const createCharacterMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("/api/characters", {
-        method: "POST",
-        body: JSON.stringify({
-          name,
-          gender,
-          skinTone,
-          currentOutfit: outfit,
-        }),
+      const response = await apiRequest("POST", "/api/characters", {
+        name,
+        gender,
+        skinTone,
+        currentOutfit: outfit,
       });
       return response;
     },

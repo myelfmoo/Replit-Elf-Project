@@ -201,17 +201,21 @@ shared/
 - [x] Fixed session cookie for HTTP dev mode (secure only in production)
 - [x] Fixed quest progression to enforce sequential answering
 
-### Task 3: Integration & Testing (In Progress)
-- [ ] Connect all frontend to backend APIs
-- [ ] Update Welcome/Auth pages to use Replit Auth login flow
-- [ ] Implement useAuth hook throughout the app
-- [ ] Add unauthorized error handling (endpoint + page level)
-- [ ] Replace mock data with real API calls
-- [ ] Add comprehensive error handling
-- [ ] Implement loading states with TanStack Query
-- [ ] End-to-end testing of user journeys
-- [ ] Performance optimization
-- [ ] Final polish and bug fixes
+### Task 3: Integration & Testing ✓
+- [x] Connected all frontend to backend APIs
+- [x] Updated Welcome page to use Replit Auth login flow (/api/login)
+- [x] Implemented useAuth hook throughout the app
+- [x] Added unauthorized error handling (with auto-redirect to login)
+- [x] Replaced mock data with real API calls (TanStack Query)
+- [x] Added comprehensive error handling
+- [x] Implemented loading states with TanStack Query
+- [x] End-to-end testing of authentication & onboarding flow (PASSED)
+- [x] Fixed critical routing issues:
+  - COPPA and character creation routes now available to authenticated users
+  - Dashboard properly handles 404 from /api/characters/me as "no character"
+  - COPPA consent redirect properly gates character creation redirect
+  - apiRequest calls fixed (method, url, data) signature
+- [x] Verified complete user journey: login → COPPA → character creation → dashboard
 
 ## Running the Project
 ```bash
@@ -227,5 +231,6 @@ npm run db:push  # Sync database schema
 - `PRIVATE_OBJECT_DIR` - Private object directory
 
 ## Recent Changes
-- 2025-01-08: Task 2 Complete - Backend implementation with Replit Auth, all API endpoints, quest progression logic, and database seeding. Fixed critical issues: session cookie for HTTP dev mode and sequential quest progression enforcement.
-- 2025-01-08: Task 1 Complete - All schemas and frontend components built with exceptional visual quality following design guidelines
+- 2025-10-08: Task 3 Complete - Full frontend-backend integration with TanStack Query. Fixed critical routing issues (COPPA/character creation flow, 404 handling, apiRequest signature). End-to-end test PASSED for complete authentication & onboarding journey.
+- 2025-10-08: Task 2 Complete - Backend implementation with Replit Auth, all API endpoints, quest progression logic, and database seeding. Fixed critical issues: session cookie for HTTP dev mode and sequential quest progression enforcement.
+- 2025-10-08: Task 1 Complete - All schemas and frontend components built with exceptional visual quality following design guidelines
