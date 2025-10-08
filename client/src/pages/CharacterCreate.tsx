@@ -7,6 +7,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLocation } from "wouter";
 import { Sparkles, ArrowRight } from "lucide-react";
 import elfMascot from "@assets/generated_images/Educational_elf_mascot_character_62fa86e2.png";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 const GENDER_OPTIONS = [
   { id: 'male', label: 'Boy', icon: '👦' },
@@ -30,23 +33,45 @@ const OUTFITS = [
 
 export default function CharacterCreate() {
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const [name, setName] = useState("");
   const [gender, setGender] = useState("neutral");
   const [skinTone, setSkinTone] = useState("tone3");
   const [outfit, setOutfit] = useState("default1");
 
+  const createCharacterMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("/api/characters", {
+        method: "POST",
+        body: JSON.stringify({
+          name,
+          gender,
+          skinTone,
+          currentOutfit: outfit,
+        }),
+      });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/characters/me"] });
+      toast({
+        title: "Character Created! 🎉",
+        description: `Welcome to the adventure, ${name}!`,
+      });
+      setLocation('/dashboard');
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create character. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleCreate = () => {
     if (!name.trim()) return;
-    
-    // Store character data (will be saved to backend in integration phase)
-    localStorage.setItem('character', JSON.stringify({
-      name,
-      gender,
-      skinTone,
-      outfit,
-    }));
-    
-    setLocation('/dashboard');
+    createCharacterMutation.mutate();
   };
 
   return (
@@ -196,11 +221,17 @@ export default function CharacterCreate() {
               size="lg"
               className="w-full h-14 text-lg font-display font-semibold"
               onClick={handleCreate}
-              disabled={!name.trim()}
+              disabled={!name.trim() || createCharacterMutation.isPending}
               data-testid="button-create-character"
             >
-              Start Adventure
-              <ArrowRight className="ml-2 w-5 h-5" />
+              {createCharacterMutation.isPending ? (
+                <>Creating...</>
+              ) : (
+                <>
+                  Start Adventure
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </>
+              )}
             </Button>
           </div>
         </div>

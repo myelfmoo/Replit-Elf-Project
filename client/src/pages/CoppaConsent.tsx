@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useLocation } from "wouter";
 import { Shield, Mail, CheckCircle2, AlertCircle } from "lucide-react";
@@ -10,9 +9,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 const consentSchema = z.object({
-  childEmail: z.string().email("Please enter a valid email"),
   parentEmail: z.string().email("Please enter parent's valid email"),
   parentConsent: z.boolean().refine((val) => val === true, {
     message: "Parental consent is required",
@@ -27,25 +28,43 @@ type ConsentForm = z.infer<typeof consentSchema>;
 export default function CoppaConsent() {
   const [, setLocation] = useLocation();
   const [step, setStep] = useState(1);
+  const { toast } = useToast();
 
   const form = useForm<ConsentForm>({
     resolver: zodResolver(consentSchema),
     defaultValues: {
-      childEmail: "",
       parentEmail: "",
       parentConsent: false,
       privacyAccept: false,
     },
   });
 
+  const consentMutation = useMutation({
+    mutationFn: async (data: ConsentForm) => {
+      await apiRequest("/api/user/coppa-consent", {
+        method: "POST",
+        body: JSON.stringify({ parentEmail: data.parentEmail }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      toast({
+        title: "Consent Recorded ✓",
+        description: "Thank you! Now let's create your elf character.",
+      });
+      setLocation('/character-create');
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to record consent. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: ConsentForm) => {
-    // Store consent data (will be handled by backend in integration phase)
-    localStorage.setItem('pendingConsent', JSON.stringify({
-      childEmail: data.childEmail,
-      parentEmail: data.parentEmail,
-      consentDate: new Date().toISOString(),
-    }));
-    setLocation('/auth');
+    consentMutation.mutate(data);
   };
 
   return (
@@ -102,29 +121,6 @@ export default function CoppaConsent() {
 
                     <FormField
                       control={form.control}
-                      name="childEmail"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-base">Child's Email</FormLabel>
-                          <FormControl>
-                            <Input 
-                              {...field} 
-                              type="email"
-                              placeholder="child@example.com"
-                              className="h-12"
-                              data-testid="input-child-email"
-                            />
-                          </FormControl>
-                          <FormDescription>
-                            This will be used to create your child's account
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
                       name="parentEmail"
                       render={({ field }) => (
                         <FormItem>
@@ -139,7 +135,7 @@ export default function CoppaConsent() {
                             />
                           </FormControl>
                           <FormDescription>
-                            We'll send a verification email to confirm your consent
+                            We'll record your consent to create your child's account
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -151,7 +147,7 @@ export default function CoppaConsent() {
                       size="lg" 
                       className="w-full h-12"
                       onClick={() => {
-                        form.trigger(['childEmail', 'parentEmail']).then((valid) => {
+                        form.trigger(['parentEmail']).then((valid) => {
                           if (valid) setStep(2);
                         });
                       }}
@@ -249,10 +245,17 @@ export default function CoppaConsent() {
                         type="submit"
                         size="lg"
                         className="flex-1 h-12"
+                        disabled={consentMutation.isPending}
                         data-testid="button-submit-consent"
                       >
-                        <Mail className="mr-2 w-5 h-5" />
-                        Verify & Continue
+                        {consentMutation.isPending ? (
+                          <>Recording...</>
+                        ) : (
+                          <>
+                            <Mail className="mr-2 w-5 h-5" />
+                            Record Consent
+                          </>
+                        )}
                       </Button>
                     </div>
                   </div>

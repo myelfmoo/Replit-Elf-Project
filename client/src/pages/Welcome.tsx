@@ -72,14 +72,15 @@ export default function Welcome() {
 
         {/* CTA Section */}
         <div className="text-center space-y-4">
-          <Button 
-            size="lg" 
-            className="text-lg px-8 py-6 h-auto bg-white text-primary hover:bg-white/90 shadow-2xl font-display font-semibold"
-            onClick={() => setLocation('/coppa-consent')}
-            data-testid="button-get-started"
-          >
-            Start Your Adventure!
-          </Button>
+          <a href="/api/login">
+            <Button 
+              size="lg" 
+              className="text-lg px-8 py-6 h-auto bg-white text-primary hover:bg-white/90 shadow-2xl font-display font-semibold"
+              data-testid="button-get-started"
+            >
+              Start Your Adventure!
+            </Button>
+          </a>
           
           <p className="text-xs text-white/80">
             <Heart className="w-3 h-3 inline mr-1" />

@@ -1,0 +1,95 @@
+New 10.26.24 Age 3 to 4 (Test) 
+
+
+{
+  "bio": {
+    "ageGroup": "3-4",
+    "introduction": "Bonjour, young explorers! Paris is a magical city filled with beautiful buildings, yummy food, and fun music! Did you know that Paris is the capital city of France? People come from all over the world to see famous places like the Eiffel Tower, a tall tower that sparkles at night! In Paris, they speak French, and you can hear people saying 'Bonjour' to say hello. They also have delicious food like croissants and play music that makes you want to dance! Let’s learn more about this amazing city as we go on a fun adventure together!"
+  },
+  "questions": [
+    {
+      "type": "Puzzle",
+      "category": "Culture/Food/Music",
+      "question": "Which of these is a famous French food?",
+      "options": ["Croissant", "Pizza", "Burger"],
+      "answer": "Croissant",
+      "hint": "It’s a soft, flaky bread that people in Paris love to eat for breakfast!",
+      "imageSuggestion": "An elf holding a croissant with images of pizza and a burger next to it."
+    },
+    {
+      "type": "Multiple Choice",
+      "category": "Math",
+      "question": "You have 5 croissants. If you eat 2, how many croissants are left?",
+      "options": ["4", "3", "2"],
+      "answer": "3",
+      "hint": "Think about how many you have after taking 2 away.",
+      "imageSuggestion": "A plate with 5 croissants, 2 being eaten."
+    },
+    {
+      "type": "Puzzle",
+      "category": "Kids’ Hobbies",
+      "question": "What is a hobby that many children in Paris enjoy?",
+      "options": ["Playing soccer", "Coloring", "Reading books"],
+      "answer": "Playing soccer",
+      "hint": "This game is played with a ball that you kick with your feet.",
+      "imageSuggestion": "Kids playing soccer, coloring, and reading books."
+    },
+    {
+      "type": "Label/Match",
+      "category": "French Language",
+      "question": "Match the French word to its English meaning.",
+      "pairs": {
+        "Bonjour": "Hello",
+        "Merci": "Thank you",
+        "Au revoir": "Goodbye"
+      },
+      "practiceSaying": "Can you say 'Bonjour' like the people in Paris?",
+      "hint": "This is how people in Paris greet each other!",
+      "imageSuggestion": "An elf holding signs with 'Bonjour,' 'Merci,' and 'Au revoir' alongside pictures of happy, waving people."
+    },
+    {
+      "type": "Fill in the Blank",
+      "category": "History",
+      "question": "The Eiffel Tower is in ____.",
+      "answer": "Paris",
+      "hint": "This city has a tall tower that sparkles at night!",
+      "imageSuggestion": "An image of the Eiffel Tower with the word 'Paris' missing, ready to be filled in."
+    },
+    {
+      "type": "True or False",
+      "category": "Science",
+      "question": "True or False: The Seine River runs through the middle of Paris.",
+      "answer": "True",
+      "hint": "This is the big river that flows through the city of lights.",
+      "imageSuggestion": "An image of the Seine River in Paris."
+    },
+    {
+      "type": "Puzzle",
+      "category": "Toys",
+      "question": "Which toy is popular in Paris?",
+      "options": ["Soccer ball", "Doll", "Puzzle"],
+      "answer": "Soccer ball",
+      "hint": "This toy is used for playing a game where you kick the ball with your feet.",
+      "imageSuggestion": "A soccer ball, a doll, and a puzzle laid out as choices."
+    },
+    {
+      "type": "Multiple Choice",
+      "category": "Paris Flag",
+      "question": "What colors are on the flag of Paris?",
+      "options": ["Blue, White, Red", "Green, Yellow, Blue", "Red, Yellow, White"],
+      "answer": "Blue, White, Red",
+      "hint": "These are the same colors as the French flag!",
+      "imageSuggestion": "The Paris flag and the color options next to it."
+    },
+    {
+      "type": "Puzzle",
+      "category": "Music in Paris",
+      "question": "Help the elf find the type of music that is popular in Paris.",
+      "options": ["Jazz", "Rock", "Classical"],
+      "answer": "Jazz",
+      "hint": "This type of music is smooth and has lots of instruments!",
+      "imageSuggestion": "A jazz band playing music in Paris."
+    }
+  ]
+}
+
