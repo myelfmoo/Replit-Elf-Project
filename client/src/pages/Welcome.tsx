@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Globe, Sparkles, Trophy } from "lucide-react";
+import { Globe, Sparkles, Trophy, Book, MapPin, Gift, Shield, Heart, Star } from "lucide-react";
 import { useLocation } from "wouter";
 import elfMascot from "@assets/generated_images/Educational_elf_mascot_character_62fa86e2.png";
 
@@ -8,84 +8,281 @@ export default function Welcome() {
   const [, setLocation] = useLocation();
 
   return (
-    <div className="min-h-screen bg-gradient-sky flex items-center justify-center p-4 md:p-8">
-      <div className="max-w-5xl w-full space-y-12">
-        {/* Hero Section with Elf */}
-        <div className="text-center space-y-8">
-          <div className="flex justify-center">
-            <div className="relative">
-              <div className="w-40 h-40 md:w-48 md:h-48 rounded-full bg-white/40 blur-2xl absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></div>
-              <img 
-                src={elfMascot} 
-                alt="Friendly Elf Mascot" 
-                className="w-40 h-40 md:w-48 md:h-48 object-contain animate-bounce relative z-10"
-              />
+    <div className="min-h-screen bg-gradient-ocean">
+      {/* Hero Section */}
+      <div className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-blue-400/20 via-transparent to-transparent"></div>
+        
+        <div className="relative max-w-7xl mx-auto px-4 pt-12 pb-20 md:pt-20 md:pb-32">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            {/* Left: Content */}
+            <div className="space-y-6 text-white">
+              <div className="inline-block">
+                <div className="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 text-sm font-semibold flex items-center gap-2">
+                  <Globe className="w-4 h-4" />
+                  Educational Adventure Platform
+                </div>
+              </div>
+              
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-extrabold leading-tight">
+                WHERE'S MY ELF?
+              </h1>
+              
+              <p className="text-xl md:text-2xl text-white/95 leading-relaxed font-medium">
+                An interactive learning journey where kids explore the world, solve real educational challenges, and discover fascinating facts—all while finding their magical elf companion!
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                <a href="/api/login">
+                  <button
+                    className="btn-pill-white text-lg px-10 py-5 shadow-ultra hover:shadow-elevated transition-all w-full sm:w-auto"
+                    data-testid="button-get-started"
+                  >
+                    START YOUR ADVENTURE
+                  </button>
+                </a>
+                <button
+                  onClick={() => {
+                    const featuresSection = document.getElementById('features');
+                    featuresSection?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="btn-pill-action bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 text-lg px-10 py-5 transition-all w-full sm:w-auto backdrop-blur-sm"
+                  data-testid="button-learn-more"
+                >
+                  LEARN MORE
+                </button>
+              </div>
+              
+              <div className="flex items-center gap-6 pt-4">
+                <div className="flex -space-x-2">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="w-10 h-10 rounded-full bg-gradient-green border-2 border-white"></div>
+                  ))}
+                </div>
+                <div className="text-sm">
+                  <p className="font-bold">Join 1,000+ young explorers</p>
+                  <p className="text-white/80">learning every day!</p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Right: Elf Character */}
+            <div className="flex justify-center md:justify-end">
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-green rounded-full blur-3xl opacity-30 scale-110"></div>
+                <div className="relative card-3d p-8">
+                  <img 
+                    src={elfMascot} 
+                    alt="Friendly Elf Mascot" 
+                    className="w-64 h-64 md:w-80 md:h-80 object-contain animate-bounce"
+                  />
+                </div>
+              </div>
             </div>
           </div>
-          
-          <div className="space-y-4">
-            <h1 className="text-5xl md:text-6xl font-display font-extrabold text-white drop-shadow-2xl leading-tight">
-              WHERE'S MY ELF?
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-white/95 max-w-3xl mx-auto font-semibold leading-relaxed">
-              Join your magical elf on an exciting adventure around the world!
+        </div>
+      </div>
+
+      {/* Features Section */}
+      <div id="features" className="bg-gradient-sky py-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-display font-extrabold mb-4">
+              LEARNING THROUGH ADVENTURE
+            </h2>
+            <p className="text-xl text-gray-700 max-w-3xl mx-auto">
+              Combining education with excitement, Where's My Elf turns geography, history, math, and science into an unforgettable quest!
             </p>
           </div>
-        </div>
 
-        {/* CTA Button */}
-        <div className="flex justify-center">
-          <a href="/api/login" className="block">
+          <div className="grid md:grid-cols-3 gap-8 mb-12">
+            <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-ultra">
+                <Globe className="w-10 h-10 text-white" />
+              </div>
+              <h3 className="font-display font-bold text-2xl">Interactive Globe</h3>
+              <p className="text-gray-600 leading-relaxed">
+                Explore destinations worldwide on a 3D interactive globe. Each location unlocks unique educational challenges based on real geography!
+              </p>
+            </div>
+
+            <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-ultra">
+                <Book className="w-10 h-10 text-white" />
+              </div>
+              <h3 className="font-display font-bold text-2xl">Real-Time Learning</h3>
+              <p className="text-gray-600 leading-relaxed">
+                Questions powered by live educational APIs including NASA, history databases, and geography sources for fresh, accurate content!
+              </p>
+            </div>
+
+            <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center shadow-ultra">
+                <Sparkles className="w-10 h-10 text-white" />
+              </div>
+              <h3 className="font-display font-bold text-2xl">Custom Elf Character</h3>
+              <p className="text-gray-600 leading-relaxed">
+                Create a unique elf companion with personalized styles, outfits, and accessories that grow with your learning journey!
+              </p>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-ultra">
+                <Trophy className="w-10 h-10 text-white" />
+              </div>
+              <h3 className="font-display font-bold text-2xl">Unlock Rewards</h3>
+              <p className="text-gray-600 leading-relaxed">
+                Complete quests to earn coins, unlock special outfits, and collect achievements. Every answer brings new discoveries!
+              </p>
+            </div>
+
+            <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center shadow-ultra">
+                <MapPin className="w-10 h-10 text-white" />
+              </div>
+              <h3 className="font-display font-bold text-2xl">Track Progress</h3>
+              <p className="text-gray-600 leading-relaxed">
+                Watch as your child's world map fills with completed destinations, showing their growing knowledge of our planet!
+              </p>
+            </div>
+
+            <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full flex items-center justify-center shadow-ultra">
+                <Gift className="w-10 h-10 text-white" />
+              </div>
+              <h3 className="font-display font-bold text-2xl">Virtual Store</h3>
+              <p className="text-gray-600 leading-relaxed">
+                Spend earned coins on premium outfits and accessories. Learning becomes a rewarding, goal-driven experience!
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* How It Works */}
+      <div className="bg-white py-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-display font-extrabold mb-4">
+              HOW IT WORKS
+            </h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Simple steps to start your child's educational adventure
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-4 gap-8">
+            {[
+              { num: "1", title: "Create Your Elf", desc: "Choose your elf's appearance with fun customization options", icon: Sparkles, color: "from-purple-400 to-purple-600" },
+              { num: "2", title: "Pick a Destination", desc: "Explore the 3D globe and select your first adventure", icon: Globe, color: "from-blue-400 to-blue-600" },
+              { num: "3", title: "Complete Quests", desc: "Answer educational questions about geography, history, math & more", icon: Book, color: "from-green-400 to-green-600" },
+              { num: "4", title: "Earn & Unlock", desc: "Collect coins and unlock rewards as you learn", icon: Trophy, color: "from-yellow-400 to-orange-500" }
+            ].map((step, i) => (
+              <div key={i} className="text-center space-y-4">
+                <div className="relative">
+                  <div className={`w-24 h-24 mx-auto bg-gradient-to-br ${step.color} rounded-full flex items-center justify-center shadow-ultra`}>
+                    <step.icon className="w-12 h-12 text-white" />
+                  </div>
+                  <div className="absolute -top-2 -right-2 w-10 h-10 bg-white rounded-full shadow-elevated flex items-center justify-center font-display font-bold text-xl">
+                    {step.num}
+                  </div>
+                </div>
+                <h3 className="font-display font-bold text-xl">{step.title}</h3>
+                <p className="text-gray-600 text-sm leading-relaxed">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Educational Value */}
+      <div className="bg-gradient-green py-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-16 text-white">
+            <h2 className="text-4xl md:text-5xl font-display font-extrabold mb-4">
+              EDUCATIONAL EXCELLENCE
+            </h2>
+            <p className="text-xl text-white/95 max-w-3xl mx-auto">
+              Powered by trusted educational sources and designed for meaningful learning
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { icon: Star, title: "Geography", desc: "Countries, capitals, flags & cultures" },
+              { icon: Book, title: "History", desc: "Events, dates & historical facts" },
+              { icon: Sparkles, title: "Mathematics", desc: "Arithmetic & number concepts" },
+              { icon: Globe, title: "Science", desc: "Space, weather & natural world" }
+            ].map((subject, i) => (
+              <div key={i} className="card-3d p-6 text-center space-y-3 hover:scale-105 transition-transform">
+                <subject.icon className="w-12 h-12 mx-auto text-green-600" />
+                <h3 className="font-display font-bold text-lg">{subject.title}</h3>
+                <p className="text-sm text-gray-600">{subject.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Safety & Trust */}
+      <div className="bg-white py-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="card-3d p-12 text-center max-w-4xl mx-auto space-y-8">
+            <div className="w-24 h-24 mx-auto bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-ultra">
+              <Shield className="w-12 h-12 text-white" />
+            </div>
+            
+            <h2 className="text-3xl md:text-4xl font-display font-extrabold">
+              SAFE, SECURE & CHILD-FRIENDLY
+            </h2>
+            
+            <p className="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
+              We prioritize your child's safety with COPPA-compliant authentication, parental consent requirements, and age-appropriate content. No ads, no social features, just pure educational fun!
+            </p>
+
+            <div className="flex flex-wrap justify-center gap-6 pt-4">
+              <div className="flex items-center gap-2 text-gray-700">
+                <Shield className="w-5 h-5 text-green-600" />
+                <span className="font-semibold">COPPA Compliant</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-700">
+                <Heart className="w-5 h-5 text-green-600" />
+                <span className="font-semibold">Ad-Free Experience</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-700">
+                <Star className="w-5 h-5 text-green-600" />
+                <span className="font-semibold">Age-Appropriate Content</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Final CTA */}
+      <div className="bg-gradient-ocean py-20">
+        <div className="max-w-4xl mx-auto px-4 text-center text-white space-y-8">
+          <h2 className="text-4xl md:text-5xl font-display font-extrabold">
+            READY TO START EXPLORING?
+          </h2>
+          
+          <p className="text-xl text-white/95">
+            Join thousands of young learners discovering the world through play!
+          </p>
+          
+          <a href="/api/login">
             <button
-              className="btn-pill-white text-xl md:text-2xl px-16 py-6 shadow-ultra hover:shadow-elevated transition-all"
-              data-testid="button-get-started"
+              className="btn-pill-white text-xl px-16 py-6 shadow-ultra hover:shadow-elevated transition-all"
+              data-testid="button-cta-bottom"
             >
-              START ADVENTURE
+              BEGIN YOUR JOURNEY
             </button>
           </a>
-        </div>
-
-        {/* Features Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
-            <div className="w-16 h-16 mx-auto bg-blue-100 rounded-full flex items-center justify-center shadow-subtle">
-              <Globe className="w-8 h-8 text-blue-600" />
-            </div>
-            <h3 className="font-display font-bold text-xl">Explore the World</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              Travel to amazing places and discover fun facts about different countries!
-            </p>
-          </div>
-
-          <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
-            <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center shadow-subtle">
-              <Sparkles className="w-8 h-8 text-green-600" />
-            </div>
-            <h3 className="font-display font-bold text-xl">Create Your Elf</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              Design your own unique elf with different styles, colors, and outfits!
-            </p>
-          </div>
-
-          <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
-            <div className="w-16 h-16 mx-auto bg-yellow-100 rounded-full flex items-center justify-center shadow-subtle">
-              <Trophy className="w-8 h-8 text-yellow-600" />
-            </div>
-            <h3 className="font-display font-bold text-xl">Unlock Rewards</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              Complete challenges to earn special outfits and accessories!
-            </p>
-          </div>
-        </div>
-
-        {/* Safe & Fun Badge */}
-        <div className="flex justify-center">
-          <div className="bg-white/90 backdrop-blur rounded-full px-8 py-3 shadow-elevated">
-            <p className="text-sm font-semibold text-gray-700">
-              ✨ Safe, educational, and fun for kids!
-            </p>
-          </div>
+          
+          <p className="text-sm text-white/80 pt-4">
+            Free to start • No credit card required • Safe for kids
+          </p>
         </div>
       </div>
     </div>
