@@ -1,36 +1,119 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocation } from "wouter";
 import { ArrowLeft, Lock, CheckCircle2, Sparkles } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+// Define all possible outfits with their display information
+const OUTFIT_CATALOG: Record<string, { name: string; emoji: string; locked?: boolean }> = {
+  // Default outfits
+  'default1': { name: 'Classic Red & Green', emoji: '🎄' },
+  'default2': { name: 'Winter Blue', emoji: '❄️' },
+  'default3': { name: 'Magical Purple', emoji: '✨' },
+  // Destination outfits
+  'dubai_traditional': { name: 'Traditional UAE', emoji: '👘', locked: true },
+  'paris_beret': { name: 'Parisian Style', emoji: '🎨', locked: true },
+  'tokyo_kimono': { name: 'Japanese Kimono', emoji: '🎎', locked: true },
+  // Store outfits (available for purchase)
+  'premium1': { name: 'Galaxy Explorer', emoji: '🌌' },
+  'premium2': { name: 'Ocean Diver', emoji: '🌊' },
+  'premium3': { name: 'Mountain Climber', emoji: '⛰️' },
+  'premium4': { name: 'Space Suit', emoji: '🚀' },
+};
+
+type Character = {
+  id: string;
+  name: string;
+  currentOutfit: string;
+};
+
+type InventoryItem = {
+  id: string;
+  userId: string;
+  itemId: string;
+  itemType: string;
+  acquired: boolean;
+  source: string;
+};
 
 export default function Inventory() {
   const [, setLocation] = useLocation();
-  const [selectedOutfit, setSelectedOutfit] = useState<string | null>(null);
+  const { toast } = useToast();
 
-  // Mock inventory data (will come from backend)
-  const outfits = [
-    { id: 'default1', name: 'Classic Red & Green', emoji: '🎄', acquired: true, equipped: true, source: 'default' },
-    { id: 'default2', name: 'Winter Blue', emoji: '❄️', acquired: true, equipped: false, source: 'default' },
-    { id: 'default3', name: 'Magical Purple', emoji: '✨', acquired: true, equipped: false, source: 'default' },
-    { id: 'dubai_traditional', name: 'Traditional UAE', emoji: '👘', acquired: true, equipped: false, source: 'destination' },
-    { id: 'paris_beret', name: 'Parisian Style', emoji: '🎨', acquired: false, locked: true, source: 'destination' },
-    { id: 'tokyo_kimono', name: 'Japanese Kimono', emoji: '🎎', acquired: false, locked: true, source: 'destination' },
-  ];
+  // Fetch character
+  const { data: character } = useQuery<Character>({
+    queryKey: ["/api/characters/me"],
+  });
 
-  const accessories = [
-    { id: 'hat1', name: 'Explorer Hat', emoji: '🎩', acquired: true },
-    { id: 'glasses1', name: 'Cool Sunglasses', emoji: '🕶️', acquired: true },
-    { id: 'backpack1', name: 'Adventure Backpack', emoji: '🎒', acquired: false, locked: true },
-  ];
+  // Fetch inventory
+  const { data: inventory = [], isLoading } = useQuery<InventoryItem[]>({
+    queryKey: ["/api/inventory"],
+  });
+
+  // Equip outfit mutation
+  const equipOutfitMutation = useMutation({
+    mutationFn: async (outfitId: string) => {
+      if (!character) throw new Error("No character found");
+      const res = await apiRequest("PATCH", `/api/characters/${character.id}`, {
+        currentOutfit: outfitId,
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/characters/me"] });
+      toast({
+        title: "Outfit Equipped! 👗",
+        description: "Your elf is looking fabulous!",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to equip outfit",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleEquipOutfit = (outfitId: string) => {
-    // Will update in backend
-    console.log('Equipping outfit:', outfitId);
-    setSelectedOutfit(outfitId);
+    equipOutfitMutation.mutate(outfitId);
   };
+
+  // Filter outfits and accessories
+  const outfitItems = inventory.filter(item => item.itemType === 'outfit');
+  const accessoryItems = inventory.filter(item => item.itemType === 'accessory');
+
+  // Build display list for outfits (includes locked ones)
+  const allOutfits = Object.keys(OUTFIT_CATALOG).map(outfitId => {
+    const catalogItem = OUTFIT_CATALOG[outfitId];
+    const inventoryItem = outfitItems.find(item => item.itemId === outfitId);
+    
+    return {
+      id: outfitId,
+      name: catalogItem.name,
+      emoji: catalogItem.emoji,
+      acquired: !!inventoryItem,
+      equipped: character?.currentOutfit === outfitId,
+      source: inventoryItem?.source || 'unknown',
+      // Locked if: destination outfit not unlocked OR store/premium outfit not purchased
+      locked: !inventoryItem,
+    };
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-muted-foreground">Loading your collection...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -69,11 +152,11 @@ export default function Inventory() {
                   <div>
                     <h3 className="font-display font-semibold text-lg">Outfits Collected</h3>
                     <p className="text-sm text-muted-foreground">
-                      {outfits.filter(o => o.acquired).length} of {outfits.length} unlocked
+                      {allOutfits.filter(o => o.acquired).length} of {allOutfits.length} unlocked
                     </p>
                   </div>
                   <div className="text-3xl font-display font-bold text-primary">
-                    {outfits.filter(o => o.acquired).length}/{outfits.length}
+                    {allOutfits.filter(o => o.acquired).length}/{allOutfits.length}
                   </div>
                 </div>
               </CardContent>
@@ -81,7 +164,7 @@ export default function Inventory() {
 
             {/* Outfits Grid */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {outfits.map((outfit) => (
+              {allOutfits.map((outfit) => (
                 <Card
                   key={outfit.id}
                   className={`border-2 transition-all ${
@@ -91,7 +174,7 @@ export default function Inventory() {
                       ? 'border-primary bg-primary/5 shadow-lg'
                       : 'border-border hover-elevate cursor-pointer'
                   }`}
-                  onClick={() => !outfit.locked && handleEquipOutfit(outfit.id)}
+                  onClick={() => !outfit.locked && !equipOutfitMutation.isPending && handleEquipOutfit(outfit.id)}
                   data-testid={`card-outfit-${outfit.id}`}
                 >
                   <CardContent className="p-6 space-y-4">
@@ -136,53 +219,44 @@ export default function Inventory() {
                   <div>
                     <h3 className="font-display font-semibold text-lg">Accessories Collected</h3>
                     <p className="text-sm text-muted-foreground">
-                      {accessories.filter(a => a.acquired).length} of {accessories.length} unlocked
+                      {accessoryItems.length} items owned
                     </p>
                   </div>
                   <div className="text-3xl font-display font-bold text-chart-3">
-                    {accessories.filter(a => a.acquired).length}/{accessories.length}
+                    {accessoryItems.length}
                   </div>
                 </div>
               </CardContent>
             </Card>
 
             {/* Accessories Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {accessories.map((accessory) => (
-                <Card
-                  key={accessory.id}
-                  className={`border-2 transition-all ${
-                    accessory.locked
-                      ? 'opacity-60 cursor-not-allowed border-muted'
-                      : 'border-border hover-elevate'
-                  }`}
-                  data-testid={`card-accessory-${accessory.id}`}
-                >
-                  <CardContent className="p-6 space-y-4">
-                    <div className="aspect-square bg-muted/30 rounded-lg flex items-center justify-center relative">
-                      <span className="text-6xl">{accessory.emoji}</span>
-                      {accessory.locked && (
-                        <div className="absolute inset-0 bg-background/80 rounded-lg flex items-center justify-center">
-                          <Lock className="w-8 h-8 text-muted-foreground" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <h3 className="font-semibold text-sm line-clamp-1">{accessory.name}</h3>
-                      {accessory.acquired ? (
+            {accessoryItems.length > 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {accessoryItems.map((accessory) => (
+                  <Card
+                    key={accessory.id}
+                    className="border-2 border-border"
+                    data-testid={`card-accessory-${accessory.itemId}`}
+                  >
+                    <CardContent className="p-6 space-y-4">
+                      <div className="aspect-square bg-muted/30 rounded-lg flex items-center justify-center">
+                        <span className="text-6xl">🎁</span>
+                      </div>
+                      <div className="space-y-2">
+                        <h3 className="font-semibold text-sm line-clamp-1">{accessory.itemId}</h3>
                         <Badge variant="outline" className="w-full justify-center text-xs">
                           Owned
                         </Badge>
-                      ) : (
-                        <Badge variant="secondary" className="w-full justify-center text-xs">
-                          Locked
-                        </Badge>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12 text-muted-foreground">
+                <p>No accessories yet. Visit the store!</p>
+              </div>
+            )}
           </TabsContent>
         </Tabs>
 

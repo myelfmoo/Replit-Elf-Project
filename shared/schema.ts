@@ -46,11 +46,13 @@ export const destinations = pgTable("destinations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   country: text("country").notNull(),
+  flag: text("flag"), // Flag emoji
   latitude: text("latitude").notNull(),
   longitude: text("longitude").notNull(),
   greeting: text("greeting").notNull(), // Language hint e.g., "Bonjour"
   imagePath: text("image_path"), // Image of the location
   unlocksOutfit: text("unlocks_outfit"), // Outfit id that gets unlocked
+  funFacts: json("fun_facts").$type<string[]>(), // Fun facts about the destination
   order: integer("order").notNull(), // Sequence order
 });
 

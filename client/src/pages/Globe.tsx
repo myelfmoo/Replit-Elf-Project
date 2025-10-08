@@ -5,47 +5,42 @@ import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
 import { ArrowLeft, MapPin, Compass, HelpCircle } from "lucide-react";
 import globeIcon from "@assets/generated_images/Interactive_3D_globe_icon_69996f40.png";
+import { useQuery } from "@tanstack/react-query";
+
+type Destination = {
+  id: string;
+  name: string;
+  country: string;
+  flag: string;
+  latitude: string;
+  longitude: string;
+  greeting: string;
+  unlocksOutfit: string | null;
+};
+
+type Progress = {
+  id: string;
+  userId: string;
+  destinationId: string;
+  currentStep: number;
+  completed: boolean;
+  attemptsCount: number;
+  completedAt: Date | null;
+};
 
 export default function Globe() {
   const [, setLocation] = useLocation();
   const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
 
-  // Mock destinations data (will come from backend)
-  const destinations = [
-    { 
-      id: '1', 
-      name: 'Dubai, UAE', 
-      country: 'United Arab Emirates',
-      flag: '🇦🇪',
-      lat: '25.2048',
-      lng: '55.2708',
-      greeting: 'Marhaba',
-      completed: false,
-      locked: false,
-    },
-    { 
-      id: '2', 
-      name: 'Rio de Janeiro, Brazil', 
-      country: 'Brazil',
-      flag: '🇧🇷',
-      lat: '-22.9068',
-      lng: '-43.1729',
-      greeting: 'Olá',
-      completed: false,
-      locked: false,
-    },
-    { 
-      id: '3', 
-      name: 'Sydney, Australia', 
-      country: 'Australia',
-      flag: '🇦🇺',
-      lat: '-33.8688',
-      lng: '151.2093',
-      greeting: 'G\'day',
-      completed: false,
-      locked: true,
-    },
-  ];
+  // Fetch destinations
+  const { data: destinations = [], isLoading: destinationsLoading } = useQuery<Destination[]>({
+    queryKey: ["/api/destinations"],
+  });
+
+  // Fetch user progress
+  const { data: progress = [], isLoading: progressLoading } = useQuery<Progress[]>({
+    queryKey: ["/api/progress"],
+  });
 
   const handleDestinationClick = (destId: string) => {
     setSelectedDestination(destId);
@@ -57,7 +52,44 @@ export default function Globe() {
     }
   };
 
-  const selected = destinations.find(d => d.id === selectedDestination);
+  // Create a map of progress by destinationId for quick lookup
+  const progressMap = progress.reduce((acc, p) => {
+    acc[p.destinationId] = p;
+    return acc;
+  }, {} as Record<string, Progress>);
+
+  // Determine which destinations are locked
+  // First destination is always unlocked
+  // Subsequent destinations unlock after previous is completed
+  const destinationsWithStatus = destinations.map((dest, index) => {
+    const destProgress = progressMap[dest.id];
+    const completed = destProgress?.completed || false;
+    
+    // First destination is always unlocked
+    if (index === 0) {
+      return { ...dest, completed, locked: false };
+    }
+    
+    // Check if previous destination is completed
+    const prevDest = destinations[index - 1];
+    const prevProgress = progressMap[prevDest?.id];
+    const locked = !prevProgress?.completed;
+    
+    return { ...dest, completed, locked };
+  });
+
+  const selected = destinationsWithStatus.find(d => d.id === selectedDestination);
+
+  if (destinationsLoading || progressLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-muted-foreground">Loading destinations...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -119,7 +151,7 @@ export default function Globe() {
 
         {/* Destinations List */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {destinations.map((dest) => (
+          {destinationsWithStatus.map((dest) => (
             <Card
               key={dest.id}
               className={`border-2 cursor-pointer transition-all ${

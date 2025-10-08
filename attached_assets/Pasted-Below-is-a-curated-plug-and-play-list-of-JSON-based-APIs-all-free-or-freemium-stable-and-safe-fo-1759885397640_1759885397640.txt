@@ -1,0 +1,197 @@
+Below is a curated plug-and-play list of JSON-based APIs — all free or freemium, stable, and safe for educational use (no adult or sensitive content). These are ideal for connecting directly into your game engine (Unity, Flutter, or a custom AI backend).
+
+🌍 Global & Geographic Data
+🗺️ OpenStreetMap / Overpass API
+
+Endpoint: https://overpass-api.de/api/interpreter
+
+Method: GET
+
+Query Example:
+
+https://overpass-api.de/api/interpreter?data=[out:json];node["amenity"="school"](50.6,7.0,50.8,7.3);out;
+
+
+Returns: Global map objects (schools, parks, landmarks, roads, etc.)
+
+Use: Geography, navigation, map trivia, global exploration scenes.
+
+Docs: https://wiki.openstreetmap.org/wiki/Overpass_API
+
+🌐 REST Countries API
+
+Endpoint: https://restcountries.com/v3.1/all
+
+Method: GET
+
+Returns: Country name, flag, population, capital, languages, currencies, etc.
+
+Use: Geography, global knowledge, cultural quizzes.
+
+Docs: https://restcountries.com
+
+🧭 Open Meteo (Weather & Climate)
+
+Endpoint: https://api.open-meteo.com/v1/forecast
+
+Example:
+
+https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current_weather=true
+
+
+Returns: Temperature, humidity, time zone, windspeed.
+
+Use: “Weather around the world” modules or climate-based questions.
+
+Docs: https://open-meteo.com/
+
+🧮 World Bank Open Data API
+
+Endpoint: https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json
+
+Returns: Global metrics (population, GDP, education, etc.)
+
+Use: Teach economy, health, and development data.
+
+Docs: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
+
+📜 History & “On This Day”
+🕰️ Muffin Labs – Today in History
+
+Endpoint: https://history.muffinlabs.com/date
+
+Example:
+
+https://history.muffinlabs.com/date/10/7
+
+
+Returns: Events, births, and deaths for any day.
+
+Use: Daily “fun fact” history cards for kids.
+
+Docs: https://github.com/JosephusPaye/TodayInHistoryAPI
+
+📚 Wikipedia / Wikimedia On This Day Feed
+
+Endpoint:
+
+https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/all/{month}/{day}
+
+
+Example:
+
+https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/all/10/07
+
+
+Returns: JSON list of events, links, images.
+
+Use: Interactive history timelines, daily popups.
+
+Docs: https://api.wikimedia.org/wiki/Feed_API/Reference/On_this_day
+
+🪶 National Archives (U.S.)
+
+Endpoint:
+
+https://catalog.archives.gov/api/v1
+
+
+Example:
+
+https://catalog.archives.gov/api/v1?rows=5&q=civil+war
+
+
+Returns: Metadata and summaries of historic U.S. archives.
+
+Use: Learning about history, civics, or important figures.
+
+Docs: https://www.archives.gov/research/catalog/help/api
+
+🧠 Science & Space
+🚀 NASA Open APIs
+
+Endpoint: https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY
+
+Returns: Astronomy image of the day (title, description, URL).
+
+Use: Space-related questions or daily science facts.
+
+Docs: https://api.nasa.gov/
+
+🌌 Open Notify (ISS Tracker)
+
+Endpoint:
+
+http://api.open-notify.org/iss-now.json
+
+
+Returns: Real-time ISS position (latitude/longitude).
+
+Use: Real-time global visualization for kids.
+
+Docs: http://open-notify.org/Open-Notify-API/ISS-Location-Now/
+
+🔬 Open-Meteo Air Quality / Science Extension
+
+Endpoint:
+
+https://air-quality-api.open-meteo.com/v1/air-quality?latitude=40.71&longitude=-74.01&hourly=pm10,pm2_5
+
+
+Returns: Air quality readings by hour.
+
+Use: Environmental awareness or sustainability lessons.
+
+Docs: https://open-meteo.com/en/docs/air-quality-api
+
+🧒 Education-Friendly Miscellaneous
+🌍 Fun Translations API
+
+Endpoint: https://api.funtranslations.com/translate/{language}.json
+
+Example:
+
+https://api.funtranslations.com/translate/yoda.json?text=The+sky+is+blue.
+
+
+Returns: Funny translated text.
+
+Use: Language play, humor, creative learning.
+
+Docs: https://funtranslations.com/api
+
+🧮 Numbers API
+
+Endpoint: http://numbersapi.com/{number}
+
+Example:
+
+http://numbersapi.com/42/trivia
+
+
+Returns: Fun math facts about numbers.
+
+Use: Math trivia or learning modules.
+
+Docs: http://numbersapi.com/
+
+🧑‍🏫 Open Trivia DB
+
+Endpoint:
+
+https://opentdb.com/api.php?amount=10&category=9&type=multiple
+
+
+Returns: Trivia questions categorized by topic.
+
+Use: Quiz mode for any educational category.
+
+Docs: https://opentdb.com/api_config.php
+
+🧩 Integration Tips
+
+All APIs return JSON — perfect for direct ingestion.
+
+Add caching or a lightweight proxy to avoid rate limits.
+
+For kid-friendly content, pre-filter by topic or source before display.

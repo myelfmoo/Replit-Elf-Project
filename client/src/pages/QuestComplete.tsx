@@ -3,29 +3,107 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useLocation, useParams } from "wouter";
 import { Trophy, Star, Package, Home } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+
+type Destination = {
+  id: string;
+  name: string;
+  country: string;
+  flag: string | null;
+  unlocksOutfit: string | null;
+  funFacts: string[] | null;
+};
+
+type Progress = {
+  id: string;
+  userId: string;
+  destinationId: string;
+  currentStep: number;
+  completed: boolean;
+  attemptsCount: number;
+  completedAt: Date | null;
+};
+
+type InventoryItem = {
+  id: string;
+  userId: string;
+  itemId: string;
+  itemType: string;
+  acquired: boolean;
+  source: string;
+};
 
 export default function QuestComplete() {
   const params = useParams();
   const destinationId = params.id;
   const [, setLocation] = useLocation();
 
-  // Mock completion data (will come from backend)
-  const completion = {
-    destinationName: 'Dubai, UAE',
-    flag: '🇦🇪',
-    questsCompleted: 10,
-    attemptsUsed: 12,
-    unlockedOutfit: {
-      id: 'dubai_traditional',
-      name: 'Traditional UAE Outfit',
-      emoji: '👘',
+  // Fetch destination info
+  const { data: destination, isLoading: destLoading } = useQuery<Destination>({
+    queryKey: ["/api/destinations", destinationId],
+    queryFn: async () => {
+      const res = await fetch(`/api/destinations/${destinationId}`, {
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to fetch destination");
+      return res.json();
     },
-    funFacts: [
-      'Dubai has the world\'s tallest building, the Burj Khalifa!',
-      'The word "Dubai" comes from Arabic meaning "baby locust".',
-      'Dubai has an indoor ski resort in the middle of the desert!',
-    ],
+    enabled: !!destinationId,
+  });
+
+  // Fetch progress
+  const { data: progress, isLoading: progressLoading } = useQuery<Progress>({
+    queryKey: ["/api/progress", destinationId],
+    queryFn: async () => {
+      const res = await fetch(`/api/progress/${destinationId}`, {
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to fetch progress");
+      return res.json();
+    },
+    enabled: !!destinationId,
+  });
+
+  // Fetch inventory to get the outfit details
+  const { data: inventory = [] } = useQuery<InventoryItem[]>({
+    queryKey: ["/api/inventory"],
+  });
+
+  if (destLoading || progressLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-success flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-white">Loading results...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!destination || !progress) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <p className="text-muted-foreground">Quest data not found</p>
+          <Button onClick={() => setLocation('/dashboard')}>Back to Dashboard</Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Find the unlocked outfit in inventory
+  const unlockedOutfit = destination.unlocksOutfit
+    ? inventory.find(item => item.itemId === destination.unlocksOutfit && item.source === 'destination')
+    : null;
+
+  // Map outfit IDs to display names (could be from a config or database)
+  const outfitNames: Record<string, { name: string; emoji: string }> = {
+    'dubai_traditional': { name: 'Traditional UAE Outfit', emoji: '👘' },
+    'paris_beret': { name: 'Parisian Style', emoji: '🎨' },
+    'tokyo_kimono': { name: 'Japanese Kimono', emoji: '🎎' },
   };
+
+  const outfitInfo = destination.unlocksOutfit ? outfitNames[destination.unlocksOutfit] : null;
 
   return (
     <div className="min-h-screen bg-gradient-success flex items-center justify-center p-4">
@@ -42,9 +120,9 @@ export default function QuestComplete() {
               Quest Complete!
             </h1>
             <div className="flex items-center justify-center gap-2">
-              <span className="text-3xl">{completion.flag}</span>
+              {destination.flag && <span className="text-3xl">{destination.flag}</span>}
               <p className="text-xl text-white/90 font-semibold">
-                {completion.destinationName}
+                {destination.name}
               </p>
             </div>
           </div>
@@ -56,31 +134,31 @@ export default function QuestComplete() {
             <div className="grid grid-cols-2 gap-4">
               <div className="text-center p-4 bg-primary/10 rounded-lg">
                 <div className="text-3xl font-display font-bold text-primary">
-                  {completion.questsCompleted}
+                  {progress.currentStep}
                 </div>
                 <p className="text-sm text-muted-foreground">Questions Solved</p>
               </div>
               <div className="text-center p-4 bg-chart-3/10 rounded-lg">
                 <div className="text-3xl font-display font-bold text-chart-3">
-                  {completion.attemptsUsed}
+                  {progress.attemptsCount}
                 </div>
                 <p className="text-sm text-muted-foreground">Total Attempts</p>
               </div>
             </div>
 
             {/* Unlocked Outfit */}
-            {completion.unlockedOutfit && (
+            {unlockedOutfit && outfitInfo && (
               <div className="border-2 border-primary/30 bg-primary/5 rounded-lg p-6 space-y-3">
                 <div className="flex items-center justify-between">
                   <Badge className="gap-1">
                     <Star className="w-3 h-3" />
                     New Outfit Unlocked!
                   </Badge>
-                  <span className="text-4xl">{completion.unlockedOutfit.emoji}</span>
+                  <span className="text-4xl">{outfitInfo.emoji}</span>
                 </div>
                 <div>
                   <h3 className="font-display font-semibold text-lg">
-                    {completion.unlockedOutfit.name}
+                    {outfitInfo.name}
                   </h3>
                   <p className="text-sm text-muted-foreground">
                     Added to your inventory
@@ -90,23 +168,25 @@ export default function QuestComplete() {
             )}
 
             {/* Fun Facts */}
-            <div className="space-y-3">
-              <h3 className="font-display font-semibold text-lg flex items-center gap-2">
-                <Star className="w-5 h-5 text-chart-4" />
-                Did You Know?
-              </h3>
-              <div className="space-y-2">
-                {completion.funFacts.map((fact, index) => (
-                  <div 
-                    key={index}
-                    className="bg-muted/50 p-3 rounded-lg text-sm animate-in fade-in-50 slide-in-from-left-5"
-                    style={{ animationDelay: `${index * 100}ms` }}
-                  >
-                    <span className="font-character">{fact}</span>
-                  </div>
-                ))}
+            {destination.funFacts && destination.funFacts.length > 0 && (
+              <div className="space-y-3">
+                <h3 className="font-display font-semibold text-lg flex items-center gap-2">
+                  <Star className="w-5 h-5 text-chart-4" />
+                  Did You Know?
+                </h3>
+                <div className="space-y-2">
+                  {destination.funFacts.map((fact, index) => (
+                    <div 
+                      key={index}
+                      className="bg-muted/50 p-3 rounded-lg text-sm animate-in fade-in-50 slide-in-from-left-5"
+                      style={{ animationDelay: `${index * 100}ms` }}
+                    >
+                      <span className="font-character">{fact}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </CardContent>
         </Card>
 

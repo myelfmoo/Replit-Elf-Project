@@ -1,11 +1,40 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, CheckCircle2, XCircle, Lightbulb, ArrowRight } from "lucide-react";
+import { ArrowLeft, Lightbulb, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+
+type Question = {
+  id: string;
+  destinationId: string;
+  stepOrder: number;
+  questionType: string;
+  questionText: string;
+  mediaPath: string | null;
+  options: string[];
+  correctAnswer: string;
+  hintText: string;
+};
+
+type Destination = {
+  id: string;
+  name: string;
+  flag: string;
+};
+
+type ProgressData = {
+  id: string;
+  userId: string;
+  destinationId: string;
+  currentStep: number;
+  completed: boolean;
+  attemptsCount: number;
+};
 
 export default function Quest() {
   const params = useParams();
@@ -13,79 +42,137 @@ export default function Quest() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
-  const [currentStep, setCurrentStep] = useState(1);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [attempts, setAttempts] = useState(0);
 
-  // Mock quest data (will come from backend)
-  const quest = {
-    destinationId,
-    destinationName: 'Dubai, UAE',
-    flag: '🇦🇪',
-    totalSteps: 10,
-    questions: [
-      {
-        id: '1',
-        step: 1,
-        type: 'multiple_choice',
-        questionText: 'What famous building is known as the "sail hotel"?',
-        mediaPath: null,
-        options: ['Burj Al Arab', 'Burj Khalifa', 'Emirates Towers', 'Dubai Frame'],
-        correctAnswer: 'Burj Al Arab',
-        hint: 'It looks like a giant sail on the water!',
-      },
-      {
-        id: '2',
-        step: 2,
-        type: 'math',
-        questionText: 'If your elf sees 3 camels in the morning and 5 more in the afternoon, how many camels in total? 🐪',
-        mediaPath: null,
-        options: ['6', '7', '8', '9'],
-        correctAnswer: '8',
-        hint: 'Add them together!',
-      },
-    ],
-  };
+  // Fetch destination info
+  const { data: destination } = useQuery<Destination>({
+    queryKey: ["/api/destinations", destinationId],
+    queryFn: async () => {
+      const res = await fetch(`/api/destinations/${destinationId}`, {
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to fetch destination");
+      return res.json();
+    },
+  });
 
-  const currentQuestion = quest.questions.find(q => q.step === currentStep);
+  // Fetch questions
+  const { data: questions = [], isLoading: questionsLoading } = useQuery<Question[]>({
+    queryKey: ["/api/destinations", destinationId, "questions"],
+    queryFn: async () => {
+      const res = await fetch(`/api/destinations/${destinationId}/questions`, {
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to fetch questions");
+      return res.json();
+    },
+    enabled: !!destinationId,
+  });
+
+  // Fetch current progress
+  const { data: progress, refetch: refetchProgress } = useQuery<ProgressData>({
+    queryKey: ["/api/progress", destinationId],
+    queryFn: async () => {
+      const res = await fetch(`/api/progress/${destinationId}`, {
+        credentials: "include",
+      });
+      // 404 means no progress yet, which is valid
+      if (res.status === 404) {
+        return null;
+      }
+      if (!res.ok) throw new Error("Failed to fetch progress");
+      return res.json();
+    },
+    enabled: !!destinationId,
+  });
+
+  // Submit answer mutation
+  const submitAnswerMutation = useMutation({
+    mutationFn: async (data: { destinationId: string; questionId: string; answer: string }) => {
+      const res = await apiRequest("POST", "/api/progress/answer", data);
+      return res.json();
+    },
+    onSuccess: (data) => {
+      if (data.correct) {
+        toast({
+          title: "Correct! 🎉",
+          description: "Great job! Moving to the next question...",
+          variant: "default",
+        });
+
+        // Refetch progress
+        refetchProgress();
+        
+        // Reset selected answer
+        setSelectedAnswer(null);
+
+        // If quest completed, redirect to completion page
+        if (data.completed) {
+          setTimeout(() => {
+            queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
+            queryClient.invalidateQueries({ queryKey: ["/api/inventory"] });
+            setLocation(`/quest-complete/${destinationId}`);
+          }, 1500);
+        }
+      } else {
+        toast({
+          title: "Oops! Try again 🤔",
+          description: data.hint || "That's not quite right. Try again!",
+          variant: "destructive",
+        });
+        
+        // Refetch progress to update attempts
+        refetchProgress();
+        setSelectedAnswer(null);
+      }
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to submit answer. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const currentStep = (progress?.currentStep || 0) + 1; // Backend is 0-indexed, UI is 1-indexed
+  const currentQuestion = questions.find(q => q.stepOrder === currentStep);
+  const totalSteps = questions.length;
 
   const handleAnswerSelect = (answer: string) => {
     setSelectedAnswer(answer);
   };
 
   const handleSubmitAnswer = () => {
-    if (!selectedAnswer || !currentQuestion) return;
+    if (!selectedAnswer || !currentQuestion || !destinationId) return;
 
-    setAttempts(attempts + 1);
-
-    if (selectedAnswer === currentQuestion.correctAnswer) {
-      toast({
-        title: "Correct! 🎉",
-        description: "Great job! Moving to the next question...",
-        variant: "default",
-      });
-
-      setTimeout(() => {
-        if (currentStep < quest.totalSteps) {
-          setCurrentStep(currentStep + 1);
-          setSelectedAnswer(null);
-        } else {
-          // Quest completed
-          setLocation('/quest-complete/' + destinationId);
-        }
-      }, 1000);
-    } else {
-      toast({
-        title: "Oops! Try again 🤔",
-        description: currentQuestion.hint,
-        variant: "destructive",
-      });
-      setSelectedAnswer(null);
-    }
+    submitAnswerMutation.mutate({
+      destinationId,
+      questionId: currentQuestion.id,
+      answer: selectedAnswer,
+    });
   };
 
+  if (questionsLoading || !destination) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-muted-foreground">Loading quest...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!currentQuestion) {
-    return <div>Loading...</div>;
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <p className="text-muted-foreground">No questions available</p>
+          <Button onClick={() => setLocation('/globe')}>Back to Globe</Button>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -104,8 +191,8 @@ export default function Quest() {
               Back
             </Button>
             <div className="flex items-center gap-2">
-              <span className="text-2xl">{quest.flag}</span>
-              <h1 className="font-display font-semibold">{quest.destinationName}</h1>
+              <span className="text-2xl">{destination.flag}</span>
+              <h1 className="font-display font-semibold">{destination.name}</h1>
             </div>
             <div className="w-20" />
           </div>
@@ -113,10 +200,10 @@ export default function Quest() {
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Progress</span>
               <Badge variant="outline">
-                Step {currentStep} of {quest.totalSteps}
+                Step {currentStep} of {totalSteps}
               </Badge>
             </div>
-            <Progress value={(currentStep / quest.totalSteps) * 100} className="h-2" />
+            <Progress value={(currentStep / totalSteps) * 100} className="h-2" />
           </div>
         </div>
       </header>
@@ -128,12 +215,13 @@ export default function Quest() {
             {/* Question Type Badge */}
             <div className="flex items-center gap-2">
               <Badge variant="secondary" className="text-xs">
-                {currentQuestion.type === 'multiple_choice' ? '🤔 Multiple Choice' : 
-                 currentQuestion.type === 'math' ? '🔢 Math' : 'Question'}
+                {currentQuestion.questionType === 'multiple_choice' ? '🤔 Multiple Choice' : 
+                 currentQuestion.questionType === 'math' ? '🔢 Math' : 
+                 currentQuestion.questionType === 'image_id' ? '🖼️ Image ID' : 'Question'}
               </Badge>
-              {attempts > 0 && (
+              {progress && progress.attemptsCount > 0 && (
                 <Badge variant="outline" className="text-xs">
-                  Attempts: {attempts}
+                  Attempts: {progress.attemptsCount}
                 </Badge>
               )}
             </div>
@@ -160,11 +248,12 @@ export default function Quest() {
                 <button
                   key={index}
                   onClick={() => handleAnswerSelect(option)}
+                  disabled={submitAnswerMutation.isPending}
                   className={`p-6 border-2 rounded-lg transition-all text-left ${
                     selectedAnswer === option
                       ? 'border-primary bg-primary/10 shadow-lg scale-105'
                       : 'border-border hover-elevate'
-                  }`}
+                  } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
                   data-testid={`button-answer-${index}`}
                 >
                   <div className="flex items-center gap-3">
@@ -187,7 +276,7 @@ export default function Quest() {
                 <Lightbulb className="w-5 h-5 text-chart-2 mt-0.5" />
                 <div>
                   <p className="text-sm font-semibold text-chart-2">Hint</p>
-                  <p className="text-sm text-muted-foreground">{currentQuestion.hint}</p>
+                  <p className="text-sm text-muted-foreground">{currentQuestion.hintText}</p>
                 </div>
               </div>
             </div>
@@ -197,12 +286,18 @@ export default function Quest() {
               <Button 
                 size="lg"
                 onClick={handleSubmitAnswer}
-                disabled={!selectedAnswer}
+                disabled={!selectedAnswer || submitAnswerMutation.isPending}
                 className="px-8 h-14 text-lg font-display font-semibold"
                 data-testid="button-submit-answer"
               >
-                {currentStep === quest.totalSteps ? 'Complete Quest' : 'Next Question'}
-                <ArrowRight className="ml-2 w-5 h-5" />
+                {submitAnswerMutation.isPending ? (
+                  "Submitting..."
+                ) : (
+                  <>
+                    {currentStep === totalSteps ? 'Complete Quest' : 'Next Question'}
+                    <ArrowRight className="ml-2 w-5 h-5" />
+                  </>
+                )}
               </Button>
             </div>
           </CardContent>

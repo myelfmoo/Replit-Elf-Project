@@ -1,39 +1,103 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocation } from "wouter";
 import { ArrowLeft, ShoppingCart, Star, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+
+type StoreItem = {
+  id: string;
+  itemId: string;
+  name: string;
+  description: string;
+  itemType: string;
+  price: number;
+  imagePath: string | null;
+  available: boolean;
+};
+
+type InventoryItem = {
+  id: string;
+  userId: string;
+  itemId: string;
+  itemType: string;
+  acquired: boolean;
+  source: string;
+};
 
 export default function Store() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [selectedItem, setSelectedItem] = useState<string | null>(null);
 
-  // Mock store data (will come from backend)
-  const outfits = [
-    { id: 'premium1', name: 'Galaxy Explorer', emoji: '🌌', price: 500, available: true, featured: true },
-    { id: 'premium2', name: 'Ocean Diver', emoji: '🌊', price: 450, available: true, featured: false },
-    { id: 'premium3', name: 'Mountain Climber', emoji: '⛰️', price: 400, available: true, featured: false },
-    { id: 'premium4', name: 'Space Suit', emoji: '🚀', price: 600, available: true, featured: true },
-  ];
+  // Fetch store items
+  const { data: storeItems = [], isLoading } = useQuery<StoreItem[]>({
+    queryKey: ["/api/store/items"],
+  });
 
-  const accessories = [
-    { id: 'acc1', name: 'Magic Wand', emoji: '🪄', price: 150, available: true },
-    { id: 'acc2', name: 'Crown', emoji: '👑', price: 200, available: true },
-    { id: 'acc3', name: 'Wings', emoji: '🦋', price: 250, available: true },
-  ];
+  // Fetch inventory to check ownership
+  const { data: inventory = [] } = useQuery<InventoryItem[]>({
+    queryKey: ["/api/inventory"],
+  });
 
-  const handlePurchase = (itemId: string, price: number, itemName: string) => {
-    // Will be implemented with IAP in backend
-    console.log('Purchasing:', itemId);
-    toast({
-      title: "Purchase Successful! 🎉",
-      description: `${itemName} has been added to your inventory.`,
-    });
+  // Purchase mutation
+  const purchaseMutation = useMutation({
+    mutationFn: async (itemId: string) => {
+      const res = await apiRequest("POST", "/api/store/purchase", { itemId });
+      return res.json();
+    },
+    onSuccess: (_data, itemId) => {
+      const item = storeItems.find(i => i.itemId === itemId);
+      queryClient.invalidateQueries({ queryKey: ["/api/inventory"] });
+      toast({
+        title: "Purchase Successful! 🎉",
+        description: `${item?.name} has been added to your inventory.`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Purchase Failed",
+        description: error.message || "Failed to purchase item",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handlePurchase = (itemId: string) => {
+    purchaseMutation.mutate(itemId);
   };
+
+  // Check if item is owned
+  const isOwned = (itemId: string) => {
+    return inventory.some(item => item.itemId === itemId);
+  };
+
+  const outfits = storeItems.filter(item => item.itemType === 'outfit');
+  const accessories = storeItems.filter(item => item.itemType === 'accessory');
+
+  // Map emoji for display (could be stored in DB or config)
+  const itemEmojis: Record<string, string> = {
+    'premium1': '🌌',
+    'premium2': '🌊',
+    'premium3': '⛰️',
+    'premium4': '🚀',
+    'acc1': '🪄',
+    'acc2': '👑',
+    'acc3': '🦋',
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-muted-foreground">Loading store...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -89,100 +153,126 @@ export default function Store() {
           </TabsList>
 
           <TabsContent value="outfits" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {outfits.map((outfit) => (
-                <Card
-                  key={outfit.id}
-                  className={`border-2 transition-all ${
-                    outfit.featured
-                      ? 'border-primary/50 shadow-lg'
-                      : 'border-border hover-elevate'
-                  }`}
-                  data-testid={`card-store-outfit-${outfit.id}`}
-                >
-                  <CardHeader className="space-y-2">
-                    {outfit.featured && (
-                      <Badge className="w-fit gap-1">
-                        <Star className="w-3 h-3" />
-                        Featured
-                      </Badge>
-                    )}
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div className="aspect-square bg-muted/30 rounded-lg flex items-center justify-center">
-                      <span className="text-8xl">{outfit.emoji}</span>
-                    </div>
-                    
-                    <div className="space-y-3">
-                      <div>
-                        <h3 className="font-display font-semibold text-lg">{outfit.name}</h3>
-                        <p className="text-sm text-muted-foreground">Premium Outfit</p>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-2xl font-display font-bold text-primary">
-                            {outfit.price}
-                          </span>
-                          <span className="text-sm text-muted-foreground">coins</span>
+            {outfits.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {outfits.map((outfit) => {
+                  const owned = isOwned(outfit.itemId);
+                  return (
+                    <Card
+                      key={outfit.id}
+                      className="border-2 border-border hover-elevate transition-all"
+                      data-testid={`card-store-outfit-${outfit.itemId}`}
+                    >
+                      <CardHeader className="space-y-2">
+                        {owned && (
+                          <Badge variant="secondary" className="w-fit gap-1">
+                            <Star className="w-3 h-3" />
+                            Owned
+                          </Badge>
+                        )}
+                      </CardHeader>
+                      <CardContent className="space-y-6">
+                        <div className="aspect-square bg-muted/30 rounded-lg flex items-center justify-center">
+                          <span className="text-8xl">{itemEmojis[outfit.itemId] || '🎁'}</span>
                         </div>
-                        <Button
-                          onClick={() => handlePurchase(outfit.id, outfit.price, outfit.name)}
-                          disabled={!outfit.available}
-                          data-testid={`button-buy-${outfit.id}`}
-                        >
-                          <ShoppingCart className="mr-2 w-4 h-4" />
-                          Buy Now
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                        
+                        <div className="space-y-3">
+                          <div>
+                            <h3 className="font-display font-semibold text-lg">{outfit.name}</h3>
+                            <p className="text-sm text-muted-foreground">{outfit.description}</p>
+                          </div>
+                          
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-2xl font-display font-bold text-primary">
+                                {outfit.price}
+                              </span>
+                              <span className="text-sm text-muted-foreground">coins</span>
+                            </div>
+                            <Button
+                              onClick={() => handlePurchase(outfit.itemId)}
+                              disabled={!outfit.available || owned || purchaseMutation.isPending}
+                              data-testid={`button-buy-${outfit.itemId}`}
+                            >
+                              {owned ? (
+                                "Owned"
+                              ) : (
+                                <>
+                                  <ShoppingCart className="mr-2 w-4 h-4" />
+                                  Buy Now
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="text-center py-12 text-muted-foreground">
+                <p>No outfits available in store yet</p>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="accessories" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {accessories.map((accessory) => (
-                <Card
-                  key={accessory.id}
-                  className="border-2 border-border hover-elevate transition-all"
-                  data-testid={`card-store-accessory-${accessory.id}`}
-                >
-                  <CardContent className="p-6 space-y-6">
-                    <div className="aspect-square bg-muted/30 rounded-lg flex items-center justify-center">
-                      <span className="text-8xl">{accessory.emoji}</span>
-                    </div>
-                    
-                    <div className="space-y-3">
-                      <div>
-                        <h3 className="font-display font-semibold text-lg">{accessory.name}</h3>
-                        <p className="text-sm text-muted-foreground">Premium Accessory</p>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-2xl font-display font-bold text-chart-3">
-                            {accessory.price}
-                          </span>
-                          <span className="text-sm text-muted-foreground">coins</span>
+            {accessories.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {accessories.map((accessory) => {
+                  const owned = isOwned(accessory.itemId);
+                  return (
+                    <Card
+                      key={accessory.id}
+                      className="border-2 border-border hover-elevate transition-all"
+                      data-testid={`card-store-accessory-${accessory.itemId}`}
+                    >
+                      <CardContent className="p-6 space-y-6">
+                        <div className="aspect-square bg-muted/30 rounded-lg flex items-center justify-center">
+                          <span className="text-8xl">{itemEmojis[accessory.itemId] || '🎁'}</span>
                         </div>
-                        <Button
-                          variant="outline"
-                          onClick={() => handlePurchase(accessory.id, accessory.price, accessory.name)}
-                          disabled={!accessory.available}
-                          data-testid={`button-buy-${accessory.id}`}
-                        >
-                          <ShoppingCart className="mr-2 w-4 h-4" />
-                          Buy
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                        
+                        <div className="space-y-3">
+                          <div>
+                            <h3 className="font-display font-semibold text-lg">{accessory.name}</h3>
+                            <p className="text-sm text-muted-foreground">{accessory.description}</p>
+                          </div>
+                          
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-2xl font-display font-bold text-chart-3">
+                                {accessory.price}
+                              </span>
+                              <span className="text-sm text-muted-foreground">coins</span>
+                            </div>
+                            <Button
+                              variant="outline"
+                              onClick={() => handlePurchase(accessory.itemId)}
+                              disabled={!accessory.available || owned || purchaseMutation.isPending}
+                              data-testid={`button-buy-${accessory.itemId}`}
+                            >
+                              {owned ? (
+                                "Owned"
+                              ) : (
+                                <>
+                                  <ShoppingCart className="mr-2 w-4 h-4" />
+                                  Buy
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="text-center py-12 text-muted-foreground">
+                <p>No accessories available in store yet</p>
+              </div>
+            )}
           </TabsContent>
         </Tabs>
 
