@@ -1,15 +1,403 @@
-import type { Express } from "express";
+import type { Express, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { 
+  insertCharacterSchema,
+} from "@shared/schema";
+import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  
+  // Setup authentication
+  await setupAuth(app);
+  
+  // ==================== User Routes ====================
+  
+  // Get current user (from session) - Required for Replit Auth
+  app.get("/api/auth/user", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // Update COPPA consent
+  app.post("/api/user/coppa-consent", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const schema = z.object({
+        parentEmail: z.string().email(),
+      });
+
+      const { parentEmail } = schema.parse(req.body);
+      const consentIp = req.ip || req.socket.remoteAddress || "unknown";
+
+      const user = await storage.updateUserCoppa(userId, parentEmail, consentIp);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      res.json(user);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      console.error("Error updating COPPA consent:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // ==================== Character Routes ====================
+  
+  // Get character for current user
+  app.get("/api/characters/me", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const character = await storage.getCharacterByUserId(userId);
+      
+      if (!character) {
+        return res.status(404).json({ error: "Character not found" });
+      }
+
+      res.json(character);
+    } catch (error) {
+      console.error("Error fetching character:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Create character
+  app.post("/api/characters", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+
+      // Check if user already has a character
+      const existingCharacter = await storage.getCharacterByUserId(userId);
+      if (existingCharacter) {
+        return res.status(400).json({ error: "Character already exists" });
+      }
+
+      const characterData = insertCharacterSchema.parse({
+        ...req.body,
+        userId,
+      });
+
+      const character = await storage.createCharacter(characterData);
+
+      // Add default outfits to inventory
+      const defaultOutfits = ['default1', 'default2', 'default3'];
+      for (const outfitId of defaultOutfits) {
+        await storage.addToInventory({
+          userId,
+          itemId: outfitId,
+          itemType: 'outfit',
+          acquired: true,
+          source: 'default',
+        });
+      }
+
+      res.status(201).json(character);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      console.error("Error creating character:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Update character
+  app.patch("/api/characters/:id", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+      
+      // Verify ownership
+      const existingCharacter = await storage.getCharacterByUserId(userId);
+      if (!existingCharacter || existingCharacter.id !== id) {
+        return res.status(403).json({ error: "Not authorized" });
+      }
+
+      const updates = insertCharacterSchema.partial().parse(req.body);
+      const character = await storage.updateCharacter(id, updates);
+
+      if (!character) {
+        return res.status(404).json({ error: "Character not found" });
+      }
+
+      res.json(character);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      console.error("Error updating character:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // ==================== Destination Routes ====================
+  
+  // Get all destinations
+  app.get("/api/destinations", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const destinations = await storage.getAllDestinations();
+      res.json(destinations);
+    } catch (error) {
+      console.error("Error fetching destinations:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Get destination by ID
+  app.get("/api/destinations/:id", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const { id } = req.params;
+      const destination = await storage.getDestinationById(id);
+
+      if (!destination) {
+        return res.status(404).json({ error: "Destination not found" });
+      }
+
+      res.json(destination);
+    } catch (error) {
+      console.error("Error fetching destination:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Get questions for a destination
+  app.get("/api/destinations/:id/questions", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const { id } = req.params;
+      const questions = await storage.getQuestionsByDestination(id);
+
+      res.json(questions);
+    } catch (error) {
+      console.error("Error fetching questions:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // ==================== Progress Routes ====================
+  
+  // Get user's progress for all destinations
+  app.get("/api/progress", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const progress = await storage.getUserProgress(userId);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching progress:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Get progress for specific destination
+  app.get("/api/progress/:destinationId", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { destinationId } = req.params;
+      const progress = await storage.getDestinationProgress(userId, destinationId);
+
+      if (!progress) {
+        return res.status(404).json({ error: "Progress not found" });
+      }
+
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching destination progress:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Submit answer and update progress
+  app.post("/api/progress/answer", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+
+      const schema = z.object({
+        destinationId: z.string(),
+        questionId: z.string(),
+        answer: z.string(),
+      });
+
+      const { destinationId, questionId, answer } = schema.parse(req.body);
+
+      // Get all questions for this destination (sorted by stepOrder)
+      const questions = await storage.getQuestionsByDestination(destinationId);
+      const question = questions.find(q => q.id === questionId);
+
+      if (!question) {
+        return res.status(404).json({ error: "Question not found" });
+      }
+
+      // Get or create progress record
+      let progress = await storage.getDestinationProgress(userId, destinationId);
+      
+      if (!progress) {
+        progress = await storage.createProgress({
+          userId,
+          destinationId,
+          currentStep: 0,
+          completed: false,
+          attemptsCount: 0,
+        });
+      }
+
+      // CRITICAL: Verify this is the NEXT question in sequence
+      // currentStep is 0-indexed, stepOrder is 1-indexed
+      const expectedStepOrder = progress.currentStep + 1;
+      if (question.stepOrder !== expectedStepOrder) {
+        return res.status(400).json({ 
+          error: "Must answer questions in order",
+          expectedStep: expectedStepOrder,
+          attemptedStep: question.stepOrder,
+        });
+      }
+
+      const isCorrect = answer === question.correctAnswer;
+
+      // Increment attempts
+      const newAttemptsCount = progress.attemptsCount + 1;
+
+      // If correct, advance to next step
+      if (isCorrect) {
+        const newStep = progress.currentStep + 1;
+        const totalQuestions = questions.length;
+        const isCompleted = newStep >= totalQuestions;
+
+        const updatedProgress = await storage.updateProgress(progress.id, {
+          currentStep: newStep,
+          attemptsCount: newAttemptsCount,
+          completed: isCompleted,
+          completedAt: isCompleted ? new Date() : undefined,
+        });
+
+        // If quest completed, unlock outfit
+        if (isCompleted) {
+          const destination = await storage.getDestinationById(destinationId);
+          if (destination?.unlocksOutfit) {
+            const hasOutfit = await storage.hasItem(userId, destination.unlocksOutfit);
+            if (!hasOutfit) {
+              await storage.addToInventory({
+                userId,
+                itemId: destination.unlocksOutfit,
+                itemType: 'outfit',
+                acquired: true,
+                source: 'destination',
+              });
+            }
+          }
+        }
+
+        res.json({
+          correct: true,
+          progress: updatedProgress,
+          completed: isCompleted,
+        });
+      } else {
+        // Increment attempts only
+        const updatedProgress = await storage.updateProgress(progress.id, {
+          attemptsCount: newAttemptsCount,
+        });
+
+        res.json({
+          correct: false,
+          progress: updatedProgress,
+          hint: question.hintText,
+        });
+      }
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      console.error("Error processing answer:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // ==================== Inventory Routes ====================
+  
+  // Get user's inventory
+  app.get("/api/inventory", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const inventory = await storage.getUserInventory(userId);
+      res.json(inventory);
+    } catch (error) {
+      console.error("Error fetching inventory:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // ==================== Store Routes ====================
+  
+  // Get all store items
+  app.get("/api/store/items", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const items = await storage.getAllStoreItems();
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching store items:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Purchase item (simplified - in production would integrate with payment processor)
+  app.post("/api/store/purchase", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+
+      const schema = z.object({
+        itemId: z.string(),
+      });
+
+      const { itemId } = schema.parse(req.body);
+
+      // Check if user already has the item
+      const hasItem = await storage.hasItem(userId, itemId);
+      if (hasItem) {
+        return res.status(400).json({ error: "Item already owned" });
+      }
+
+      // Get store item details
+      const storeItem = await storage.getStoreItemById(itemId);
+      if (!storeItem) {
+        return res.status(404).json({ error: "Item not found" });
+      }
+
+      // TODO: In production, verify payment here
+
+      // Add to inventory
+      const inventoryItem = await storage.addToInventory({
+        userId,
+        itemId: storeItem.itemId,
+        itemType: storeItem.itemType,
+        acquired: true,
+        source: 'purchase',
+      });
+
+      res.status(201).json(inventoryItem);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      console.error("Error processing purchase:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
 
   const httpServer = createServer(app);
-
   return httpServer;
 }
