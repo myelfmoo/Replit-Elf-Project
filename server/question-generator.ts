@@ -197,8 +197,6 @@ export async function generateTriviaQuestion(): Promise<GeneratedQuestion> {
   
   if (questions.length > 0) {
     const q = questions[0];
-    const options = [...q.incorrect_answers, q.correct_answer]
-      .sort(() => 0.5 - Math.random());
     
     // Decode HTML entities (server-safe)
     const decodeHTML = (html: string) => {
@@ -210,10 +208,16 @@ export async function generateTriviaQuestion(): Promise<GeneratedQuestion> {
         .replace(/&gt;/g, '>');
     };
     
+    // Decode all strings for consistency
+    const decodedCorrectAnswer = decodeHTML(q.correct_answer);
+    const options = [...q.incorrect_answers, q.correct_answer]
+      .map(decodeHTML)
+      .sort(() => 0.5 - Math.random());
+    
     return {
-      questionText: q.question,
-      options: options.map(decodeHTML),
-      correctAnswer: q.correct_answer,
+      questionText: decodeHTML(q.question),
+      options,
+      correctAnswer: decodedCorrectAnswer,
       hintText: `This is a ${q.difficulty} level question about ${q.category}.`,
       questionType: 'multiple_choice',
       apiSource: 'Open Trivia DB',
