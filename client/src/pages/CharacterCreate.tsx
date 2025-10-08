@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLocation } from "wouter";
 import { Sparkles, User, Palette, Shirt, Check } from "lucide-react";
 import elfMascot from "@assets/generated_images/Educational_elf_mascot_character_62fa86e2.png";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -38,6 +38,19 @@ export default function CharacterCreate() {
   const [outfit, setOutfit] = useState("default1");
   const [hoveredSkin, setHoveredSkin] = useState<string | null>(null);
   const [hoveredOutfit, setHoveredOutfit] = useState<string | null>(null);
+
+  // Check if character already exists
+  const { data: existingCharacter } = useQuery({
+    queryKey: ["/api/characters/me"],
+    retry: false,
+  });
+
+  // Redirect to dashboard if character exists
+  useEffect(() => {
+    if (existingCharacter) {
+      setLocation('/dashboard');
+    }
+  }, [existingCharacter, setLocation]);
 
   const createCharacterMutation = useMutation({
     mutationFn: async () => {
