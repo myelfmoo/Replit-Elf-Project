@@ -73,44 +73,44 @@ export default function CharacterCreate() {
     <div className="min-h-screen bg-gradient-green p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-10">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Sparkles className="w-8 h-8 text-white" />
-            <h1 className="text-4xl md:text-5xl font-display font-extrabold text-white">CREATE YOUR ELF</h1>
-            <Sparkles className="w-8 h-8 text-white" />
+        <div className="text-center mb-8 sm:mb-10">
+          <div className="flex items-center justify-center gap-2 sm:gap-3 mb-4">
+            <Sparkles className="w-6 sm:w-8 h-6 sm:h-8 text-white" />
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-white">CREATE YOUR ELF</h1>
+            <Sparkles className="w-6 sm:w-8 h-6 sm:h-8 text-white" />
           </div>
-          <p className="text-xl text-white/90">Design your magical companion!</p>
+          <p className="text-lg sm:text-xl text-white/90">Design your magical companion!</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
           {/* Preview Section */}
-          <div className="card-3d p-8 order-2 lg:order-1">
-            <div className="text-center space-y-8">
+          <div className="card-3d p-6 sm:p-8 order-2 lg:order-1">
+            <div className="text-center space-y-6 sm:space-y-8">
               <div className="relative">
                 {/* 3D Platform with shadows */}
-                <div className="character-platform w-56 h-56 mx-auto rounded-full relative">
+                <div className="character-platform w-48 sm:w-56 h-48 sm:h-56 mx-auto rounded-full relative">
                   <div className="absolute inset-0 bg-gradient-to-b from-gray-100 to-gray-200 rounded-full shadow-inner"></div>
-                  <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-8 bg-gray-400/30 rounded-full blur-md"></div>
+                  <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-32 sm:w-40 h-6 sm:h-8 bg-gray-400/30 rounded-full blur-md"></div>
                 </div>
                 
                 {/* Enhanced 3D Elf */}
                 <img 
                   src={elfMascot} 
                   alt="Elf Preview" 
-                  className="w-48 h-48 object-contain mx-auto -mt-52 relative z-10 transition-all duration-300"
+                  className="w-40 h-40 sm:w-48 sm:h-48 object-contain mx-auto -mt-44 sm:-mt-52 relative z-10 transition-all duration-300"
                   style={{ 
                     filter: `brightness(${skinTone === 'tone5' ? '0.8' : skinTone === 'tone1' ? '1.2' : '1'}) drop-shadow(0 15px 25px rgba(0,0,0,0.3)) drop-shadow(0 8px 12px rgba(0,0,0,0.2))`,
                   }}
                 />
                 
                 {/* Gender indicator ring */}
-                <div className={`absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full flex items-center justify-center shadow-ultra ${GENDER_OPTIONS.find(g => g.id === gender)?.bgColor}`}>
-                  <User className={`w-8 h-8 ${GENDER_OPTIONS.find(g => g.id === gender)?.iconColor}`} />
+                <div className={`absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-14 sm:w-16 h-14 sm:h-16 rounded-full flex items-center justify-center shadow-ultra ${GENDER_OPTIONS.find(g => g.id === gender)?.bgColor}`}>
+                  <User className={`w-7 sm:w-8 h-7 sm:h-8 ${GENDER_OPTIONS.find(g => g.id === gender)?.iconColor}`} />
                 </div>
               </div>
               
-              <div className="space-y-4">
-                <h2 className="text-3xl font-display font-extrabold text-gray-900">
+              <div className="space-y-3 sm:space-y-4">
+                <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-gray-900">
                   {name || 'Your Elf'}
                 </h2>
                 <div className="flex items-center justify-center gap-3 flex-wrap">
@@ -128,15 +128,15 @@ export default function CharacterCreate() {
           </div>
 
           {/* Customization Section */}
-          <div className="space-y-6 order-1 lg:order-2">
+          <div className="space-y-5 sm:space-y-6 order-1 lg:order-2">
             {/* Name Input */}
-            <div className="card-3d p-6 space-y-4">
-              <Label className="text-sm font-bold uppercase text-gray-700">Elf Name</Label>
+            <div className="card-3d p-5 sm:p-6 space-y-3 sm:space-y-4">
+              <Label className="text-xs sm:text-sm font-bold uppercase text-gray-700">Elf Name</Label>
               <Input 
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="ENTER NAME"
-                className="input-pill h-14 text-lg text-center"
+                className="input-pill h-12 sm:h-14 text-base sm:text-lg text-center"
                 maxLength={50}
                 data-testid="input-elf-name"
               />
@@ -146,23 +146,23 @@ export default function CharacterCreate() {
             </div>
 
             {/* Gender Selection */}
-            <div className="card-3d p-6 space-y-4">
-              <Label className="text-sm font-bold uppercase text-gray-700">Gender Expression</Label>
+            <div className="card-3d p-5 sm:p-6 space-y-3 sm:space-y-4">
+              <Label className="text-xs sm:text-sm font-bold uppercase text-gray-700">Gender Expression</Label>
               <RadioGroup value={gender} onValueChange={setGender}>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   {GENDER_OPTIONS.map((option) => (
                     <label
                       key={option.id}
-                      className={`flex flex-col items-center gap-3 p-4 rounded-2xl cursor-pointer transition-all ${
+                      className={`flex flex-col items-center gap-2 sm:gap-3 p-3 sm:p-4 rounded-2xl cursor-pointer transition-all min-h-[80px] ${
                         gender === option.id ? `${option.bgColor} shadow-subtle scale-105` : 'bg-gray-50 hover:bg-gray-100'
                       }`}
                       data-testid={`radio-gender-${option.id}`}
                     >
                       <RadioGroupItem value={option.id} className="sr-only" />
-                      <div className={`w-12 h-12 rounded-full ${option.bgColor} flex items-center justify-center shadow-md`}>
-                        <User className={`w-6 h-6 ${option.iconColor}`} />
+                      <div className={`w-10 sm:w-12 h-10 sm:h-12 rounded-full ${option.bgColor} flex items-center justify-center shadow-md`}>
+                        <User className={`w-5 sm:w-6 h-5 sm:h-6 ${option.iconColor}`} />
                       </div>
-                      <span className="text-sm font-bold text-gray-900">{option.label}</span>
+                      <span className="text-xs sm:text-sm font-bold text-gray-900">{option.label}</span>
                     </label>
                   ))}
                 </div>
@@ -170,14 +170,14 @@ export default function CharacterCreate() {
             </div>
 
             {/* Skin Tone Selection */}
-            <div className="card-3d p-6 space-y-4">
-              <Label className="text-sm font-bold uppercase text-gray-700">Skin Tone</Label>
+            <div className="card-3d p-5 sm:p-6 space-y-3 sm:space-y-4">
+              <Label className="text-xs sm:text-sm font-bold uppercase text-gray-700">Skin Tone</Label>
               <RadioGroup value={skinTone} onValueChange={setSkinTone}>
-                <div className="flex justify-center gap-3">
+                <div className="flex justify-center gap-2 sm:gap-3">
                   {SKIN_TONES.map((tone) => (
                     <label
                       key={tone.id}
-                      className={`w-14 h-14 rounded-full cursor-pointer transition-all ${
+                      className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full cursor-pointer transition-all ${
                         skinTone === tone.id ? 'ring-4 ring-blue-500 ring-offset-2 scale-110' : 'hover:scale-105'
                       }`}
                       title={tone.label}
@@ -195,10 +195,10 @@ export default function CharacterCreate() {
             </div>
 
             {/* Outfit Selection */}
-            <div className="card-3d p-6 space-y-4">
-              <Label className="text-sm font-bold uppercase text-gray-700">Starting Outfit</Label>
+            <div className="card-3d p-5 sm:p-6 space-y-3 sm:space-y-4">
+              <Label className="text-xs sm:text-sm font-bold uppercase text-gray-700">Starting Outfit</Label>
               <RadioGroup value={outfit} onValueChange={setOutfit}>
-                <div className="space-y-3">
+                <div className="space-y-2 sm:space-y-3">
                   {OUTFITS.map((o) => (
                     <label
                       key={o.id}
@@ -221,7 +221,7 @@ export default function CharacterCreate() {
 
             {/* Create Button */}
             <button
-              className="btn-pill-action w-full text-xl"
+              className="btn-pill-action w-full text-lg sm:text-xl py-5 sm:py-6 min-h-[56px]"
               onClick={handleCreate}
               disabled={!name.trim() || createCharacterMutation.isPending}
               data-testid="button-create-character"

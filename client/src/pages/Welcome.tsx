@@ -24,29 +24,28 @@ export default function Welcome() {
                 </div>
               </div>
               
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-extrabold leading-tight">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-extrabold leading-tight">
                 WHERE'S MY ELF?
               </h1>
               
-              <p className="text-xl md:text-2xl text-white/95 leading-relaxed font-medium">
+              <p className="text-lg sm:text-xl md:text-2xl text-white/95 leading-relaxed font-medium">
                 An interactive learning journey where kids explore the world, solve real educational challenges, and discover fascinating facts—all while finding their magical elf companion!
               </p>
               
-              <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                <a href="/api/login">
-                  <button
-                    className="btn-pill-white text-lg px-10 py-5 shadow-ultra hover:shadow-elevated transition-all w-full sm:w-auto"
-                    data-testid="button-get-started"
-                  >
-                    START YOUR ADVENTURE
-                  </button>
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4">
+                <a 
+                  href="/api/login"
+                  className="btn-pill-white text-base sm:text-lg px-8 sm:px-10 py-4 sm:py-5 shadow-ultra hover:shadow-elevated transition-all w-full sm:w-auto min-h-[48px] flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  data-testid="button-get-started"
+                >
+                  START YOUR ADVENTURE
                 </a>
                 <button
                   onClick={() => {
                     const featuresSection = document.getElementById('features');
                     featuresSection?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="btn-pill-action bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 text-lg px-10 py-5 transition-all w-full sm:w-auto backdrop-blur-sm"
+                  className="btn-pill-action bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 text-base sm:text-lg px-8 sm:px-10 py-4 sm:py-5 transition-all w-full sm:w-auto backdrop-blur-sm min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   data-testid="button-learn-more"
                 >
                   LEARN MORE
@@ -80,16 +79,16 @@ export default function Welcome() {
                   <div className="absolute -inset-2 bg-white/50 rounded-3xl blur-md"></div>
                   
                   {/* Main card with perspective */}
-                  <div className="relative bg-white rounded-3xl p-10 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.4)] transform perspective-1000">
+                  <div className="relative bg-white rounded-3xl p-6 sm:p-8 md:p-10 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.4)] transform perspective-1000">
                     {/* Platform shadow */}
-                    <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-48 h-8 bg-gradient-to-b from-gray-300/60 to-transparent rounded-full blur-lg"></div>
+                    <div className="absolute bottom-6 sm:bottom-8 left-1/2 transform -translate-x-1/2 w-32 sm:w-48 h-6 sm:h-8 bg-gradient-to-b from-gray-300/60 to-transparent rounded-full blur-lg"></div>
                     
                     {/* Elf with 3D effects */}
                     <div className="relative">
                       <img 
                         src={elfMascot} 
                         alt="Friendly Elf Mascot" 
-                        className="w-64 h-64 md:w-80 md:h-80 object-contain animate-bounce relative z-10"
+                        className="w-48 h-48 sm:w-56 sm:h-56 md:w-72 md:h-72 lg:w-80 lg:h-80 object-contain animate-bounce relative z-10 mx-auto"
                         style={{
                           filter: 'drop-shadow(0 20px 30px rgba(0,0,0,0.25)) drop-shadow(0 10px 15px rgba(0,0,0,0.15))',
                           transform: 'translateZ(20px)'
@@ -98,9 +97,9 @@ export default function Welcome() {
                     </div>
                     
                     {/* Sparkle accents */}
-                    <div className="absolute top-8 right-8 w-4 h-4 bg-yellow-300 rounded-full animate-pulse shadow-lg"></div>
-                    <div className="absolute top-16 left-12 w-3 h-3 bg-blue-300 rounded-full animate-pulse delay-75 shadow-md"></div>
-                    <div className="absolute bottom-20 right-12 w-2 h-2 bg-green-300 rounded-full animate-pulse delay-150 shadow-sm"></div>
+                    <div className="absolute top-4 sm:top-8 right-4 sm:right-8 w-3 sm:w-4 h-3 sm:h-4 bg-yellow-300 rounded-full animate-pulse shadow-lg"></div>
+                    <div className="absolute top-12 sm:top-16 left-6 sm:left-12 w-2 sm:w-3 h-2 sm:h-3 bg-blue-300 rounded-full animate-pulse delay-75 shadow-md"></div>
+                    <div className="absolute bottom-16 sm:bottom-20 right-6 sm:right-12 w-2 h-2 bg-green-300 rounded-full animate-pulse delay-150 shadow-sm"></div>
                   </div>
                 </div>
               </div>
@@ -112,16 +111,16 @@ export default function Welcome() {
       {/* Features Section */}
       <div id="features" className="bg-gradient-sky py-20">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-display font-extrabold mb-4">
+          <div className="text-center mb-12 sm:mb-16">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold mb-4">
               LEARNING THROUGH ADVENTURE
             </h2>
-            <p className="text-xl text-gray-700 max-w-3xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl text-gray-700 max-w-3xl mx-auto px-4">
               Combining education with excitement, Where's My Elf turns geography, history, math, and science into an unforgettable quest!
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 mb-12">
             <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
               <div className="w-20 h-20 mx-auto bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-ultra">
                 <Globe className="w-10 h-10 text-white" />
@@ -297,13 +296,12 @@ export default function Welcome() {
             Join thousands of young learners discovering the world through play!
           </p>
           
-          <a href="/api/login">
-            <button
-              className="btn-pill-white text-xl px-16 py-6 shadow-ultra hover:shadow-elevated transition-all"
-              data-testid="button-cta-bottom"
-            >
-              BEGIN YOUR JOURNEY
-            </button>
+          <a 
+            href="/api/login"
+            className="btn-pill-white text-xl px-12 sm:px-16 py-5 sm:py-6 shadow-ultra hover:shadow-elevated transition-all inline-flex items-center justify-center min-h-[56px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            data-testid="button-cta-bottom"
+          >
+            BEGIN YOUR JOURNEY
           </a>
           
           <p className="text-sm text-white/80 pt-4">
