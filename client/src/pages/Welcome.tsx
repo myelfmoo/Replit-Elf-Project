@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Globe, Sparkles, Trophy, Book, MapPin, Gift, Shield, Heart, Star } from "lucide-react";
 import { useLocation } from "wouter";
-import elfMascot from "@assets/generated_images/Educational_elf_mascot_character_62fa86e2.png";
+import elfMascot from "@assets/GPT_Image_1__a_chrismass_elf_holding_the_earth_1 (1)_1759894191796.png";
 
 export default function Welcome() {
   const [, setLocation] = useLocation();
@@ -67,42 +67,11 @@ export default function Welcome() {
             
             {/* Right: Elf Character */}
             <div className="flex justify-center md:justify-end">
-              <div className="relative">
-                {/* Layered glow effects for depth */}
-                <div className="absolute inset-0 bg-gradient-to-br from-green-400/40 to-blue-400/40 rounded-full blur-3xl scale-110"></div>
-                <div className="absolute inset-0 bg-gradient-to-tl from-yellow-300/20 to-transparent rounded-full blur-2xl scale-105"></div>
-                
-                {/* 3D Card Container */}
-                <div className="relative">
-                  {/* Shadow layers for 3D depth */}
-                  <div className="absolute -inset-4 bg-gradient-to-br from-white/30 to-white/10 rounded-3xl blur-xl"></div>
-                  <div className="absolute -inset-2 bg-white/50 rounded-3xl blur-md"></div>
-                  
-                  {/* Main card with perspective */}
-                  <div className="relative bg-white rounded-3xl p-6 sm:p-8 md:p-10 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.4)] transform perspective-1000">
-                    {/* Platform shadow */}
-                    <div className="absolute bottom-6 sm:bottom-8 left-1/2 transform -translate-x-1/2 w-32 sm:w-48 h-6 sm:h-8 bg-gradient-to-b from-gray-300/60 to-transparent rounded-full blur-lg"></div>
-                    
-                    {/* Elf with 3D effects */}
-                    <div className="relative">
-                      <img 
-                        src={elfMascot} 
-                        alt="Friendly Elf Mascot" 
-                        className="w-48 h-48 sm:w-56 sm:h-56 md:w-72 md:h-72 lg:w-80 lg:h-80 object-contain animate-bounce relative z-10 mx-auto"
-                        style={{
-                          filter: 'drop-shadow(0 20px 30px rgba(0,0,0,0.25)) drop-shadow(0 10px 15px rgba(0,0,0,0.15))',
-                          transform: 'translateZ(20px)'
-                        }}
-                      />
-                    </div>
-                    
-                    {/* Sparkle accents */}
-                    <div className="absolute top-4 sm:top-8 right-4 sm:right-8 w-3 sm:w-4 h-3 sm:h-4 bg-yellow-300 rounded-full animate-pulse shadow-lg"></div>
-                    <div className="absolute top-12 sm:top-16 left-6 sm:left-12 w-2 sm:w-3 h-2 sm:h-3 bg-blue-300 rounded-full animate-pulse delay-75 shadow-md"></div>
-                    <div className="absolute bottom-16 sm:bottom-20 right-6 sm:right-12 w-2 h-2 bg-green-300 rounded-full animate-pulse delay-150 shadow-sm"></div>
-                  </div>
-                </div>
-              </div>
+              <img 
+                src={elfMascot} 
+                alt="Friendly Elf Mascot Holding Earth" 
+                className="w-48 h-48 sm:w-56 sm:h-56 md:w-72 md:h-72 lg:w-80 lg:h-80 object-contain"
+              />
             </div>
           </div>
         </div>
