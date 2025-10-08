@@ -19,11 +19,12 @@
   - **Better Visual Hierarchy**: 3-column layout (controls → large preview → space for expansion)
   - **Enhanced CTA**: Create button has sparkle icons, loading spinner, scale animation on hover
   - **Ambient Animations**: Background sparkles, pulsing elements, smooth 500ms transitions throughout
-- 2025-10-08: **AUTHENTICATION BYPASS FOR TESTING** - Removed login requirement for easier testing:
-  - **Backend**: Test user auto-created (ID: test-user-123)
-  - **Frontend**: Always authenticated, no login required
-  - **Landing Page**: CTAs link directly to /dashboard
-  - **Ready to Restore**: Original auth code preserved in comments
+- 2025-10-08: **AUTHENTICATION RESTORED** - Full Replit Auth login flow enabled:
+  - **Backend**: Proper authentication with token refresh
+  - **Frontend**: Login required, shows Welcome page when not authenticated
+  - **Landing Page**: CTAs link to /api/login (Replit Auth)
+  - **Onboarding Flow**: Login → Dashboard → COPPA consent → Character creation
+  - **Multi-Provider**: Supports Google, Apple, Facebook, Email login via Replit Auth
 - 2025-10-08: **LANDING PAGE ELF VISUAL ENHANCEMENT COMPLETE** - Professional static dimensional design:
   - **New Elf Asset**: Christmas elf holding Earth (user-provided image)
   - **Glassmorphism Container**: Semi-transparent white backdrop with soft blur, rounded corners (2.5rem), subtle shadow and border
