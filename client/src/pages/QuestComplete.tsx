@@ -63,6 +63,31 @@ export default function QuestComplete() {
     queryKey: ["/api/inventory"],
   });
 
+  // Fetch API-generated fun fact based on destination
+  const { data: apiFact } = useQuery<{ fact: string }>({
+    queryKey: ["/api/facts/country", destination?.country],
+    queryFn: async () => {
+      // Map country name to country code (simplified)
+      const countryCodeMap: Record<string, string> = {
+        'UAE': 'AE',
+        'United Arab Emirates': 'AE',
+        'France': 'FR',
+        'Japan': 'JP',
+        'Italy': 'IT',
+        'Brazil': 'BR',
+        'Australia': 'AU',
+      };
+      
+      const countryCode = countryCodeMap[destination?.country || ''];
+      const res = await fetch(`/api/facts/country${countryCode ? `?countryCode=${countryCode}` : ''}`, {
+        credentials: "include",
+      });
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: !!destination?.country,
+  });
+
   if (destLoading || progressLoading) {
     return (
       <div className="min-h-screen bg-gradient-green flex items-center justify-center">
@@ -159,14 +184,15 @@ export default function QuestComplete() {
           )}
 
           {/* Fun Facts */}
-          {destination.funFacts && destination.funFacts.length > 0 && (
+          {(destination.funFacts && destination.funFacts.length > 0) || apiFact?.fact ? (
             <div className="space-y-4">
               <h3 className="font-display font-extrabold text-xl text-gray-900 flex items-center gap-2">
                 <Star className="w-6 h-6 text-yellow-500" />
                 DID YOU KNOW?
               </h3>
               <div className="space-y-3">
-                {destination.funFacts.map((fact, index) => (
+                {/* Static facts from database */}
+                {destination.funFacts?.map((fact, index) => (
                   <div 
                     key={index}
                     className="bg-blue-50 p-4 rounded-2xl animate-in fade-in-50 slide-in-from-left-5"
@@ -175,9 +201,22 @@ export default function QuestComplete() {
                     <span className="font-character text-gray-800">{fact}</span>
                   </div>
                 ))}
+                
+                {/* Real-time API-generated fact */}
+                {apiFact?.fact && (
+                  <div 
+                    className="bg-purple-50 p-4 rounded-2xl border-2 border-purple-200 animate-in fade-in-50 slide-in-from-left-5"
+                    style={{ animationDelay: `${(destination.funFacts?.length || 0) * 100}ms` }}
+                  >
+                    <div className="flex items-start gap-2">
+                      <div className="px-2 py-1 bg-purple-500 text-white text-xs font-bold rounded-full">LIVE</div>
+                      <span className="font-character text-gray-800 flex-1">{apiFact.fact}</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
-          )}
+          ) : null}
         </div>
 
         {/* Action Buttons */}
