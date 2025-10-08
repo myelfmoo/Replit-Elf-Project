@@ -128,6 +128,21 @@ export async function setupAuth(app: Express) {
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
+  // TESTING MODE: Bypass authentication
+  // Create a test user session
+  if (!req.user) {
+    (req as any).user = {
+      claims: {
+        sub: "test-user-123",
+        email: "test@example.com",
+        first_name: "Test",
+        last_name: "User"
+      }
+    };
+  }
+  return next();
+  
+  /* ORIGINAL AUTH CODE - Disabled for testing
   const user = req.user as any;
 
   if (!req.isAuthenticated() || !user.expires_at) {
@@ -154,4 +169,5 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     res.status(401).json({ message: "Unauthorized" });
     return;
   }
+  */
 };

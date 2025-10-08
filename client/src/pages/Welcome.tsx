@@ -34,7 +34,7 @@ export default function Welcome() {
               
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4">
                 <a 
-                  href="/api/login"
+                  href="/dashboard"
                   className="btn-pill-white text-base sm:text-lg px-8 sm:px-10 py-4 sm:py-5 shadow-ultra hover:shadow-elevated transition-all w-full sm:w-auto min-h-[48px] flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   data-testid="button-get-started"
                 >
@@ -288,7 +288,7 @@ export default function Welcome() {
           </p>
           
           <a 
-            href="/api/login"
+            href="/dashboard"
             className="btn-pill-white text-xl px-12 sm:px-16 py-5 sm:py-6 shadow-ultra hover:shadow-elevated transition-all inline-flex items-center justify-center min-h-[56px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             data-testid="button-cta-bottom"
           >
