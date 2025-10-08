@@ -67,11 +67,33 @@ export default function Welcome() {
             
             {/* Right: Elf Character */}
             <div className="flex justify-center md:justify-end">
-              <img 
-                src={elfMascot} 
-                alt="Friendly Elf Mascot Holding Earth" 
-                className="w-48 h-48 sm:w-56 sm:h-56 md:w-72 md:h-72 lg:w-80 lg:h-80 object-contain"
-              />
+              <div className="relative w-full max-w-[320px] sm:max-w-[380px] md:max-w-[420px] aspect-square">
+                {/* Background aurora/glow accents (static) */}
+                <div className="absolute inset-0 bg-gradient-to-br from-green-400/30 via-blue-400/20 to-yellow-300/30 rounded-full blur-3xl scale-110"></div>
+                <div className="absolute top-8 right-8 w-32 h-32 bg-yellow-300/20 rounded-full blur-2xl"></div>
+                <div className="absolute bottom-12 left-12 w-24 h-24 bg-blue-300/20 rounded-full blur-xl"></div>
+                
+                {/* Glassmorphism container */}
+                <div className="relative backdrop-blur-sm bg-white/40 rounded-[2.5rem] p-6 sm:p-8 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] border border-white/50">
+                  {/* Ground shadow (static anchor) */}
+                  <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-3/4 h-8 bg-gradient-to-b from-gray-400/40 to-transparent rounded-full blur-xl"></div>
+                  
+                  {/* Elf image */}
+                  <img 
+                    src={elfMascot} 
+                    alt="Friendly Elf Mascot Holding Earth" 
+                    className="w-full h-full object-contain relative z-10"
+                    style={{
+                      filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.15))'
+                    }}
+                  />
+                  
+                  {/* Static decorative sparkles */}
+                  <div className="absolute top-6 right-6 w-3 h-3 bg-yellow-400 rounded-full shadow-lg"></div>
+                  <div className="absolute top-16 left-8 w-2 h-2 bg-blue-400 rounded-full shadow-md"></div>
+                  <div className="absolute bottom-20 right-10 w-2 h-2 bg-green-400 rounded-full shadow-sm"></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
