@@ -200,11 +200,14 @@ export async function generateTriviaQuestion(): Promise<GeneratedQuestion> {
     const options = [...q.incorrect_answers, q.correct_answer]
       .sort(() => 0.5 - Math.random());
     
-    // Decode HTML entities
+    // Decode HTML entities (server-safe)
     const decodeHTML = (html: string) => {
-      const txt = document.createElement('textarea');
-      txt.innerHTML = html;
-      return txt.value;
+      return html
+        .replace(/&quot;/g, '"')
+        .replace(/&#039;/g, "'")
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>');
     };
     
     return {

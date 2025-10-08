@@ -6,6 +6,17 @@ import {
   insertCharacterSchema,
 } from "@shared/schema";
 import { z } from "zod";
+import { 
+  generateRandomQuestion, 
+  generateGeographyQuestion,
+  generateMathQuestion,
+  generateHistoryQuestion,
+} from "./question-generator";
+import { 
+  generateCountryFact, 
+  generateSpaceFact, 
+  generateHistoryFact,
+} from "./api-utils";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -281,7 +292,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           currentStep: newStep,
           attemptsCount: newAttemptsCount,
           completed: isCompleted,
-          completedAt: isCompleted ? new Date() : undefined,
         });
 
         // If quest completed, unlock outfit
@@ -395,6 +405,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error("Error processing purchase:", error);
       res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // ==================== Dynamic API Question Routes ====================
+  
+  // Generate a random educational question from APIs
+  app.get("/api/questions/generate/random", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const question = await generateRandomQuestion();
+      res.json(question);
+    } catch (error) {
+      console.error("Error generating random question:", error);
+      res.status(500).json({ error: "Failed to generate question" });
+    }
+  });
+
+  // Generate geography question
+  app.get("/api/questions/generate/geography", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const question = await generateGeographyQuestion();
+      res.json(question);
+    } catch (error) {
+      console.error("Error generating geography question:", error);
+      res.status(500).json({ error: "Failed to generate question" });
+    }
+  });
+
+  // Generate math question
+  app.get("/api/questions/generate/math", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const question = await generateMathQuestion();
+      res.json(question);
+    } catch (error) {
+      console.error("Error generating math question:", error);
+      res.status(500).json({ error: "Failed to generate question" });
+    }
+  });
+
+  // Generate history question
+  app.get("/api/questions/generate/history", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const question = await generateHistoryQuestion();
+      res.json(question);
+    } catch (error) {
+      console.error("Error generating history question:", error);
+      res.status(500).json({ error: "Failed to generate question" });
+    }
+  });
+
+  // Generate fun fact for destination
+  app.get("/api/facts/:type", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const { type } = req.params;
+      const { countryCode } = req.query;
+
+      let fact: string;
+      
+      switch (type) {
+        case 'country':
+          fact = countryCode 
+            ? await generateCountryFact(countryCode as string)
+            : 'Explore the world to discover amazing facts!';
+          break;
+        case 'space':
+          fact = await generateSpaceFact();
+          break;
+        case 'history':
+          fact = await generateHistoryFact();
+          break;
+        default:
+          return res.status(400).json({ error: 'Invalid fact type' });
+      }
+
+      res.json({ fact });
+    } catch (error) {
+      console.error("Error generating fact:", error);
+      res.status(500).json({ error: "Failed to generate fact" });
     }
   });
 
