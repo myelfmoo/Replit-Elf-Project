@@ -214,7 +214,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getStoreItemById(id: string): Promise<StoreItem | undefined> {
-    const result = await db.select().from(storeItems).where(eq(storeItems.id, id)).limit(1);
+    const result = await db.select().from(storeItems).where(eq(storeItems.itemId, id)).limit(1);
     return result[0];
   }
 
