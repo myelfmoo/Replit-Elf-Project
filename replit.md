@@ -4,6 +4,11 @@
 "Where's My Elf?" is an interactive, mobile-first educational web application designed for children. Its core purpose is to engage young users in learning geography and culture through a quest-based system where they "find" their personalized animated elf character around the world. The platform integrates COPPA-compliant authentication, character customization, an interactive 3D globe, and a virtual store, aiming to provide an entertaining and educational experience.
 
 ## Recent Changes
+- 2025-10-08: **QUEST RACE CONDITION BUG FIXED** - Eliminated intermittent "No questions available" error:
+  - **Root Cause**: Progress query loading state wasn't tracked, causing premature `currentQuestion` evaluation
+  - **Fix Applied**: Added `progressLoading` tracking, wait for both questions AND progress queries before rendering
+  - **Result**: Loading spinner displays correctly, only shows "No questions available" when legitimately empty
+  - **Architect-Verified**: Production-ready, race condition completely eliminated
 - 2025-10-08: **REDESIGNED CHARACTER CREATION - IMMERSIVE & INTERACTIVE** - Modern, engaging customization experience:
   - **Interactive Hover Previews**: Hover over skin tones and outfits to preview changes on elf before selecting
   - **Enhanced Visual Feedback**: Check marks, scaling animations, ring indicators, gradient backgrounds on active selections

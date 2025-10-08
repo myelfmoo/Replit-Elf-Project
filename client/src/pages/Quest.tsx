@@ -65,7 +65,7 @@ export default function Quest() {
     enabled: !!destinationId,
   });
 
-  const { data: progress, refetch: refetchProgress } = useQuery<ProgressData>({
+  const { data: progress, refetch: refetchProgress, isLoading: progressLoading } = useQuery<ProgressData>({
     queryKey: ["/api/progress", destinationId],
     queryFn: async () => {
       const res = await fetch(`/api/progress/${destinationId}`, {
@@ -141,7 +141,7 @@ export default function Quest() {
     });
   };
 
-  if (questionsLoading || !destination) {
+  if (questionsLoading || progressLoading || !destination) {
     return (
       <div className="min-h-screen bg-gradient-sky flex items-center justify-center">
         <div className="text-center space-y-4">
@@ -152,12 +152,19 @@ export default function Quest() {
     );
   }
 
-  if (!currentQuestion) {
+  if (!currentQuestion || questions.length === 0) {
     return (
       <div className="min-h-screen bg-gradient-sky flex items-center justify-center">
         <div className="text-center space-y-4">
-          <p className="text-white font-semibold">No questions available</p>
-          <button className="btn-pill-white" onClick={() => setLocation('/globe')}>BACK TO GLOBE</button>
+          <p className="text-white font-semibold text-xl">No questions available for this destination</p>
+          <p className="text-white/70">Questions may not have been generated yet.</p>
+          <button 
+            className="btn-pill-white" 
+            onClick={() => setLocation('/globe')}
+            data-testid="button-back-to-globe-error"
+          >
+            BACK TO GLOBE
+          </button>
         </div>
       </div>
     );
