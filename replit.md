@@ -20,6 +20,7 @@ The application features a mobile-first, 3D card-based UI with a playful and chi
 ### Technical Implementations
 - **Frontend**: React 18 with TypeScript, Wouter for routing, Tailwind CSS and Shadcn UI for styling, TanStack Query for server state management, and React Hook Form with Zod for form validation.
 - **Backend**: Express.js server, PostgreSQL (Neon) database, Drizzle ORM, Replit Auth for authentication, and Replit Object Storage for file storage. Express sessions manage user sessions.
+- **Centralized Outfit System**: Two-layer metadata architecture with `shared/outfits.ts` (server-safe base metadata) and `client/src/lib/outfits.ts` (client-side with image imports). Single source of truth for all outfit data across components.
 
 ### Feature Specifications
 - **Authentication**: COPPA-compliant flow, multi-provider support (Apple, Google, Facebook, Email), and parental consent.
@@ -35,6 +36,28 @@ The application features a mobile-first, 3D card-based UI with a playful and chi
 - **Educational Focus**: Learning objectives are integrated into quests, complemented by real-time API-generated facts.
 - **COPPA Compliance**: Clear separation of parent and child interfaces.
 - **State Management**: TanStack Query is used for server data, with robust error handling and optimistic updates.
+
+## Development Workflows
+
+### Adding a New Outfit
+To add a new outfit to the application:
+
+1. **Update Shared Metadata** (`shared/outfits.ts`):
+   - Add new entry to `OUTFIT_CATALOG` with unique ID, name, description, emoji, color, and gradient
+   - Example: `'new_outfit': { id: 'new_outfit', name: 'New Outfit', description: '...', emoji: '🎨', color: 'bg-purple-500', gradient: '...' }`
+
+2. **Add Client Image** (optional, `client/src/lib/outfits.ts`):
+   - Import the outfit PNG image
+   - Add to `OUTFIT_CATALOG` extension with `image` property
+   - Images should be ~300KB or less for optimal performance
+
+3. **Fallback Handling**:
+   - Outfits without images will display emoji as fallback
+   - Locked outfits show emoji with lock icon
+
+4. **Bundle Monitoring**:
+   - Current baseline: ~900KB for 3 starter outfits (280-320KB each)
+   - Monitor total image payload; consider lazy loading or CDN at 2-3MB threshold
 
 ## External Dependencies
 - **Replit Auth**: For multi-provider authentication.
