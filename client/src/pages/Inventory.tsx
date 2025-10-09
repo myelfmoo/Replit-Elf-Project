@@ -148,8 +148,19 @@ export default function Inventory() {
                             }}
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-6xl">
-                            {character && OUTFIT_CATALOG[character.currentOutfit]?.emoji}
+                          <div className="w-full h-full flex items-center justify-center relative">
+                            {/* Gradient background for emoji fallback */}
+                            <div 
+                              className={`absolute inset-0 bg-gradient-to-br ${
+                                OUTFIT_CATALOG[character?.currentOutfit || 'default1']?.gradient
+                              } rounded-full opacity-20`}
+                            ></div>
+                            {/* Emoji */}
+                            <div className="relative text-9xl transform scale-110" style={{
+                              filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.2))'
+                            }}>
+                              {character && OUTFIT_CATALOG[character.currentOutfit]?.emoji}
+                            </div>
                           </div>
                         )}
                       </div>
