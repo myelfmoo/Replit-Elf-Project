@@ -351,6 +351,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ==================== User Coin Routes ====================
+  
+  // Get user's coin balance
+  app.get("/api/users/coins", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const coins = await storage.getUserCoins(userId);
+      res.json({ coins });
+    } catch (error) {
+      console.error("Error fetching user coins:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // ==================== Store Routes ====================
   
   // Get all store items
@@ -364,7 +378,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Purchase item (simplified - in production would integrate with payment processor)
+  // Purchase item with coin validation
   app.post("/api/store/purchase", isAuthenticated, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
@@ -387,7 +401,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Item not found" });
       }
 
-      // TODO: In production, verify payment here
+      // Get user's current coin balance
+      const userCoins = await storage.getUserCoins(userId);
+      
+      // Validate sufficient funds
+      if (userCoins < storeItem.price) {
+        return res.status(400).json({ 
+          error: "Insufficient coins",
+          message: `You need ${storeItem.price} coins but only have ${userCoins}. Complete quests to earn more coins!`,
+          required: storeItem.price,
+          current: userCoins
+        });
+      }
+
+      // Deduct coins (atomic operation with concurrency protection)
+      let newBalance: number;
+      try {
+        newBalance = await storage.deductUserCoins(userId, storeItem.price);
+      } catch (coinError: any) {
+        // Handle concurrent purchase attempt or race condition
+        if (coinError.message === 'Insufficient coins') {
+          const currentCoins = await storage.getUserCoins(userId);
+          return res.status(400).json({ 
+            error: "Insufficient coins",
+            message: `You need ${storeItem.price} coins but only have ${currentCoins}. Complete quests to earn more coins!`,
+            required: storeItem.price,
+            current: currentCoins
+          });
+        }
+        throw coinError;
+      }
 
       // Add to inventory
       const inventoryItem = await storage.addToInventory({
@@ -398,7 +441,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         source: 'purchase',
       });
 
-      res.status(201).json(inventoryItem);
+      res.status(201).json({
+        item: inventoryItem,
+        newBalance,
+        message: `Successfully purchased ${storeItem.name}!`
+      });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ error: error.errors });

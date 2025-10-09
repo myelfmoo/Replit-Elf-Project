@@ -26,6 +26,7 @@ export const users = pgTable("users", {
   parentEmail: text("parent_email"), // For COPPA compliance
   parentConsentDate: timestamp("parent_consent_date"),
   parentConsentIp: text("parent_consent_ip"),
+  coins: integer("coins").notNull().default(1000), // Virtual currency for purchases
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

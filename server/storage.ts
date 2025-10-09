@@ -62,6 +62,11 @@ export interface IStorage {
   getAllStoreItems(): Promise<StoreItem[]>;
   getStoreItemById(id: string): Promise<StoreItem | undefined>;
   createStoreItem(item: InsertStoreItem): Promise<StoreItem>;
+  
+  // Coin operations
+  getUserCoins(userId: string): Promise<number>;
+  deductUserCoins(userId: string, amount: number): Promise<number>;
+  addUserCoins(userId: string, amount: number): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -221,6 +226,46 @@ export class DatabaseStorage implements IStorage {
   async createStoreItem(item: InsertStoreItem): Promise<StoreItem> {
     const result = await db.insert(storeItems).values(item).returning();
     return result[0];
+  }
+
+  // Coin operations
+  async getUserCoins(userId: string): Promise<number> {
+    const user = await this.getUser(userId);
+    return user?.coins ?? 0;
+  }
+
+  async deductUserCoins(userId: string, amount: number): Promise<number> {
+    // Atomic operation: only deduct if sufficient funds available
+    const result = await db
+      .update(users)
+      .set({ 
+        coins: sql`${users.coins} - ${amount}`,
+        updatedAt: new Date()
+      })
+      .where(and(
+        eq(users.id, userId),
+        sql`${users.coins} >= ${amount}` // Only update if sufficient coins
+      ))
+      .returning({ coins: users.coins });
+    
+    // If no rows updated, user had insufficient funds
+    if (!result[0]) {
+      throw new Error('Insufficient coins');
+    }
+    
+    return result[0].coins;
+  }
+
+  async addUserCoins(userId: string, amount: number): Promise<number> {
+    const result = await db
+      .update(users)
+      .set({ 
+        coins: sql`${users.coins} + ${amount}`,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning({ coins: users.coins });
+    return result[0]?.coins ?? 0;
   }
 }
 
