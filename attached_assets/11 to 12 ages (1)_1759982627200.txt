@@ -1,0 +1,81 @@
+11 to 12 ages
+
+{
+  "image": "https://drive.google.com/file/d/1Y5jLaFXkcTfEN62ezbixPn23bxirLdJM/view?usp=sharing",
+  "bio": {
+    "title": "A Journey Through Paris’ Rich History and Culture",
+    "content": "Welcome to Paris, the City of Lights! Before we jump into the questions and challenges, let’s explore some of the incredible history and culture that makes Paris one of the most magical cities in the world. By learning about Paris, you’ll discover answers hidden in its past, its famous landmarks, and even its delicious food. So, let’s begin our adventure!\n\nParis has been around for more than 2,000 years! It was first settled by a group of people called the Parisii around 250 BC. They chose a small island in the Seine River, called 'Île de la Cité,' which today is still the heart of Paris. The location was perfect because the river helped people travel, trade, and do business. This is why Paris grew and became so important.\n\nOver time, Paris became the capital city of France. Kings and queens ruled from here, making it the center of power in the country. Paris was known for its beautiful palaces, rich culture, and artistic spirit. The French Revolution in 1789 was a major event that changed the way France was governed, giving people more freedom and equality.\n\nParis is also home to some of the world’s most recognizable landmarks, like the **Eiffel Tower**, **Notre-Dame Cathedral**, and **Arc de Triomphe**. It’s a city where world-famous artists like Picasso, writers like Victor Hugo, and fashion designers like Coco Chanel made their mark. In addition to its rich cultural history, Paris is also known for its culinary delights, with some of the best restaurants and patisseries in the world."
+  },
+  "questions": [
+    {
+      "question": "The Eiffel Tower is 330 meters tall. If one level of the tower is 55 meters tall, how many levels of that height would fit in the full height of the tower?",
+      "options": ["5", "6", "7", "8"],
+      "answer": "6",
+      "hint": "Try dividing the total height of the tower by the height of each level!",
+      "interesting_fact": "When it was completed in 1889, the Eiffel Tower was the tallest man-made structure in the world and remained so until the construction of the Chrysler Building in New York City in 1930."
+    },
+    {
+      "question": "Which French monument honors those who fought and died for France in the French Revolutionary and Napoleonic Wars?",
+      "options": ["Notre-Dame Cathedral", "The Arc de Triomphe", "The Louvre", "The Bastille"],
+      "answer": "The Arc de Triomphe",
+      "hint": "This monument stands at the top of the famous Champs-Élysées and has the names of soldiers inscribed on it!",
+      "interesting_fact": "The Arc de Triomphe is one of the most famous monuments in Paris and it honors those who fought for France. Beneath it lies the Tomb of the Unknown Soldier, where an eternal flame burns in remembrance."
+    },
+    {
+      "question": "How do you spell the name of the river that flows through the center of Paris?",
+      "options": ["Sen", "Seine", "Sien", "Scene"],
+      "answer": "Seine",
+      "hint": "This river runs through the heart of Paris, dividing the city into the Left Bank and Right Bank.",
+      "interesting_fact": "The Seine River is a crucial part of Parisian life and has been for thousands of years. Many of the city's landmarks, including Notre-Dame and the Louvre, are located along its banks."
+    },
+    {
+      "question": "If a Parisian baker makes 240 macarons and divides them into 12 equal boxes, how many macarons are in each box?",
+      "options": ["10", "15", "20", "25"],
+      "answer": "20",
+      "hint": "Division is like sharing equally. How many times does 12 go into 240?",
+      "interesting_fact": "Macarons are one of the most famous French pastries. These colorful almond-based cookies are crispy on the outside and soft on the inside, and come in many flavors like pistachio, raspberry, and chocolate."
+    },
+    {
+      "question": "What is the name of the famous avenue in Paris that stretches from the Arc de Triomphe to the Place de la Concorde?",
+      "options": ["The Champs-Élysées", "The Grand Boulevard", "The Rue de Rivoli", "The Place Vendôme"],
+      "answer": "The Champs-Élysées",
+      "hint": "This wide avenue is famous for its theaters, cafés, and luxury shops!",
+      "interesting_fact": "The Champs-Élysées is often referred to as the most beautiful avenue in the world. It’s a major tourist destination and is the site of many important events, including the annual Bastille Day military parade."
+    },
+    {
+      "question": "Which of the following birds is commonly found in Paris parks and gardens?",
+      "options": ["Sparrow", "Penguin", "Peacock", "Ostrich"],
+      "answer": "Sparrow",
+      "hint": "These small, chirpy birds are a common sight in cities all around the world!",
+      "interesting_fact": "Paris is home to many birds, but sparrows are especially common. You’ll often see them in the parks, hopping around benches and eating crumbs left by visitors."
+    },
+    {
+      "question": "During the French Revolution, which prison was famously stormed, marking the start of the revolution?",
+      "options": ["The Louvre", "The Bastille", "The Tuileries Palace", "The Pantheon"],
+      "answer": "The Bastille",
+      "hint": "This prison was a symbol of the monarchy’s power, and its fall was a turning point in French history!",
+      "interesting_fact": "The storming of the Bastille on July 14, 1789, marked the beginning of the French Revolution. Today, Bastille Day is celebrated every year in France as a national holiday."
+    },
+    {
+      "question": "You have a French baguette that you want to share with 5 friends. If you cut the baguette into 12 equal slices, and each friend gets 2 slices, how many slices are left over?",
+      "options": ["1", "2", "3", "4"],
+      "answer": "2",
+      "hint": "First, multiply how many slices each friend gets, and then subtract from the total number of slices.",
+      "interesting_fact": "French baguettes are a staple of Parisian life, often picked up fresh from the bakery in the morning or afternoon. The French eat over 10 billion baguettes every year!"
+    },
+    {
+      "question": "Which famous Parisian landmark is home to the painting of the Mona Lisa?",
+      "options": ["The Louvre", "The Orsay Museum", "The Pompidou Center", "The Rodin Museum"],
+      "answer": "The Louvre",
+      "hint": "This museum is the largest in the world and holds thousands of art pieces!",
+      "interesting_fact": "The Mona Lisa, painted by Leonardo da Vinci, is one of the most famous paintings in the world. People travel from all over just to catch a glimpse of her enigmatic smile at the Louvre."
+    },
+    {
+      "question": "In art, what are the secondary colors that you get when you mix primary colors?",
+      "options": ["Red, Yellow, Blue", "Green, Orange, Purple", "Black, White, Gray", "Pink, Brown, Violet"],
+      "answer": "Green, Orange, Purple",
+      "hint": "These colors are made by mixing two primary colors together.",
+      "interesting_fact": "Secondary colors are essential in art and design. You’ll see these vibrant colors everywhere in Paris, from the flowers in the parks to the paintings in the museums."
+    }
+  ]
+}

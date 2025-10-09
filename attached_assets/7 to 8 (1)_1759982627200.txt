@@ -1,0 +1,81 @@
+7 to 8
+
+{
+    "image": "https://drive.google.com/uc?export=view&id=12WlpcROtwr1CmWAMU46lAYSN_51qMmc1",
+    "age_group": "7-8",
+    "title": "Explore Paris: A Fun Adventure for Ages 7-8",
+    "introduction": "Welcome to the next level of our Paris adventure! This time, we’re diving deeper into the City of Lights with fun and exciting questions. Get ready to learn while having fun!",
+    "questions": [
+        {
+            "question": "In a Parisian bakery, you see 10 baguettes. If you buy 4, how many are left in the bakery?",
+            "answers": ["5", "6", "7", "8"],
+            "correct_answer": "6",
+            "hint": "Subtract what you bought from the total number of baguettes!",
+            "interesting_fact": "The baguette is one of the most famous French breads, known for its crispy crust and soft inside."
+        },
+        {
+            "question": "What animal is commonly found in the parks of Paris?",
+            "answers": ["Elephant", "Pigeon", "Crocodile", "Penguin"],
+            "correct_answer": "Pigeon",
+            "hint": "This bird is small and loves to fly around city parks.",
+            "interesting_fact": "Pigeons are so common in Paris that many consider them the unofficial mascot of the city!"
+        },
+        {
+            "question": "How do you spell 'Blue'?",
+            "answers": ["Bloo", "Bleu", "Blu", "Blue"],
+            "correct_answer": "Blue",
+            "hint": "It’s the color of the sky on a sunny day!",
+            "interesting_fact": "'Bleu' is how you spell 'blue' in French, but in English, we spell it 'blue.'"
+        },
+        {
+            "question": "What is the name of the famous church in Paris that was damaged by fire in 2019?",
+            "answers": ["Notre-Dame Cathedral", "Westminster Abbey", "Saint Peter's Basilica", "Sacré-Cœur"],
+            "correct_answer": "Notre-Dame Cathedral",
+            "hint": "This beautiful church is very old and has stunning stained glass windows.",
+            "interesting_fact": "Notre-Dame Cathedral is more than 850 years old and is considered one of the finest examples of Gothic architecture."
+        },
+        {
+            "question": "You have 15 Eiffel Tower postcards. You give 7 to your friends. How many postcards do you have left?",
+            "answers": ["9", "8", "7", "6"],
+            "correct_answer": "8",
+            "hint": "Subtract the number of postcards you gave away from the total!",
+            "interesting_fact": "The Eiffel Tower is one of the most photographed landmarks in the world. People love to send postcards of the tower to friends and family."
+        },
+        {
+            "question": "Which animal might you see swimming in the Seine River?",
+            "answers": ["Duck", "Shark", "Dolphin", "Tiger"],
+            "correct_answer": "Duck",
+            "hint": "This bird loves water and says 'quack, quack!'",
+            "interesting_fact": "Ducks can often be seen paddling along the Seine, adding a touch of nature to the cityscape."
+        },
+        {
+            "question": "Which word is spelled correctly?",
+            "answers": ["Pariss", "Paris", "Parris", "Parice"],
+            "correct_answer": "Paris",
+            "hint": "It’s the name of the city we’re exploring!",
+            "interesting_fact": "Paris is named after the Parisii tribe, who lived there in the 3rd century BC."
+        },
+        {
+            "question": "What famous river flows through the city of Paris?",
+            "answers": ["Thames", "Amazon", "Seine", "Mississippi"],
+            "correct_answer": "Seine",
+            "hint": "It’s the river where you can ride boats and see many famous landmarks!",
+            "interesting_fact": "The Seine River is central to Parisian life and has inspired countless artists, poets, and filmmakers."
+        },
+        {
+            "question": "What is the tall iron tower in Paris called?",
+            "answers": ["Big Ben", "Empire State Building", "Eiffel Tower", "Leaning Tower of Pisa"],
+            "correct_answer": "Eiffel Tower",
+            "hint": "It’s a tower that sparkles at night and was built in 1889!",
+            "interesting_fact": "The Eiffel Tower was designed by engineer Gustave Eiffel and was originally supposed to be dismantled after 20 years."
+        },
+        {
+            "question": "How do you spell 'Red'?",
+            "answers": ["Reed", "Red", "Rid", "Rad"],
+            "correct_answer": "Red",
+            "hint": "It’s the color of roses and hearts!",
+            "interesting_fact": "Red is one of the most popular colors in French fashion and art."
+        }
+    ],
+    "fun_fact": "Did you know that Paris is home to more than 180 museums? From the famous Louvre to the quirky Musée des Arts Forains, there’s something for everyone to discover."
+}

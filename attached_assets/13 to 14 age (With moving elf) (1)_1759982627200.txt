@@ -1,0 +1,109 @@
+13 to 14 age (With moving elf)
+
+
+
+
+content = {
+    "image": "https://drive.google.com/file/d/1RrBqRGXU-_2_QFHtlObWgI6ozkfetrJ3/view?usp=sharing",
+    "bio": {
+        "title": "Paris: The City of Revolution, Science, and Creativity",
+        "content": (
+            "Paris is more than just a city of lights; it’s a city that has revolutionized the world in more ways than one. "
+            "From the birth of democracy during the French Revolution to the scientific breakthroughs of the Enlightenment, Paris has always been "
+            "at the center of cultural, political, and intellectual change.\n\n"
+            "The French Revolution, which began in 1789, transformed not only France but also the world. It was a time when the common people of "
+            "France fought for equality, liberty, and fraternity, overthrowing the monarchy and creating a new republic. The ideals of the French "
+            "Revolution influenced other revolutions around the globe, including in America and Latin America.\n\n"
+            "Paris also became a center for scientific thought and progress during the Enlightenment, a period in the 18th century where reason, "
+            "science, and intellectual discourse took precedence over tradition and superstition. Scientists like Marie Curie and Louis Pasteur "
+            "made groundbreaking discoveries in Paris. Marie Curie, who lived in Paris in the late 19th and early 20th centuries, became the first "
+            "woman to win a Nobel Prize for her work in radioactivity. Louis Pasteur, another famous Parisian scientist, invented the process of "
+            "pasteurization, which is still used today to prevent food spoilage.\n\n"
+            "In art, Paris has always been a hub of innovation. From the impressionist painters like Claude Monet to the abstract works of Pablo Picasso, "
+            "Parisian artists have pushed the boundaries of what art can be. Even today, the city remains a global center for contemporary art, fashion, "
+            "and design.\n\n"
+            "But Paris is not just a city of the past. It’s a living, breathing metropolis that is constantly evolving. The Champs-Élysées is still lined "
+            "with cafes and shops, the Eiffel Tower still sparkles every night, and the Louvre still holds some of the world’s most treasured works of art. "
+            "Paris is a city that combines its rich history with a forward-thinking attitude, making it one of the most visited cities in the world."
+        )
+    },
+    "questions": [
+        {
+            "question": "A Parisian engineer is constructing a model of the Eiffel Tower. If the full height of the model is 55 meters and the base is 5 meters, what is the ratio of the height to the base?",
+            "options": ["10:1", "11:1", "12:1", "13:1"],
+            "answer": "11:1",
+            "hint": "To find the ratio, divide the height by the base.",
+            "interesting_fact": "The Eiffel Tower itself is 330 meters tall, and when it was completed in 1889, it was the tallest man-made structure in the world."
+        },
+        {
+            "question": "The French Revolution had many causes, but one of the most significant was the economic inequality between the rich and the poor. What was the main tax that the French people rebelled against?",
+            "options": ["Salt Tax", "Land Tax", "Tea Tax", "Income Tax"],
+            "answer": "Salt Tax",
+            "hint": "This tax was on something that everyone needed and was seen as unfairly hitting the poorest people the hardest.",
+            "interesting_fact": "The 'Gabelle,' or salt tax, was one of the most hated taxes in France before the Revolution. It contributed to the growing unrest that led to the fall of the monarchy."
+        },
+        {
+            "question": "Marie Curie discovered two elements that advanced the study of radioactivity. What are they?",
+            "options": ["Uranium and Radium", "Polonium and Radium", "Cobalt and Nickel", "Gold and Silver"],
+            "answer": "Polonium and Radium",
+            "hint": "Think of elements that changed our understanding of radioactivity.",
+            "interesting_fact": "Marie Curie, who spent much of her life in Paris, was the first woman to win a Nobel Prize and remains the only person to win Nobel Prizes in two different scientific fields: Physics and Chemistry."
+        },
+        {
+            "question": "A baker in Paris makes 24 croissants per batch. If she makes 15 batches, how many croissants does she bake in total?",
+            "options": ["240", "320", "360", "400"],
+            "answer": "360",
+            "hint": "Multiply the number of croissants in one batch by the total number of batches.",
+            "interesting_fact": "Croissants are one of the most famous French pastries, but they actually originated in Austria before becoming popular in France!"
+        },
+        {
+            "question": "In the world of art, which two colors would you mix to make the color orange?",
+            "options": ["Red and Yellow", "Blue and Green", "Yellow and Green", "Blue and Red"],
+            "answer": "Red and Yellow",
+            "hint": "Think of two warm colors that blend together to create a bright and happy color!",
+            "interesting_fact": "Orange is a secondary color in art, and you’ll find many vibrant oranges in impressionist paintings by artists like Claude Monet, who lived and worked in Paris."
+        },
+        {
+            "question": "In 1909, French physicist Georges Claude invented a form of lighting that uses a particular gas. What is it?",
+            "options": ["Neon", "Argon", "Xenon", "Helium"],
+            "answer": "Neon",
+            "hint": "This gas lights up the famous Parisian signs in bright, glowing letters!",
+            "interesting_fact": "Neon signs became popular all over the world after their invention in Paris. They are still used to create bright and colorful signs in cities everywhere."
+        },
+        {
+            "question": "The Champs-Élysées is a famous avenue in Paris. What does 'Champs-Élysées' mean in English?",
+            "options": ["Elysian Fields", "The Grand Road", "The Royal Path", "The Eternal Street"],
+            "answer": "Elysian Fields",
+            "hint": "This avenue is named after the mythological paradise where heroes go after they die.",
+            "interesting_fact": "The Champs-Élysées is one of the most famous streets in the world, lined with cafes, theaters, and luxury shops. It is the site of many important celebrations in France, including Bastille Day."
+        },
+        {
+            "question": "A restaurant in Paris serves a dessert that is divided into 8 equal slices. If you eat 3 slices, what fraction of the dessert remains?",
+            "options": ["5/8", "3/8", "1/2", "7/8"],
+            "answer": "5/8",
+            "hint": "Subtract the number of slices you’ve eaten from the total number of slices to find what’s left!",
+            "interesting_fact": "Paris is known for its world-class desserts, from macarons to tarts, and patisseries (pastry shops) can be found on almost every corner."
+        },
+        {
+            "question": "The Jardin des Plantes is a famous botanical garden in Paris. Which of the following plants would you most likely find there?",
+            "options": ["Venus Flytrap", "Cactus", "Oak Tree", "Bamboo"],
+            "answer": "Venus Flytrap",
+            "hint": "This plant is known for its ability to trap insects and is a favorite at botanical gardens.",
+            "interesting_fact": "The Jardin des Plantes was founded in 1626 and is home to thousands of species of plants, including exotic ones like the Venus Flytrap."
+        },
+        {
+            "question": "Which color absorbs the most heat from sunlight?",
+            "options": ["White", "Red", "Black", "Yellow"],
+            "answer": "Black",
+            "hint": "Think of a color that attracts the most light and energy from the sun.",
+            "interesting_fact": "Black surfaces absorb more heat because they absorb all wavelengths of light, whereas lighter colors reflect them."
+        }
+    ]
+}
+
+import json
+
+# Saving to JSON format
+json_output = json.dumps(content, indent=4)
+json_output
+

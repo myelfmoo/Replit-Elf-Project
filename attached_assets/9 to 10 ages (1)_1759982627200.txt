@@ -1,0 +1,83 @@
+9 to 10 ages 
+
+{
+  "image": "https://drive.google.com/file/d/1ey6TOTCryjXlYqRwqJprj1rl1Y8V2_JA/view?usp=sharing",
+  "bio": {
+    "title": "A Journey Through Paris’ Rich History and Culture",
+    "content": "Welcome to Paris, the City of Lights! Before we jump into the questions and challenges, let’s explore some of the incredible history and culture that makes Paris one of the most magical cities in the world. By learning about Paris, you’ll discover answers hidden in its past, its famous landmarks, and even its delicious food. So, let’s begin our adventure!\n\nParis has been around for more than 2,000 years! It was first settled by a group of people called the Parisii around 250 B.C. They chose a small island in the Seine River, called 'Île de la Cité,' which today is still the heart of Paris. The location was perfect because the river helped people travel, trade, and do business. This is why Paris grew and became so important.\n\nOver time, Paris became the capital city of France. Kings and queens ruled from here, making it the center of power in the country. Paris was known for its beautiful palaces, rich culture, and artistic spirit. The French Revolution in 1789 was a major event that changed the way France was governed, giving people more freedom and equality.\n\nParis is also home to some of the world’s most recognizable landmarks, like the **Eiffel Tower**, which was built in 1889. Paris has always been a center for art, beauty, and creativity. From famous museums like **The Louvre** to its beautiful churches like **Notre-Dame Cathedral**, Paris has been the heart of art and culture for centuries."
+  },
+  "questions": [
+    {
+      "question": "In Paris, a bakery makes 4 batches of croissants. Each batch has 6 croissants. How many croissants are made in total?",
+      "options": ["18", "24", "20", "36"],
+      "answer": "24",
+      "hint": "Remember, multiplication is repeated addition! Try adding 6 four times!",
+      "interesting_fact": "Paris is known for its delicious pastries, and croissants are one of the most famous. Parisians love starting their mornings with a fresh, warm croissant."
+    },
+    {
+      "question": "What is the name of the famous museum in Paris where you can see the Mona Lisa?",
+      "options": ["The Louvre", "The Smithsonian", "The British Museum", "The Prado"],
+      "answer": "The Louvre",
+      "hint": "It’s the largest art museum in the world, located in the heart of Paris!",
+      "interesting_fact": "The Louvre is home to over 380,000 objects and 35,000 pieces of art, including Leonardo da Vinci’s famous painting, the Mona Lisa."
+    },
+    {
+      "question": "What two colors do you mix to make the color purple?",
+      "options": ["Red and Yellow", "Red and Blue", "Blue and Green", "Yellow and Green"],
+      "answer": "Red and Blue",
+      "hint": "Think about mixing two primary colors to get purple!",
+      "interesting_fact": "In art, purple is often associated with royalty and wealth. You’ll see a lot of beautiful purple flowers in Paris parks in the springtime."
+    },
+    {
+      "question": "A baker in Paris has 36 macarons. If she divides them equally among 6 friends, how many macarons does each friend get?",
+      "options": ["5", "6", "7", "8"],
+      "answer": "6",
+      "hint": "Remember, division is like sharing equally. How many will each friend get if you share 36 macarons equally among 6 people?",
+      "interesting_fact": "Macarons are delicate French cookies, famous for their colorful appearance and sweet filling. You can find them in many flavors all over Paris!"
+    },
+    {
+      "question": "What famous tower in Paris sparkles with lights every evening?",
+      "options": ["Leaning Tower of Pisa", "Empire State Building", "Eiffel Tower", "Big Ben"],
+      "answer": "Eiffel Tower",
+      "hint": "It’s the most famous landmark in Paris, made of iron and it lights up at night!",
+      "interesting_fact": "The Eiffel Tower sparkles for 5 minutes every hour on the hour after sunset. It’s one of the most magical sights in Paris!"
+    },
+    {
+      "question": "You visit a bookstore in Paris and buy 5 books. Each book costs 7 euros. How much do you pay in total?",
+      "options": ["35 euros", "40 euros", "30 euros", "45 euros"],
+      "answer": "35 euros",
+      "hint": "Think of multiplication as adding the same number many times. Add 7 five times to find the answer!",
+      "interesting_fact": "Paris is a city of book lovers. There are many small bookstores along the Seine River where you can find unique books in French and English."
+    },
+    {
+      "question": "What are the primary colors?",
+      "options": ["Red, Yellow, Green", "Blue, Yellow, Green", "Red, Blue, Yellow", "Red, Green, Purple"],
+      "answer": "Red, Blue, Yellow",
+      "hint": "These are the three main colors you can mix to create other colors!",
+      "interesting_fact": "In art and science, primary colors are the building blocks for creating all other colors. You’ll see many different colors in the artwork throughout Paris!"
+    },
+    {
+      "question": "The French Revolution, which began in 1789, was an important event in world history. What was one of the main reasons for the revolution?",
+      "options": ["To create a new language", "To have more freedom and equality", "To build more landmarks", "To discover new lands"],
+      "answer": "To have more freedom and equality",
+      "hint": "The people of France wanted to change their government to ensure more rights and fairness for everyone.",
+      "interesting_fact": "The French Revolution led to the creation of the French Republic and is remembered for its call for 'Liberty, Equality, and Fraternity.'"
+    },
+    {
+      "question": "What season comes after winter in Paris?",
+      "options": ["Fall", "Spring", "Summer", "Autumn"],
+      "answer": "Spring",
+      "hint": "It’s the season when flowers bloom and the weather gets warmer!",
+      "interesting_fact": "Springtime in Paris is one of the most beautiful seasons, with flowers blooming in parks and gardens like the famous Luxembourg Gardens."
+    },
+    {
+      "question": "A chef in Paris has 60 strawberries and needs to divide them into 5 bowls equally. How many strawberries will be in each bowl?",
+      "options": ["10", "12", "15", "20"],
+      "answer": "12",
+      "hint": "Divide the total number of strawberries by the number of bowls!",
+      "interesting_fact": "Strawberries are a popular fruit in France, and you can find them in many French desserts, like tarts and cakes!"
+    }
+  ]
+}
+
+

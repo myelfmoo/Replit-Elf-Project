@@ -1,0 +1,71 @@
+5 to 6 with image
+
+{
+    "image": "https://drive.google.com/uc?export=view&id=1Lr_IWELzqAPVvM8VT8CSUXO_xVNgsLLQ",
+    "age_group": "5-6",
+    "title": "Explore Paris: A Journey Through History, Culture, and Wonder",
+    "introduction": "Welcome to Paris, the City of Lights! This magical city is known for its beautiful architecture, world-famous landmarks, rich history, and vibrant culture. Let’s explore Paris together and have some fun!",
+    "questions": [
+        {
+            "question": "There are 6 rolls on the table. If 2 rolls are eaten, how many are left?",
+            "answers": ["3", "4", "2", "6"],
+            "correct_answer": "4",
+            "hint": "Imagine you have 6 delicious rolls. If 2 are eaten, count how many are left."
+        },
+        {
+            "question": "What is the capital city of France?",
+            "answers": ["London", "Rome", "Paris", "Berlin"],
+            "correct_answer": "Paris",
+            "hint": "It’s the city with a tall tower called the Eiffel Tower!"
+        },
+        {
+            "question": "What famous river flows through the city of Paris?",
+            "answers": ["Nile", "Seine", "Amazon", "Mississippi"],
+            "correct_answer": "Seine",
+            "hint": "It’s the river that you can see while riding a boat in Paris!"
+        },
+        {
+            "question": "Which word is spelled correctly?",
+            "answers": ["Cat", "Cta", "Tca", "Act"],
+            "correct_answer": "Cat",
+            "hint": "It's a small furry animal that says 'meow.'"
+        },
+        {
+            "question": "What is the correct way to spell this color: 'Blue'?",
+            "answers": ["Bloo", "Blue", "Blu", "Blou"],
+            "correct_answer": "Blue",
+            "hint": "It’s the color of the sky on a sunny day!"
+        },
+        {
+            "question": "What color is the Eiffel Tower in Paris?",
+            "answers": ["Green", "Red", "Brown", "Blue"],
+            "correct_answer": "Brown",
+            "hint": "Remember that famous tower we talked about earlier? What color is it?"
+        },
+        {
+            "question": "How many days are there in a week?",
+            "answers": ["5", "6", "7", "8"],
+            "correct_answer": "7",
+            "hint": "Think about how many days there are from Monday to Sunday!"
+        },
+        {
+            "question": "You have 10 apples, and you give 4 to your friend. How many apples do you have left?",
+            "answers": ["6", "7", "5", "4"],
+            "correct_answer": "6",
+            "hint": "Count down from 10 to see how many apples you keep!"
+        },
+        {
+            "question": "There are 8 cookies, but 3 are taken away. How many cookies are still on the plate?",
+            "answers": ["5", "6", "4", "3"],
+            "correct_answer": "5",
+            "hint": "Cookies are yummy, but remember to count what’s left after sharing!"
+        },
+        {
+            "question": "How do you spell 'Dog'?",
+            "answers": ["Dug", "Dog", "Dag", "Dig"],
+            "correct_answer": "Dog",
+            "hint": "This is a furry friend that barks!"
+        }
+    ],
+    "fun_fact": "Did you know that the Eiffel Tower grows by about 6 inches in the summer? The metal expands in the heat, making the tower a bit taller!"
+}
