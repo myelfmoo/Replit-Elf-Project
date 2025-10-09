@@ -29,6 +29,7 @@ The application features a mobile-first, 3D card-based UI with a playful and chi
 - **Quest System**: Delivers step-by-step questions (up to 10 per destination) of various types (multiple choice, math, image ID), includes a hint system, and tracks progress.
 - **Educational API Integration**: Dynamic question generation from 8 free educational APIs covering geography, math, history, space, and general trivia.
 - **Inventory Management**: Tabbed interface for outfits and accessories with visual grids, lock states, and equip/unequip functionality.
+- **Coin Economy System**: Users start with 1000 coins, earn coins through quests, spend coins in the virtual store. Atomic transaction protection prevents concurrent purchase exploits and negative balances.
 
 ### System Design Choices
 - **Mobile-First**: Ensures all layouts are responsive and touch-friendly.
@@ -58,6 +59,34 @@ To add a new outfit to the application:
 4. **Bundle Monitoring**:
    - Current baseline: ~900KB for 3 starter outfits (280-320KB each)
    - Monitor total image payload; consider lazy loading or CDN at 2-3MB threshold
+
+### Coin Economy System
+The coin economy system uses atomic database transactions to prevent race conditions and ensure data integrity:
+
+**Database Schema** (`shared/schema.ts`):
+- `coins: integer().notNull().default(1000)` - Users start with 1000 coins
+
+**Atomic Coin Operations** (`server/storage.ts`):
+- `getUserCoins(userId)` - Retrieves current coin balance
+- `deductUserCoins(userId, amount)` - **Atomic deduction** with concurrency protection
+  - Uses conditional UPDATE: `WHERE coins >= amount`
+  - Prevents race conditions by validating and deducting in single query
+  - Throws error if insufficient funds (handles concurrent purchases)
+- `addUserCoins(userId, amount)` - Adds coins (quest rewards)
+
+**Purchase Flow** (`server/routes.ts` - `/api/store/purchase`):
+1. Validate user doesn't already own item
+2. Check item exists in store
+3. **First validation**: Quick UX check for sufficient funds
+4. **Atomic deduction**: Database-level protection against concurrent purchases
+5. Add item to inventory on success
+6. Return new balance and success message
+
+**Concurrency Protection**:
+- Two-layer validation prevents double-spending
+- Database WHERE clause ensures atomic check-and-deduct
+- No possibility of negative balances
+- Graceful error handling for race conditions
 
 ## External Dependencies
 - **Replit Auth**: For multi-provider authentication.
