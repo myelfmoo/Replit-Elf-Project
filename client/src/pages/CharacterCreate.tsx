@@ -4,12 +4,10 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLocation } from "wouter";
 import { Sparkles, User, Palette, Shirt, Check } from "lucide-react";
-import elfOutfit1 from "@assets/C3-N-BLACK-O1_1759982387396.png";
-import elfOutfit2 from "@assets/C3-N-BLACK-O2_1759982387396.png";
-import elfOutfit3 from "@assets/C3-N-BLACK-O3_1759982387396.png";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { getStarterOutfits, getElfImage } from "@/lib/outfits";
 
 const GENDER_OPTIONS = [
   { id: 'male', label: 'Boy', iconColor: 'text-blue-600', bgColor: 'bg-blue-100', accentColor: 'bg-blue-500' },
@@ -25,11 +23,7 @@ const SKIN_TONES = [
   { id: 'tone5', color: '#5C4033', label: 'Dark', ring: 'ring-orange-800' },
 ];
 
-const OUTFITS = [
-  { id: 'default1', name: 'Classic Elf Dress', color: 'bg-red-500', gradient: 'from-red-500 to-green-500', desc: 'Traditional festive colors' },
-  { id: 'default2', name: 'Striped Sweater', color: 'bg-blue-500', gradient: 'from-blue-500 to-cyan-400', desc: 'Cool winter vibes' },
-  { id: 'default3', name: 'Red Hat Special', color: 'bg-purple-500', gradient: 'from-purple-500 to-pink-500', desc: 'Mystical and enchanting' },
-];
+const OUTFITS = getStarterOutfits();
 
 export default function CharacterCreate() {
   const [, setLocation] = useLocation();
@@ -89,20 +83,6 @@ export default function CharacterCreate() {
   // Use hovered values for preview
   const previewSkin = hoveredSkin || skinTone;
   const previewOutfit = hoveredOutfit || outfit;
-
-  // Get the correct elf image based on outfit
-  const getElfImage = (outfitId: string) => {
-    switch (outfitId) {
-      case 'default1':
-        return elfOutfit1;
-      case 'default2':
-        return elfOutfit2;
-      case 'default3':
-        return elfOutfit3;
-      default:
-        return elfOutfit1;
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gradient-green relative overflow-hidden">
@@ -259,7 +239,7 @@ export default function CharacterCreate() {
                       <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${o.gradient} shadow-md transition-transform group-hover:scale-110 ${outfit === o.id ? 'animate-pulse' : ''}`}></div>
                       <div className="flex-1">
                         <span className="font-bold text-gray-900 block">{o.name}</span>
-                        <span className="text-xs text-gray-500">{o.desc}</span>
+                        <span className="text-xs text-gray-500">{o.description}</span>
                       </div>
                       {outfit === o.id && (
                         <Check className="w-6 h-6 text-green-600" />

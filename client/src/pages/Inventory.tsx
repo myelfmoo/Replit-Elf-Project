@@ -5,22 +5,7 @@ import { ArrowLeft, Lock, CheckCircle2, Sparkles } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import elfOutfit1 from "@assets/C3-N-BLACK-O1_1759982387396.png";
-import elfOutfit2 from "@assets/C3-N-BLACK-O2_1759982387396.png";
-import elfOutfit3 from "@assets/C3-N-BLACK-O3_1759982387396.png";
-
-const OUTFIT_CATALOG: Record<string, { name: string; image: string; emoji: string; locked?: boolean }> = {
-  'default1': { name: 'Classic Elf Dress', image: elfOutfit1, emoji: '🎄' },
-  'default2': { name: 'Striped Sweater', image: elfOutfit2, emoji: '❄️' },
-  'default3': { name: 'Red Hat Special', image: elfOutfit3, emoji: '✨' },
-  'dubai_traditional': { name: 'Traditional UAE', image: '', emoji: '👘', locked: true },
-  'paris_beret': { name: 'Parisian Style', image: '', emoji: '🎨', locked: true },
-  'tokyo_kimono': { name: 'Japanese Kimono', image: '', emoji: '🎎', locked: true },
-  'premium1': { name: 'Galaxy Explorer', image: '', emoji: '🌌' },
-  'premium2': { name: 'Ocean Diver', image: '', emoji: '🌊' },
-  'premium3': { name: 'Mountain Climber', image: '', emoji: '⛰️' },
-  'premium4': { name: 'Space Suit', image: '', emoji: '🚀' },
-};
+import { OUTFIT_CATALOG } from "@/lib/outfits";
 
 type Character = {
   id: string;
