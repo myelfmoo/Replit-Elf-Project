@@ -1,0 +1,46 @@
+8BPS          h  °        U‚8BIM     Z %G     8BIM%     ÍÏú}¨Ç¾	pv®¯ÃN8BIM$    9î<?xpacket begin="ï»¿" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 9.1-c002 79.a6a6396, 2024/03/12-07:48:23        ">
+   <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description rdf:about=""
+            xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+            xmlns:dc="http://purl.org/dc/elements/1.1/"
+            xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"
+            xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"
+            xmlns:stEvt="http://ns.adobe.com/xap/1.0/sType/ResourceEvent#">
+         <xmp:CreatorTool>Adobe Photoshop 25.9 (Windows)</xmp:CreatorTool>
+         <xmp:ModifyDate>2024-06-28T13:05:46-07:00</xmp:ModifyDate>
+         <xmp:CreateDate>2024-06-20T19:07:20-07:00</xmp:CreateDate>
+         <xmp:MetadataDate>2024-06-28T13:05:46-07:00</xmp:MetadataDate>
+         <dc:format>application/vnd.adobe.photoshop</dc:format>
+         <photoshop:ColorMode>3</photoshop:ColorMode>
+         <photoshop:ICCProfile>Display P3</photoshop:ICCProfile>
+         <xmpMM:InstanceID>xmp.iid:70147474-eff4-fb45-a88b-3cad326b8e1b</xmpMM:InstanceID>
+         <xmpMM:DocumentID>adobe:docid:photoshop:68199a16-d3ca-7b47-8d97-fb504fb3e74e</xmpMM:DocumentID>
+         <xmpMM:OriginalDocumentID>xmp.did:6fa54532-2a37-f34f-bbd8-2792e42e7e71</xmpMM:OriginalDocumentID>
+         <xmpMM:History>
+            <rdf:Seq>
+               <rdf:li rdf:parseType="Resource">
+                  <stEvt:action>created</stEvt:action>
+                  <stEvt:instanceID>xmp.iid:6fa54532-2a37-f34f-bbd8-2792e42e7e71</stEvt:instanceID>
+                  <stEvt:when>2024-06-20T19:07:20-07:00</stEvt:when>
+                  <stEvt:softwareAgent>Adobe Photoshop 25.9 (Windows)</stEvt:softwareAgent>
+               </rdf:li>
+               <rdf:li rdf:parseType="Resource">
+                  <stEvt:action>saved</stEvt:action>
+                  <stEvt:instanceID>xmp.iid:61f0b9ec-a225-5449-990a-fa9a01e9e8de</stEvt:instanceID>
+                  <stEvt:when>2024-06-20T19:08:19-07:00</stEvt:when>
+                  <stEvt:softwareAgent>Adobe Photoshop 25.9 (Windows)</stEvt:softwareAgent>
+                  <stEvt:changed>/</stEvt:changed>
+               </rdf:li>
+               <rdf:li rdf:parseType="Resource">
+                  <stEvt:action>saved</stEvt:action>
+                  <stEvt:instanceID>xmp.iid:70147474-eff4-fb45-a88b-3cad326b8e1b</stEvt:instanceID>
+                  <stEvt:when>2024-06-28T13:05:46-07:00</stEvt:when>
+                  <stEvt:softwareAgent>Adobe Photoshop 25.9 (Windows)</stEvt:softwareAgent>
+                  <stEvt:changed>/</stEvt:changed>
+               </rdf:li>
+            </rdf:Seq>
+         </xmpMM:History>
+      </rdf:Description>
+   </rdf:RDF>
+</x:xmpmeta>
