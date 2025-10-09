@@ -136,17 +136,69 @@ export default function Inventory() {
           </TabsList>
 
           <TabsContent value="outfits" className="space-y-6">
-            {/* Stats */}
-            <div className="card-3d p-6">
-              <div className="flex items-center justify-between">
-                <div>
+            {/* Character Preview & Stats */}
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Character Preview */}
+              <div className="card-3d p-6">
+                <h3 className="font-display font-extrabold text-xl text-gray-900 mb-4 text-center">Your Elf</h3>
+                <div className="relative">
+                  {/* Glow effect */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-200/30 via-purple-200/30 to-pink-200/30 rounded-full blur-2xl"></div>
+                  
+                  {/* 3D Platform */}
+                  <div className="relative w-48 h-48 mx-auto">
+                    <div className="absolute inset-0 bg-gradient-to-b from-gray-100 to-gray-200 rounded-full shadow-inner"></div>
+                    <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-32 h-6 bg-gray-400/40 rounded-full blur-lg"></div>
+                    
+                    {/* Elf Image */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-44 h-44 relative">
+                        {character && OUTFIT_CATALOG[character.currentOutfit]?.image ? (
+                          <img 
+                            src={OUTFIT_CATALOG[character.currentOutfit].image} 
+                            alt={character.name}
+                            className="w-full h-full object-contain"
+                            style={{ 
+                              filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.3))'
+                            }}
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-6xl">
+                            {character && OUTFIT_CATALOG[character.currentOutfit]?.emoji}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Character Info */}
+                <div className="mt-4 text-center space-y-2">
+                  <h4 className="text-2xl font-display font-extrabold text-gray-900">{character?.name}</h4>
+                  <Badge className="bg-blue-500 text-white font-bold">
+                    {OUTFIT_CATALOG[character?.currentOutfit || 'default1']?.name}
+                  </Badge>
+                </div>
+              </div>
+
+              {/* Stats */}
+              <div className="card-3d p-6 flex items-center">
+                <div className="w-full">
                   <h3 className="font-display font-extrabold text-xl text-gray-900">Outfits Collected</h3>
-                  <p className="text-sm text-gray-600 font-semibold mt-1">
+                  <p className="text-sm text-gray-600 font-semibold mt-1 mb-4">
                     {allOutfits.filter(o => o.acquired).length} of {allOutfits.length} unlocked
                   </p>
-                </div>
-                <div className="text-4xl font-display font-extrabold text-blue-500">
-                  {allOutfits.filter(o => o.acquired).length}/{allOutfits.length}
+                  <div className="flex items-center gap-4">
+                    <div className="flex-1 bg-gray-200 rounded-full h-4 overflow-hidden">
+                      <div 
+                        className="bg-gradient-to-r from-blue-500 to-purple-500 h-full rounded-full transition-all duration-500"
+                        style={{ width: `${(allOutfits.filter(o => o.acquired).length / allOutfits.length) * 100}%` }}
+                      ></div>
+                    </div>
+                    <div className="text-3xl font-display font-extrabold text-blue-500">
+                      {allOutfits.filter(o => o.acquired).length}/{allOutfits.length}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
