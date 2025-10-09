@@ -4,7 +4,9 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLocation } from "wouter";
 import { Sparkles, User, Palette, Shirt, Check } from "lucide-react";
-import elfMascot from "@assets/generated_images/Educational_elf_mascot_character_62fa86e2.png";
+import elfOutfit1 from "@assets/C3-N-BLACK-O1_1759982387396.png";
+import elfOutfit2 from "@assets/C3-N-BLACK-O2_1759982387396.png";
+import elfOutfit3 from "@assets/C3-N-BLACK-O3_1759982387396.png";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -24,9 +26,9 @@ const SKIN_TONES = [
 ];
 
 const OUTFITS = [
-  { id: 'default1', name: 'Classic Red & Green', color: 'bg-red-500', gradient: 'from-red-500 to-green-500', desc: 'Traditional festive colors' },
-  { id: 'default2', name: 'Winter Blue', color: 'bg-blue-500', gradient: 'from-blue-500 to-cyan-400', desc: 'Cool winter vibes' },
-  { id: 'default3', name: 'Magical Purple', color: 'bg-purple-500', gradient: 'from-purple-500 to-pink-500', desc: 'Mystical and enchanting' },
+  { id: 'default1', name: 'Classic Elf Dress', color: 'bg-red-500', gradient: 'from-red-500 to-green-500', desc: 'Traditional festive colors' },
+  { id: 'default2', name: 'Striped Sweater', color: 'bg-blue-500', gradient: 'from-blue-500 to-cyan-400', desc: 'Cool winter vibes' },
+  { id: 'default3', name: 'Red Hat Special', color: 'bg-purple-500', gradient: 'from-purple-500 to-pink-500', desc: 'Mystical and enchanting' },
 ];
 
 export default function CharacterCreate() {
@@ -87,6 +89,20 @@ export default function CharacterCreate() {
   // Use hovered values for preview
   const previewSkin = hoveredSkin || skinTone;
   const previewOutfit = hoveredOutfit || outfit;
+
+  // Get the correct elf image based on outfit
+  const getElfImage = (outfitId: string) => {
+    switch (outfitId) {
+      case 'default1':
+        return elfOutfit1;
+      case 'default2':
+        return elfOutfit2;
+      case 'default3':
+        return elfOutfit3;
+      default:
+        return elfOutfit1;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-green relative overflow-hidden">
@@ -276,31 +292,17 @@ export default function CharacterCreate() {
                   {/* Enhanced Elf Preview */}
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="w-48 h-48 sm:w-60 sm:h-60 md:w-72 md:h-72 relative transition-all duration-500">
-                      {/* Elf image with filters */}
+                      {/* Elf image with skin tone filters */}
                       <img 
-                        src={elfMascot} 
+                        src={getElfImage(previewOutfit)} 
                         alt="Elf Preview" 
                         className="w-full h-full object-contain transition-all duration-500"
                         style={{ 
                           filter: `
-                            hue-rotate(${previewSkin === 'tone1' ? '-10deg' : previewSkin === 'tone2' ? '0deg' : previewSkin === 'tone3' ? '5deg' : previewSkin === 'tone4' ? '10deg' : '15deg'})
-                            saturate(${previewSkin === 'tone1' ? '0.9' : previewSkin === 'tone5' ? '1.3' : '1'})
-                            brightness(${previewSkin === 'tone1' ? '1.15' : previewSkin === 'tone2' ? '1.05' : previewSkin === 'tone3' ? '0.95' : previewSkin === 'tone4' ? '0.85' : '0.7'})
-                            contrast(${previewSkin === 'tone5' ? '1.1' : '1'})
+                            brightness(${previewSkin === 'tone1' ? '1.2' : previewSkin === 'tone2' ? '1.1' : previewSkin === 'tone3' ? '1' : previewSkin === 'tone4' ? '0.9' : '0.75'})
+                            saturate(${previewSkin === 'tone1' ? '0.95' : previewSkin === 'tone5' ? '1.15' : '1'})
                             drop-shadow(0 20px 30px rgba(0,0,0,0.3))
                           `,
-                        }}
-                      />
-                      
-                      {/* Outfit overlay */}
-                      <div 
-                        className="absolute inset-0 pointer-events-none transition-all duration-500"
-                        style={{
-                          background: previewOutfit === 'default1' ? 'linear-gradient(135deg, rgba(220, 38, 38, 0.15) 0%, rgba(22, 163, 74, 0.15) 100%)' :
-                                      previewOutfit === 'default2' ? 'linear-gradient(135deg, rgba(37, 99, 235, 0.2) 0%, rgba(147, 197, 253, 0.15) 100%)' :
-                                      'linear-gradient(135deg, rgba(147, 51, 234, 0.2) 0%, rgba(192, 132, 252, 0.15) 100%)',
-                          mixBlendMode: 'multiply',
-                          opacity: 0.6
                         }}
                       />
                       

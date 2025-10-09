@@ -5,18 +5,21 @@ import { ArrowLeft, Lock, CheckCircle2, Sparkles } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import elfOutfit1 from "@assets/C3-N-BLACK-O1_1759982387396.png";
+import elfOutfit2 from "@assets/C3-N-BLACK-O2_1759982387396.png";
+import elfOutfit3 from "@assets/C3-N-BLACK-O3_1759982387396.png";
 
-const OUTFIT_CATALOG: Record<string, { name: string; emoji: string; locked?: boolean }> = {
-  'default1': { name: 'Classic Red & Green', emoji: '🎄' },
-  'default2': { name: 'Winter Blue', emoji: '❄️' },
-  'default3': { name: 'Magical Purple', emoji: '✨' },
-  'dubai_traditional': { name: 'Traditional UAE', emoji: '👘', locked: true },
-  'paris_beret': { name: 'Parisian Style', emoji: '🎨', locked: true },
-  'tokyo_kimono': { name: 'Japanese Kimono', emoji: '🎎', locked: true },
-  'premium1': { name: 'Galaxy Explorer', emoji: '🌌' },
-  'premium2': { name: 'Ocean Diver', emoji: '🌊' },
-  'premium3': { name: 'Mountain Climber', emoji: '⛰️' },
-  'premium4': { name: 'Space Suit', emoji: '🚀' },
+const OUTFIT_CATALOG: Record<string, { name: string; image: string; emoji: string; locked?: boolean }> = {
+  'default1': { name: 'Classic Elf Dress', image: elfOutfit1, emoji: '🎄' },
+  'default2': { name: 'Striped Sweater', image: elfOutfit2, emoji: '❄️' },
+  'default3': { name: 'Red Hat Special', image: elfOutfit3, emoji: '✨' },
+  'dubai_traditional': { name: 'Traditional UAE', image: '', emoji: '👘', locked: true },
+  'paris_beret': { name: 'Parisian Style', image: '', emoji: '🎨', locked: true },
+  'tokyo_kimono': { name: 'Japanese Kimono', image: '', emoji: '🎎', locked: true },
+  'premium1': { name: 'Galaxy Explorer', image: '', emoji: '🌌' },
+  'premium2': { name: 'Ocean Diver', image: '', emoji: '🌊' },
+  'premium3': { name: 'Mountain Climber', image: '', emoji: '⛰️' },
+  'premium4': { name: 'Space Suit', image: '', emoji: '🚀' },
 };
 
 type Character = {
@@ -150,28 +153,38 @@ export default function Inventory() {
 
             {/* Outfits Grid */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {allOutfits.map((outfit) => (
-                <button
-                  key={outfit.id}
-                  className={`card-3d p-6 space-y-4 transition-all ${
-                    outfit.locked
-                      ? 'opacity-60 cursor-not-allowed'
-                      : outfit.equipped
-                      ? 'ring-4 ring-green-500 scale-105'
-                      : 'hover:scale-105'
-                  }`}
-                  onClick={() => !outfit.locked && !equipOutfitMutation.isPending && handleEquipOutfit(outfit.id)}
-                  disabled={outfit.locked}
-                  data-testid={`card-outfit-${outfit.id}`}
-                >
-                  <div className="aspect-square bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl flex items-center justify-center relative">
-                    <span className="text-6xl">{outfit.emoji}</span>
-                    {outfit.locked && (
-                      <div className="absolute inset-0 bg-gray-900/60 rounded-3xl flex items-center justify-center">
-                        <Lock className="w-10 h-10 text-white" />
-                      </div>
-                    )}
-                  </div>
+              {allOutfits.map((outfit) => {
+                const catalogItem = OUTFIT_CATALOG[outfit.id];
+                return (
+                  <button
+                    key={outfit.id}
+                    className={`card-3d p-6 space-y-4 transition-all ${
+                      outfit.locked
+                        ? 'opacity-60 cursor-not-allowed'
+                        : outfit.equipped
+                        ? 'ring-4 ring-green-500 scale-105'
+                        : 'hover:scale-105'
+                    }`}
+                    onClick={() => !outfit.locked && !equipOutfitMutation.isPending && handleEquipOutfit(outfit.id)}
+                    disabled={outfit.locked}
+                    data-testid={`card-outfit-${outfit.id}`}
+                  >
+                    <div className="aspect-square bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl flex items-center justify-center relative overflow-hidden">
+                      {catalogItem?.image ? (
+                        <img 
+                          src={catalogItem.image} 
+                          alt={outfit.name}
+                          className="w-full h-full object-contain p-2"
+                        />
+                      ) : (
+                        <span className="text-6xl">{outfit.emoji}</span>
+                      )}
+                      {outfit.locked && (
+                        <div className="absolute inset-0 bg-gray-900/60 rounded-3xl flex items-center justify-center">
+                          <Lock className="w-10 h-10 text-white" />
+                        </div>
+                      )}
+                    </div>
                   <div className="space-y-2">
                     <h3 className="font-bold text-sm line-clamp-1 text-gray-900">{outfit.name}</h3>
                     {outfit.equipped && (
@@ -192,7 +205,8 @@ export default function Inventory() {
                     )}
                   </div>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </TabsContent>
 
