@@ -24,10 +24,10 @@ The application features a mobile-first, 3D card-based UI with a playful and chi
 
 ### Feature Specifications
 - **Authentication**: COPPA-compliant flow, multi-provider support (Apple, Google, Facebook, Email), and parental consent.
-- **Character Creation**: Customizable elf gender (3 options), 5 skin tones, 3 starter outfits with dynamic image selection, and live preview.
+- **Character Creation**: Customizable elf gender (3 options), 5 skin tones, age group selection (5 age ranges), 3 starter outfits with dynamic image selection, and live preview.
 - **Interactive Globe**: Allows destination selection, provides language hints, and manages locked/unlocked states for quests.
-- **Quest System**: Delivers step-by-step questions (up to 10 per destination) of various types (multiple choice, math, image ID), includes a hint system, and tracks progress.
-- **Educational API Integration**: Dynamic question generation from 8 free educational APIs covering geography, math, history, space, and general trivia.
+- **Age-Based Quest System**: Delivers age-appropriate questions tailored to user's age group (5-6, 7-8, 9-10, 11-12, 12-13 years). Each destination has 10 questions per age group with progressive difficulty and balanced topic distribution.
+- **Educational API Integration**: Dynamic question generation from 8 free educational APIs covering geography, math, history, space, and general trivia with age-appropriate complexity.
 - **Inventory Management**: Tabbed interface for outfits and accessories with visual grids, lock states, and equip/unequip functionality.
 - **Coin Economy System**: Users start with 1000 coins, earn coins through quests, spend coins in the virtual store. Atomic transaction protection prevents concurrent purchase exploits and negative balances.
 
@@ -87,6 +87,69 @@ The coin economy system uses atomic database transactions to prevent race condit
 - Database WHERE clause ensures atomic check-and-deduct
 - No possibility of negative balances
 - Graceful error handling for race conditions
+
+### Age-Based Question System
+The platform delivers age-appropriate educational content through a comprehensive question generation and filtering system:
+
+**Age Groups** (5 ranges):
+- 5-6 years: Simple concepts, basic math, visual recognition
+- 7-8 years: Elementary knowledge, addition/subtraction, geography basics
+- 9-10 years: Intermediate topics, multiplication/division, cultural awareness
+- 11-12 years: Advanced concepts, fractions/decimals, historical context
+- 12-13 years: Complex reasoning, algebraic thinking, scientific principles
+
+**Question Topics** (8 categories):
+- Math: Age-appropriate arithmetic, word problems, number facts
+- English: Vocabulary, grammar, language patterns
+- Geography: Countries, capitals, regions, landmarks
+- City Info: Destination-specific facts, population, features
+- Country Info: Cultural details, languages, currencies
+- Culture: Traditions, customs, historical significance
+- Science: Natural phenomena, space facts, general science
+- History: Historical events, dates, notable figures
+
+**Question Distribution** (per destination per age group):
+- 10 questions total with balanced topic mix:
+  - 2 math questions
+  - 1 english question
+  - 2 geography questions
+  - 2 city/country info questions
+  - 1 culture question
+  - 1 science question
+  - 1 history question
+
+**Implementation Architecture** (`server/age-question-generators.ts`):
+- 40 generator functions (8 topics × 5 age groups)
+- Progressive difficulty scaling with age
+- API integration with REST Countries, Numbers API, Today in History, NASA APOD
+- Fallback questions for API failures
+- Type-safe with Zod validation
+
+**Seeding System** (`server/seed-questions.ts`):
+- Atomic transaction-based question generation
+- Generates 50 questions per destination (10 per age group)
+- Gap-free stepOrder validation (1-10)
+- Force reseed capability with rollback protection
+- Admin endpoint: POST `/api/admin/seed-questions`
+
+**Quest API Filtering** (`server/routes.ts`):
+- GET `/api/destinations/:id/questions` - Returns questions filtered by user's age group
+- POST `/api/progress/answer` - Validates answers against age-filtered question set
+- Backward compatible: Users without age group see all questions
+- Type-safe storage layer with `ageGroup?: AgeGroup` parameter
+
+**Character Creation Integration** (`client/src/pages/CharacterCreate.tsx`):
+- Age group selection UI with 5 options (Baby, Brush, Book, GraduationCap, Star icons)
+- Selection updates `users.ageGroup` field (not character table)
+- Enables immediate age-filtered quest experience
+- Visual feedback with RadioGroup and check marks
+
+**Data Flow**:
+1. User selects age group during character creation
+2. `users.ageGroup` field updated in database
+3. Quest API queries user's age group
+4. Questions filtered by matching `questions.ageGroup`
+5. User sees only age-appropriate content
 
 ## External Dependencies
 - **Replit Auth**: For multi-provider authentication.
