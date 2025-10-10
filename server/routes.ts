@@ -192,7 +192,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/destinations/:id/questions", isAuthenticated, async (req: any, res: Response) => {
     try {
       const { id } = req.params;
-      const questions = await storage.getQuestionsByDestination(id);
+      const userId = req.user.claims.sub;
+      
+      // Get user to access their age group
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      // Get questions filtered by user's age group
+      const questions = await storage.getQuestionsByDestination(id, user.ageGroup || undefined);
 
       res.json(questions);
     } catch (error) {
@@ -246,8 +255,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { destinationId, questionId, answer } = schema.parse(req.body);
 
-      // Get all questions for this destination (sorted by stepOrder)
-      const questions = await storage.getQuestionsByDestination(destinationId);
+      // Get user to access their age group
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Get questions filtered by user's age group (sorted by stepOrder)
+      const questions = await storage.getQuestionsByDestination(destinationId, user.ageGroup || undefined);
       const question = questions.find(q => q.id === questionId);
 
       if (!question) {

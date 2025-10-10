@@ -22,6 +22,9 @@ import {
   type InsertInventory,
   type StoreItem,
   type InsertStoreItem,
+  type AgeGroup,
+  type DestinationInsertDb,
+  type QuestionInsertDb,
 } from "@shared/schema";
 import { eq, and, sql } from "drizzle-orm";
 
@@ -41,11 +44,11 @@ export interface IStorage {
   // Destination operations
   getAllDestinations(): Promise<Destination[]>;
   getDestinationById(id: string): Promise<Destination | undefined>;
-  createDestination(destination: InsertDestination): Promise<Destination>;
+  createDestination(destination: DestinationInsertDb): Promise<Destination>;
 
   // Question operations
-  getQuestionsByDestination(destinationId: string): Promise<Question[]>;
-  createQuestion(question: InsertQuestion): Promise<Question>;
+  getQuestionsByDestination(destinationId: string, ageGroup?: AgeGroup): Promise<Question[]>;
+  createQuestion(question: QuestionInsertDb): Promise<Question>;
 
   // Progress operations
   getUserProgress(userId: string): Promise<UserProgress[]>;
@@ -144,21 +147,27 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async createDestination(destination: InsertDestination): Promise<Destination> {
+  async createDestination(destination: DestinationInsertDb): Promise<Destination> {
     const result = await db.insert(destinations).values(destination).returning();
     return result[0];
   }
 
   // Question operations
-  async getQuestionsByDestination(destinationId: string): Promise<Question[]> {
+  async getQuestionsByDestination(destinationId: string, ageGroup?: AgeGroup): Promise<Question[]> {
+    const conditions = [eq(questions.destinationId, destinationId)];
+    
+    if (ageGroup) {
+      conditions.push(eq(questions.ageGroup, ageGroup));
+    }
+    
     return await db
       .select()
       .from(questions)
-      .where(eq(questions.destinationId, destinationId))
+      .where(and(...conditions))
       .orderBy(questions.stepOrder);
   }
 
-  async createQuestion(question: InsertQuestion): Promise<Question> {
+  async createQuestion(question: QuestionInsertDb): Promise<Question> {
     const result = await db.insert(questions).values(question).returning();
     return result[0];
   }

@@ -223,3 +223,7 @@ export type InsertInventory = z.infer<typeof insertInventorySchema>;
 
 export type StoreItem = typeof storeItems.$inferSelect;
 export type InsertStoreItem = z.infer<typeof insertStoreItemSchema>;
+
+// Database insert types (for storage layer) - use Drizzle's native inference
+export type DestinationInsertDb = typeof destinations.$inferInsert;
+export type QuestionInsertDb = typeof questions.$inferInsert;
