@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLocation } from "wouter";
-import { Sparkles, User, Palette, Shirt, Check } from "lucide-react";
+import { Sparkles, User, Palette, Shirt, Check, Baby, Brush, Book, GraduationCap, Star } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -23,6 +23,14 @@ const SKIN_TONES = [
   { id: 'tone5', color: '#5C4033', label: 'Dark', ring: 'ring-orange-800' },
 ];
 
+const AGE_GROUPS = [
+  { id: '5-6', label: '5-6 years', Icon: Baby },
+  { id: '7-8', label: '7-8 years', Icon: Brush },
+  { id: '9-10', label: '9-10 years', Icon: Book },
+  { id: '11-12', label: '11-12 years', Icon: GraduationCap },
+  { id: '12-13', label: '12-13 years', Icon: Star },
+];
+
 const OUTFITS = getStarterOutfits();
 
 export default function CharacterCreate() {
@@ -31,6 +39,7 @@ export default function CharacterCreate() {
   const [name, setName] = useState("");
   const [gender, setGender] = useState("neutral");
   const [skinTone, setSkinTone] = useState("tone3");
+  const [ageGroup, setAgeGroup] = useState<string>("7-8");
   const [outfit, setOutfit] = useState("default1");
   const [hoveredSkin, setHoveredSkin] = useState<string | null>(null);
   const [hoveredOutfit, setHoveredOutfit] = useState<string | null>(null);
@@ -55,6 +64,7 @@ export default function CharacterCreate() {
         gender,
         skinTone,
         currentOutfit: outfit,
+        ageGroup,
       });
       return response;
     },
@@ -207,6 +217,47 @@ export default function CharacterCreate() {
                         )}
                       </div>
                       <p className="text-xs text-center mt-2 font-medium text-gray-600">{tone.label}</p>
+                    </label>
+                  ))}
+                </div>
+              </RadioGroup>
+            </div>
+
+            {/* Age Group Selection - Enhanced */}
+            <div className="card-3d p-5 sm:p-6 space-y-4 hover:shadow-2xl transition-shadow duration-300">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full flex items-center justify-center">
+                  <User className="w-4 h-4 text-white" />
+                </div>
+                <div>
+                  <Label className="text-sm font-bold uppercase text-gray-700">How Old Are You?</Label>
+                  <p className="text-xs text-gray-500 mt-1">
+                    This helps us show you the right questions
+                  </p>
+                </div>
+              </div>
+              <RadioGroup value={ageGroup} onValueChange={setAgeGroup}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {AGE_GROUPS.map((group) => (
+                    <label
+                      key={group.id}
+                      className={`group relative flex items-center gap-3 p-4 rounded-2xl cursor-pointer transition-all duration-300 ${
+                        ageGroup === group.id
+                          ? 'bg-gradient-to-r from-purple-100 to-pink-100 shadow-lg scale-105 ring-2 ring-purple-500'
+                          : 'bg-white hover:bg-gradient-to-r hover:from-gray-50 hover:to-white hover:shadow-md'
+                      }`}
+                      data-testid={`radio-age-${group.id}`}
+                    >
+                      <RadioGroupItem value={group.id} className="sr-only" />
+                      <div className={`w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center shadow-md transition-transform group-hover:scale-110 ${ageGroup === group.id ? 'animate-pulse' : ''}`}>
+                        <group.Icon className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="flex-1">
+                        <span className="font-bold text-gray-900">{group.label}</span>
+                      </div>
+                      {ageGroup === group.id && (
+                        <Check className="w-5 h-5 text-purple-600" />
+                      )}
                     </label>
                   ))}
                 </div>

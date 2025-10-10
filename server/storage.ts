@@ -35,6 +35,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUserCoppa(userId: string, parentEmail: string, consentIp: string): Promise<User | undefined>;
+  updateUser(id: string, updates: Partial<UpsertUser>): Promise<User | undefined>;
 
   // Character operations
   getCharacterByUserId(userId: string): Promise<Character | undefined>;
@@ -113,6 +114,15 @@ export class DatabaseStorage implements IStorage {
         parentConsentDate: new Date(),
       })
       .where(eq(users.id, userId))
+      .returning();
+    return result[0];
+  }
+
+  async updateUser(id: string, updates: Partial<UpsertUser>): Promise<User | undefined> {
+    const result = await db
+      .update(users)
+      .set(updates)
+      .where(eq(users.id, id))
       .returning();
     return result[0];
   }

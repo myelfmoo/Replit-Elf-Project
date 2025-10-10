@@ -100,12 +100,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Character already exists" });
       }
 
-      const characterData = insertCharacterSchema.parse({
+      // Validate character data with optional ageGroup
+      const characterSchema = insertCharacterSchema.extend({
+        ageGroup: z.enum(['5-6', '7-8', '9-10', '11-12', '12-13']).optional(),
+      });
+
+      const characterData = characterSchema.parse({
         ...req.body,
         userId,
       });
 
-      const character = await storage.createCharacter(characterData);
+      // Extract ageGroup before creating character
+      const { ageGroup, ...characterOnly } = characterData;
+
+      const character = await storage.createCharacter(characterOnly);
+
+      // Update user's ageGroup if provided
+      if (ageGroup) {
+        await storage.updateUser(userId, {
+          ageGroup,
+        });
+      }
 
       // Add default outfits to inventory
       const defaultOutfits = ['default1', 'default2', 'default3'];
