@@ -17,6 +17,7 @@ import {
   generateSpaceFact, 
   generateHistoryFact,
 } from "./api-utils";
+import { seedAllQuestions } from "./seed-questions";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -529,6 +530,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error generating fact:", error);
       res.status(500).json({ error: "Failed to generate fact" });
+    }
+  });
+
+  // ==================== Admin Routes ====================
+
+  // Admin endpoint to seed questions (development only)
+  app.post("/api/admin/seed-questions", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const schema = z.object({
+        forceReseed: z.boolean().optional().default(false),
+      });
+
+      const { forceReseed } = schema.parse(req.body);
+
+      const result = await seedAllQuestions({ forceReseed });
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error seeding questions:", error);
+      res.status(500).json({ 
+        success: false,
+        error: "Failed to seed questions",
+        message: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 
