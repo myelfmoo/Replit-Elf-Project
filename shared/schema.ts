@@ -27,6 +27,8 @@ export const users = pgTable("users", {
   parentConsentDate: timestamp("parent_consent_date"),
   parentConsentIp: text("parent_consent_ip"),
   coins: integer("coins").notNull().default(1000), // Virtual currency for purchases
+  birthday: timestamp("birthday"), // User's birthday for age-appropriate content
+  ageGroup: text("age_group"), // Computed/stored age group: '5-6', '7-8', '9-10', '11-12', '12-13'
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -69,6 +71,9 @@ export const questions = pgTable("questions", {
   options: json("options").$type<string[]>().notNull(), // Array of answer options (up to 5)
   hintText: text("hint_text"), // Optional hint for the question
   stepOrder: integer("step_order").notNull(), // Order within the destination (1-10)
+  ageGroup: text("age_group").notNull(), // '5-6', '7-8', '9-10', '11-12', '12-13'
+  topic: text("topic").notNull(), // 'math', 'english', 'geography', 'city_info', 'country_info', 'culture', 'science', 'history'
+  difficulty: text("difficulty").notNull(), // 'easy', 'medium', 'hard'
 });
 
 // User progress tracking
@@ -171,6 +176,10 @@ export const insertDestinationSchema = createInsertSchema(destinations).omit({
 
 export const insertQuestionSchema = createInsertSchema(questions).omit({
   id: true,
+}).extend({
+  ageGroup: z.enum(['5-6', '7-8', '9-10', '11-12', '12-13']),
+  topic: z.enum(['math', 'english', 'geography', 'city_info', 'country_info', 'culture', 'science', 'history']),
+  difficulty: z.enum(['easy', 'medium', 'hard']),
 });
 
 export const insertProgressSchema = createInsertSchema(userProgress).omit({
@@ -186,6 +195,11 @@ export const insertInventorySchema = createInsertSchema(inventory).omit({
 export const insertStoreItemSchema = createInsertSchema(storeItems).omit({
   id: true,
 });
+
+// Age-based question system types
+export type AgeGroup = '5-6' | '7-8' | '9-10' | '11-12' | '12-13';
+export type QuestionTopic = 'math' | 'english' | 'geography' | 'city_info' | 'country_info' | 'culture' | 'science' | 'history';
+export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
 
 // Type exports
 export type User = typeof users.$inferSelect;
