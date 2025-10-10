@@ -38,6 +38,7 @@ export const characters = pgTable("characters", {
   name: text("name").notNull(),
   gender: text("gender").notNull(), // 'male', 'female', 'neutral'
   skinTone: text("skin_tone").notNull(), // 'tone1', 'tone2', 'tone3', 'tone4', 'tone5'
+  baseAvatarKey: text("base_avatar_key").notNull().default('neutral-tone3'), // {gender}-{skinTone} for layered outfit system
   currentOutfit: text("current_outfit").notNull().default('default1'), // outfit id
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

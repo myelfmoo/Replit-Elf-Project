@@ -5,7 +5,8 @@ export interface OutfitMetadata {
   id: string;
   name: string;
   description: string;
-  image?: string;
+  image?: string; // Legacy: Full elf image (for backward compatibility)
+  layerImage?: string; // New: Just the outfit layer (transparent PNG)
   emoji: string;
   color: string;
   gradient: string;
