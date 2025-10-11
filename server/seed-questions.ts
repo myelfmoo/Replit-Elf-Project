@@ -3,24 +3,25 @@
  * Generates age-appropriate questions for all destinations
  */
 
-import { generateAgeAppropriateQuestion } from './age-question-generators';
+import { generateRoundBasedQuestion } from './round-question-generators';
 import { db } from './db';
 import { destinations, questions } from '@shared/schema';
-import type { AgeGroup, QuestionTopic, Destination } from '@shared/schema';
+import type { AgeGroup, LearningRound, Destination, QuestionTopic } from '@shared/schema';
 import { eq, and } from 'drizzle-orm';
 
-// Topic distribution for balanced learning (10 questions per age group)
-const TOPIC_DISTRIBUTION: QuestionTopic[] = [
-  'math',           // Question 1
-  'english',        // Question 2
-  'geography',      // Question 3
-  'city_info',      // Question 4
-  'country_info',   // Question 5
-  'math',           // Question 6
-  'culture',        // Question 7
-  'science',        // Question 8
-  'geography',      // Question 9
-  'history',        // Question 10
+// New round distribution for balanced learning (10 questions per age group)
+// Each entry specifies a round and optional specific topic (for advanced rounds)
+const ROUND_DISTRIBUTION: Array<{round: LearningRound, topic?: QuestionTopic}> = [
+  { round: 'flag' },                    // Q1: Flag recognition
+  { round: 'capital' },                 // Q2: Capital city
+  { round: 'culture' },                 // Q3: Culture/traditions
+  { round: 'culture' },                 // Q4: Culture (2nd)
+  { round: 'geography' },               // Q5: Geography facts
+  { round: 'geography' },               // Q6: Geography (2nd)
+  { round: 'advanced', topic: 'math' },     // Q7: Math ✅
+  { round: 'advanced', topic: 'english' },  // Q8: English ✅
+  { round: 'advanced', topic: 'science' },  // Q9: Science ✅
+  { round: 'advanced', topic: 'history' },  // Q10: History ✅
 ];
 
 const AGE_GROUPS: AgeGroup[] = ['5-6', '7-8', '9-10', '11-12', '12-13'];
@@ -31,6 +32,51 @@ interface SeedingResult {
   questionsGenerated: number;
   success: boolean;
   error?: string;
+}
+
+/**
+ * Helper function to infer country slug from destination
+ */
+function inferCountrySlug(destination: Destination): string {
+  // Map destination names/countries to countries-data slugs
+  const mapping: Record<string, string> = {
+    'Dubai': 'united-arab-emirates',
+    'Paris': 'france',
+    'Tokyo': 'japan',
+    'Washington, D.C.': 'united-states',
+    'Rio de Janeiro': 'brazil',
+    'Cairo': 'egypt',
+    'Sydney': 'australia',
+    'Mumbai': 'india',
+    'Nairobi': 'kenya',
+    'Mexico City': 'mexico',
+    'Beijing': 'china',
+    'Rome': 'italy',
+    'Toronto': 'canada',
+    'Cape Town': 'south-africa',
+    'Bangkok': 'thailand',
+    'UAE': 'united-arab-emirates',
+    'United Arab Emirates': 'united-arab-emirates',
+    'France': 'france',
+    'Japan': 'japan',
+    'United States': 'united-states',
+    'USA': 'united-states',
+    'Brazil': 'brazil',
+    'Egypt': 'egypt',
+    'Australia': 'australia',
+    'India': 'india',
+    'Kenya': 'kenya',
+    'Mexico': 'mexico',
+    'China': 'china',
+    'Italy': 'italy',
+    'Canada': 'canada',
+    'South Africa': 'south-africa',
+    'Thailand': 'thailand',
+  };
+  
+  return mapping[destination.name] || 
+         mapping[destination.country] || 
+         destination.country.toLowerCase().replace(/\s+/g, '-');
 }
 
 /**
@@ -82,34 +128,47 @@ async function seedQuestionsForDestinationAgeGroup(
       let successfulInserts = 0;
       const failedTopics: string[] = [];
 
-      // Generate and insert 10 questions for this age group
-      for (let i = 0; i < 10; i++) {
-        const topic = TOPIC_DISTRIBUTION[i];
-        
+      // Prepare destination with country slug for round generators
+      const destinationWithSlug = {
+        ...destination,
+        countrySlug: inferCountrySlug(destination)
+      };
+
+      // Generate questions based on round distribution
+      let stepOrder = 1;
+
+      for (const roundConfig of ROUND_DISTRIBUTION) {
         try {
-          const question = await generateAgeAppropriateQuestion(
+          // Use round-based generator with optional specific topic
+          const question = await generateRoundBasedQuestion(
+            roundConfig.round,
             ageGroup,
-            topic,
-            destination
+            destinationWithSlug,
+            roundConfig.topic  // Pass specific topic if defined (for advanced rounds)
           );
 
           await tx.insert(questions).values({
             destinationId: destination.id,
             questionText: question.questionText,
-            questionType: 'multiple_choice',
+            questionType: question.questionType || 'multiple_choice',
             correctAnswer: question.correctAnswer,
             options: question.options,
             hintText: question.hintText,
-            stepOrder: successfulInserts + 1, // Use actual successful count
+            stepOrder: stepOrder,
             ageGroup: question.ageGroup,
             topic: question.topic,
             difficulty: question.difficulty,
+            round: question.round,           // Round field
+            topicTier: question.topicTier,   // Topic tier field
+            mediaPath: question.mediaPath,   // Media path if present
           });
 
+          stepOrder++;
           successfulInserts++;
         } catch (error) {
-          console.error(`  ❌ Failed to generate ${topic} question for ${destination.name} (${ageGroup}, attempt ${i + 1}):`, error);
-          failedTopics.push(topic);
+          const topicLabel = roundConfig.topic ? `${roundConfig.round}:${roundConfig.topic}` : roundConfig.round;
+          console.error(`  ❌ Failed to generate ${topicLabel} question for ${destination.name} (${ageGroup}):`, error);
+          failedTopics.push(topicLabel);
         }
       }
 
@@ -254,7 +313,7 @@ async function seedAllQuestions(options: { forceReseed?: boolean } = {}): Promis
     console.log(`   - Failed seedings: ${failedResults.length}/${allResults.length}`);
     console.log(`   - Questions created: ${questionsCreated}`);
     console.log(`   - Total questions in DB: ${finalCount}`);
-    console.log(`   - Expected per destination: ${AGE_GROUPS.length * TOPIC_DISTRIBUTION.length} (${AGE_GROUPS.length} age groups × ${TOPIC_DISTRIBUTION.length} questions)`);
+    console.log(`   - Expected per destination: ${AGE_GROUPS.length * 10} (${AGE_GROUPS.length} age groups × 10 questions)`);
 
     if (failedDestinations.length > 0) {
       console.log('\n⚠️  Failed destinations:');

@@ -23,7 +23,8 @@ type RoundQuestion = {
 export async function generateRoundBasedQuestion(
   round: LearningRound,
   ageGroup: AgeGroup,
-  destinationData: Destination & { countrySlug?: string }
+  destinationData: Destination & { countrySlug?: string },
+  specificTopic?: QuestionTopic  // NEW: Optional specific topic for advanced rounds
 ): Promise<RoundQuestion> {
   switch (round) {
     case 'flag':
@@ -33,7 +34,7 @@ export async function generateRoundBasedQuestion(
     case 'culture':
     case 'geography':
     case 'advanced':
-      return generateAdvancedQuestion(round, ageGroup, destinationData);
+      return generateAdvancedQuestion(round, ageGroup, destinationData, specificTopic);
     default:
       throw new Error(`Unknown round: ${round}`);
   }
@@ -113,7 +114,8 @@ function generateCapitalQuestion(ageGroup: AgeGroup, destination: Destination & 
 async function generateAdvancedQuestion(
   round: LearningRound,
   ageGroup: AgeGroup,
-  destinationData: Destination
+  destinationData: Destination,
+  specificTopic?: QuestionTopic  // NEW: Optional specific topic
 ): Promise<RoundQuestion> {
   const topicMap: Record<LearningRound, QuestionTopic[]> = {
     flag: [],
@@ -123,10 +125,13 @@ async function generateAdvancedQuestion(
     advanced: ['math', 'english', 'science', 'history']
   };
 
-  const topics = topicMap[round] || topicMap.advanced;
-  const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+  // Use specific topic if provided, otherwise randomly select from round's topics
+  const topic = specificTopic || (() => {
+    const topics = topicMap[round] || topicMap.advanced;
+    return topics[Math.floor(Math.random() * topics.length)];
+  })();
 
-  const ageQuestion = await generateAgeAppropriateQuestion(ageGroup, randomTopic, destinationData);
+  const ageQuestion = await generateAgeAppropriateQuestion(ageGroup, topic, destinationData);
 
   return {
     ...ageQuestion,

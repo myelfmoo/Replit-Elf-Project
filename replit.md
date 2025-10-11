@@ -151,6 +151,39 @@ The platform delivers age-appropriate educational content through a comprehensiv
 4. Questions filtered by matching `questions.ageGroup`
 5. User sees only age-appropriate content
 
+### Data Seeding System
+The platform uses automated seeding scripts to populate destinations and questions for development and testing:
+
+**Seeding Endpoints** (Admin Only):
+- `POST /api/admin/seed-destinations` - Seeds 15 destinations from countries-data.ts
+- `POST /api/admin/seed-questions` - Generates round-based questions for all destinations
+  - Payload: `{ forceReseed?: boolean }` - Optional flag to regenerate existing questions
+
+**Destination Seeding** (`server/seed-destinations.ts`):
+- Creates 15 destinations from `shared/countries-data.ts`
+- Populates all fields: name, country, flag, coordinates, greeting, cultural facts
+- Maps city names to country data via slug inference
+
+**Question Seeding** (`server/seed-questions.ts`):
+- Generates 750 questions total (15 destinations × 5 age groups × 10 questions)
+- Deterministic distribution per age group per destination:
+  - Q1: Flag recognition (round='flag')
+  - Q2: Capital identification (round='capital')
+  - Q3-4: Culture questions (round='culture')
+  - Q5-6: Geography questions (round='geography')
+  - Q7: Math (round='advanced', topic='math')
+  - Q8: English (round='advanced', topic='english')
+  - Q9: Science (round='advanced', topic='science')
+  - Q10: History (round='advanced', topic='history')
+- Transaction-safe with rollback on failures
+- Validates sequential stepOrder (1-10) per age group
+- Forces reseed option to regenerate existing questions
+
+**Seeding Order**:
+1. Run destinations seeding first: `POST /api/admin/seed-destinations`
+2. Then run questions seeding: `POST /api/admin/seed-questions`
+3. Verify in database: 15 destinations, 750 questions with proper round/topic distribution
+
 ## External Dependencies
 - **Replit Auth**: For multi-provider authentication.
 - **Replit Object Storage**: For storing application files and assets.

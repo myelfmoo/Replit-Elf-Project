@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { 
   insertCharacterSchema,
+  type AgeGroup,
 } from "@shared/schema";
 import { z } from "zod";
 import { 
@@ -18,6 +19,7 @@ import {
   generateHistoryFact,
 } from "./api-utils";
 import { seedAllQuestions } from "./seed-questions";
+import { seedDestinations } from "./seed-destinations";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -216,7 +218,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Get questions filtered by user's age group
-      const questions = await storage.getQuestionsByDestination(id, user.ageGroup || undefined);
+      const questions = await storage.getQuestionsByDestination(id, user.ageGroup as AgeGroup | undefined);
 
       res.json(questions);
     } catch (error) {
@@ -277,7 +279,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Get questions filtered by user's age group (sorted by stepOrder)
-      const questions = await storage.getQuestionsByDestination(destinationId, user.ageGroup || undefined);
+      const questions = await storage.getQuestionsByDestination(destinationId, user.ageGroup as AgeGroup | undefined);
       const question = questions.find(q => q.id === questionId);
 
       if (!question) {
@@ -294,6 +296,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           currentStep: 0,
           completed: false,
           attemptsCount: 0,
+          roundStatus: 'in_progress',
+          round: 'flag',
+          roundsCompleted: [],
         });
       }
 
@@ -564,6 +569,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // ==================== Admin Routes ====================
+
+  // Admin endpoint to seed destinations (development only)
+  app.post("/api/admin/seed-destinations", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const result = await seedDestinations();
+      res.json({ 
+        success: true, 
+        message: "Destinations seeded successfully",
+        count: result.count 
+      });
+    } catch (error) {
+      console.error("Error seeding destinations:", error);
+      res.status(500).json({ 
+        success: false,
+        error: "Failed to seed destinations",
+        message: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
 
   // Admin endpoint to seed questions (development only)
   app.post("/api/admin/seed-questions", isAuthenticated, async (req: any, res: Response) => {

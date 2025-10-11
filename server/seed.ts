@@ -37,6 +37,11 @@ async function seed() {
 
   console.log("✓ Created destinations");
 
+  // NOTE: Question seeding has been moved to server/seed-questions.ts
+  // This old code is commented out because it doesn't include required fields: ageGroup, topic, difficulty, round
+  // Use the admin endpoint POST /api/admin/seed-questions instead
+
+  /*
   // Seed questions for Dubai
   await db.insert(questions).values([
     {
@@ -104,6 +109,7 @@ async function seed() {
   ]);
 
   console.log("✓ Created questions");
+  */
 
   // Seed store items
   await db.insert(storeItems).values([
