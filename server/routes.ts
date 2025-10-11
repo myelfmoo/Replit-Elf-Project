@@ -366,8 +366,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // If round completed, update round fields
         if (roundCompleted) {
+          const existingRounds = Array.isArray(progress.roundsCompleted) ? progress.roundsCompleted : [];
           const completedRounds: Array<{ round: string; completedAt: Date }> = [
-            ...(progress.roundsCompleted || []),
+            ...existingRounds,
             {
               round: currentRound,
               completedAt: new Date()
@@ -409,6 +410,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           correct: true,
           completed: allQuestionsComplete,
           roundCompleted,
+          completedRound: roundCompleted ? currentRound : undefined,
           nextRound: roundCompleted ? nextRound : currentRound,
           progress: updatedProgress,
           hint: question.hintText,

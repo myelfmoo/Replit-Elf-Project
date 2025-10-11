@@ -17,6 +17,8 @@ type Question = {
   options: string[];
   correctAnswer: string;
   hintText: string;
+  round?: 'flag' | 'capital' | 'culture' | 'geography' | 'advanced';
+  topic?: string;
 };
 
 type Destination = {
@@ -32,6 +34,9 @@ type ProgressData = {
   currentStep: number;
   completed: boolean;
   attemptsCount: number;
+  round?: 'flag' | 'capital' | 'culture' | 'geography' | 'advanced';
+  roundStatus?: 'locked' | 'in_progress' | 'completed';
+  roundsCompleted?: { round: string; completedAt: Date }[];
 };
 
 export default function Quest() {
@@ -41,6 +46,34 @@ export default function Quest() {
   const { toast } = useToast();
 
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+
+  // Helper functions for round information
+  const getRoundNumber = (round?: string) => {
+    const rounds = ['flag', 'capital', 'culture', 'geography', 'advanced'];
+    return round ? rounds.indexOf(round) + 1 : 1;
+  };
+
+  const getRoundLabel = (round?: string) => {
+    const labels: Record<string, string> = {
+      'flag': 'Flag Recognition',
+      'capital': 'Capital Cities',
+      'culture': 'Cultural Knowledge',
+      'geography': 'Geography Facts',
+      'advanced': 'Advanced Topics'
+    };
+    return labels[round || 'flag'] || 'Learning';
+  };
+
+  const getRoundDescription = (round?: string) => {
+    const descriptions: Record<string, string> = {
+      'flag': 'Identify the flag of this country',
+      'capital': 'Learn about capital cities',
+      'culture': 'Discover cultural facts and traditions',
+      'geography': 'Explore geographical features',
+      'advanced': 'Challenge yourself with advanced topics'
+    };
+    return descriptions[round || 'flag'] || 'Answer the question';
+  };
 
   const { data: destination } = useQuery<Destination>({
     queryKey: ["/api/destinations", destinationId],
@@ -87,26 +120,38 @@ export default function Quest() {
     },
     onSuccess: (data) => {
       if (data.correct) {
-        toast({
-          title: "Correct! 🎉",
-          description: "Great job! Moving to the next question...",
-          variant: "default",
-        });
+        // Check for round completion
+        if (data.roundCompleted) {
+          toast({
+            title: `Round ${getRoundNumber(data.completedRound)} Complete! 🎉`,
+            description: data.nextRound 
+              ? `Great! Moving to ${getRoundLabel(data.nextRound)} round...`
+              : "Destination complete! Congratulations!",
+            variant: "default",
+          });
+        } else {
+          toast({
+            title: "Correct! ✓",
+            description: "Well done! Next question...",
+            variant: "default",
+          });
+        }
 
         refetchProgress();
         setSelectedAnswer(null);
 
+        // Navigate to completion page only when ALL rounds complete
         if (data.completed) {
           setTimeout(() => {
             queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
             queryClient.invalidateQueries({ queryKey: ["/api/inventory"] });
             setLocation(`/quest-complete/${destinationId}`);
-          }, 1500);
+          }, 2000);
         }
       } else {
         toast({
-          title: "Oops! Try again 🤔",
-          description: data.hint || "That's not quite right. Try again!",
+          title: "Try again!",
+          description: data.hint || "That's not quite right.",
           variant: "destructive",
         });
         
@@ -117,14 +162,27 @@ export default function Quest() {
     onError: (error: Error) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to submit answer. Please try again.",
+        description: error.message || "Failed to submit answer.",
         variant: "destructive",
       });
     },
   });
 
+  // Get current round - default to 'flag' if no progress exists
+  const currentRound = progress?.round || 'flag';
+  
+  // Get questions for CURRENT ROUND only
+  const currentRoundQuestions = questions.filter(q => q.round === currentRound);
+  
+  // Current step is destination-wide, find the current question
   const currentStep = (progress?.currentStep || 0) + 1;
   const currentQuestion = questions.find(q => q.stepOrder === currentStep);
+  
+  // Calculate position within current round (for progress display)
+  const currentRoundStep = currentRoundQuestions.findIndex(q => q.stepOrder === currentStep) + 1;
+  const totalRoundQuestions = currentRoundQuestions.length;
+  
+  // Total steps across all rounds (for button text)
   const totalSteps = questions.length;
 
   const handleAnswerSelect = (answer: string) => {
@@ -192,17 +250,69 @@ export default function Quest() {
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-white/80 font-semibold">Progress</span>
-              <Badge className="bg-white/90 text-gray-900 font-bold">
-                Step {currentStep} of {totalSteps}
+              <span className="text-white/80 font-semibold">Round Progress</span>
+              <Badge className="bg-white/90 text-gray-900 font-bold" data-testid="badge-round-progress">
+                Question {currentRoundStep} of {totalRoundQuestions}
               </Badge>
             </div>
-            <Progress value={(currentStep / totalSteps) * 100} className="h-3 bg-white/30" />
+            <Progress value={(currentRoundStep / totalRoundQuestions) * 100} className="h-3 bg-white/30" />
           </div>
         </div>
       </header>
 
       <div className="max-w-4xl mx-auto p-4 md:p-8">
+        {/* Round Progress Indicator */}
+        <div className="card-3d p-6 mb-6 animate-in fade-in-50 duration-300">
+          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <h3 className="font-display font-bold text-lg">Learning Rounds</h3>
+            <Badge data-testid="badge-rounds-completed">
+              {progress?.roundsCompleted?.length || 0} of 5 Completed
+            </Badge>
+          </div>
+          
+          <div className="flex gap-3 justify-center flex-wrap">
+            {[
+              { round: 'flag', label: 'Flag', icon: '🏴' },
+              { round: 'capital', label: 'Capital', icon: '🏛️' },
+              { round: 'culture', label: 'Culture', icon: '🎨' },
+              { round: 'geography', label: 'Geography', icon: '🗺️' },
+              { round: 'advanced', label: 'Advanced', icon: '🎓' }
+            ].map(({ round, label, icon }) => {
+              const isComplete = progress?.roundsCompleted?.some(r => r.round === round);
+              const isCurrent = currentRound === round;
+              
+              return (
+                <div
+                  key={round}
+                  className={`flex flex-col items-center gap-1 p-3 rounded-lg ${
+                    isCurrent ? 'bg-blue-100 ring-2 ring-blue-500' : 
+                    isComplete ? 'bg-green-100' : 
+                    'bg-gray-100'
+                  }`}
+                  data-testid={`round-indicator-${round}`}
+                >
+                  <span className="text-2xl">{icon}</span>
+                  <span className="text-xs font-semibold">{label}</span>
+                  {isComplete && <span className="text-green-600" data-testid={`round-complete-${round}`}>✓</span>}
+                  {isCurrent && <span className="text-blue-600 text-xs" data-testid={`round-current-${round}`}>Current</span>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Round Context */}
+        {currentQuestion && (
+          <div className="mb-4 text-center animate-in fade-in-50 duration-400">
+            <Badge className="text-lg px-4 py-2 mb-2" data-testid="badge-round-context">
+              Round {getRoundNumber(currentRound)}: {getRoundLabel(currentRound)}
+            </Badge>
+            <p className="text-sm text-white/80 mt-2" data-testid="text-round-description">
+              {getRoundDescription(currentRound)}
+            </p>
+          </div>
+        )}
+
         {/* Question Card */}
         <div className="card-3d p-8 md:p-12 space-y-8 animate-in fade-in-50 duration-500">
           {/* Question Type Badge */}
