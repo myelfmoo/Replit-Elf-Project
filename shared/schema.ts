@@ -74,7 +74,7 @@ export const questions = pgTable("questions", {
   ageGroup: text("age_group").notNull(), // '5-6', '7-8', '9-10', '11-12', '12-13'
   topic: text("topic").notNull(), // 'math', 'english', 'geography', 'city_info', 'country_info', 'culture', 'science', 'history'
   difficulty: text("difficulty").notNull(), // 'easy', 'medium', 'hard'
-  round: text("round").notNull().default('advanced'), // 'flag', 'capital', 'culture', 'geography', 'advanced'
+  round: text("round").notNull(), // 'flag', 'capital', 'culture', 'geography', 'advanced'
   topicTier: text("topic_tier"), // Optional: 'beginner', 'intermediate', 'expert'
 });
 
