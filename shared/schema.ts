@@ -74,6 +74,8 @@ export const questions = pgTable("questions", {
   ageGroup: text("age_group").notNull(), // '5-6', '7-8', '9-10', '11-12', '12-13'
   topic: text("topic").notNull(), // 'math', 'english', 'geography', 'city_info', 'country_info', 'culture', 'science', 'history'
   difficulty: text("difficulty").notNull(), // 'easy', 'medium', 'hard'
+  round: text("round").notNull().default('advanced'), // 'flag', 'capital', 'culture', 'geography', 'advanced'
+  topicTier: text("topic_tier"), // Optional: 'beginner', 'intermediate', 'expert'
 });
 
 // User progress tracking
@@ -85,6 +87,9 @@ export const userProgress = pgTable("user_progress", {
   completed: boolean("completed").notNull().default(false),
   completedAt: timestamp("completed_at"),
   attemptsCount: integer("attempts_count").notNull().default(0),
+  round: text("round").notNull().default('flag'), // Current round for this destination
+  roundStatus: text("round_status").notNull().default('locked'), // 'locked', 'in_progress', 'completed'
+  roundsCompleted: json("rounds_completed").$type<string[]>().default(sql`'[]'::json`), // Array of completed round names
 });
 
 // Inventory system for outfits and items
@@ -180,11 +185,14 @@ export const insertQuestionSchema = createInsertSchema(questions).omit({
   ageGroup: z.enum(['5-6', '7-8', '9-10', '11-12', '12-13']),
   topic: z.enum(['math', 'english', 'geography', 'city_info', 'country_info', 'culture', 'science', 'history']),
   difficulty: z.enum(['easy', 'medium', 'hard']),
+  round: z.enum(['flag', 'capital', 'culture', 'geography', 'advanced']),
 });
 
 export const insertProgressSchema = createInsertSchema(userProgress).omit({
   id: true,
   completedAt: true,
+}).extend({
+  roundStatus: z.enum(['locked', 'in_progress', 'completed']),
 });
 
 export const insertInventorySchema = createInsertSchema(inventory).omit({
@@ -200,6 +208,10 @@ export const insertStoreItemSchema = createInsertSchema(storeItems).omit({
 export type AgeGroup = '5-6' | '7-8' | '9-10' | '11-12' | '12-13';
 export type QuestionTopic = 'math' | 'english' | 'geography' | 'city_info' | 'country_info' | 'culture' | 'science' | 'history';
 export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
+
+// Round-based progression types
+export type LearningRound = 'flag' | 'capital' | 'culture' | 'geography' | 'advanced';
+export type RoundStatus = 'locked' | 'in_progress' | 'completed';
 
 // Type exports
 export type User = typeof users.$inferSelect;

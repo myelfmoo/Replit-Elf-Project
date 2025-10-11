@@ -1,0 +1,92 @@
+{
+  "Afghanistan": {
+    "capital": "Kabul",
+    "questions": [
+      "This country's flag once had a mosque at its center — can you name it?",
+      "Which flag has black, red, and green stripes representing past, sacrifice, and hope?",
+      "If you're standing in Kabul, which flag are you likely to see flying above government buildings?",
+      "This flag changed after the Taliban takeover in 2021 — do you remember which nation it belongs to?"
+    ]
+  },
+  "Albania": {
+    "capital": "Tirana",
+    "questions": [
+      "Which European flag proudly shows a black double-headed eagle on red?",
+      "From Tirana, you’d see a flag that symbolizes bravery and strength — what country’s is it?",
+      "Which nation’s flag looks like it could belong to a medieval empire?",
+      "If the capital is Tirana, whose flag is flying?"
+    ]
+  },
+  "Algeria": {
+    "capital": "Algiers",
+    "questions": [
+      "Which flag has a red crescent and star, symbolizing Islam, on green and white halves?",
+      "Standing in Algiers, which North African country's flag would you salute?",
+      "This flag’s green half represents Islam, and the white half peace — what flag is it?",
+      "Which nation's flag is almost identical to Pakistan’s, except it’s split down the middle?"
+    ]
+  },
+  "Andorra": {
+    "capital": "Andorra la Vella",
+    "questions": [
+      "Which tiny country between France and Spain has a flag of blue, yellow, and red vertical stripes?",
+      "Its coat of arms features a cow — whose flag is that?",
+      "If you’re skiing in the Pyrenees, which flag might be waving beside you?",
+      "From Andorra la Vella, which tricolor banner represents independence and friendship?"
+    ]
+  },
+  "Angola": {
+    "capital": "Luanda",
+    "questions": [
+      "Which flag shows a half gear, a machete, and a star — symbols of workers and revolution?",
+      "You’re in Luanda; which bold red-and-black flag flies above?",
+      "Which African flag looks like it was inspired by the Soviet hammer and sickle?",
+      "Which flag represents a nation once colonized by Portugal but now fiercely independent?"
+    ]
+  },
+  "Argentina": {
+    "capital": "Buenos Aires",
+    "questions": [
+      "Which flag has light blue and white stripes with a golden sun in the center?",
+      "If you’re in Buenos Aires, which flag is waving at Casa Rosada?",
+      "This flag’s colors were inspired by the sky and clouds over the Andes — whose is it?",
+      "Which South American nation’s flag features the Sun of May?"
+    ]
+  },
+  "Armenia": {
+    "capital": "Yerevan",
+    "questions": [
+      "Which tricolor flag has red, blue, and orange horizontal stripes?",
+      "If you’re in Yerevan, what flag do you see fluttering beneath Mount Ararat?",
+      "The red represents blood, blue the sky, and orange the fertile land — what flag is it?",
+      "Which Caucasus country uses these three colors to show strength and endurance?"
+    ]
+  },
+  "Australia": {
+    "capital": "Canberra",
+    "questions": [
+      "Which flag has the Union Jack in one corner and stars representing the Southern Cross?",
+      "From Canberra, which flag waves proudly with six white stars?",
+      "Which flag features the Commonwealth Star under the Union Jack?",
+      "This flag shares colors with the UK — which oceanic country’s is it?"
+    ]
+  },
+  "Austria": {
+    "capital": "Vienna",
+    "questions": [
+      "Which flag has simple red-white-red stripes and is one of the oldest in the world?",
+      "If you’re listening to Mozart in Vienna, which flag flutters above?",
+      "This flag’s design dates back to the 12th century — which European country is it?",
+      "Which flag looks like a minimalist masterpiece with just three horizontal stripes?"
+    ]
+  },
+  "Azerbaijan": {
+    "capital": "Baku",
+    "questions": [
+      "Which flag features blue, red, and green with a white crescent and star?",
+      "Standing in Baku, you’d see which colorful tricolor waving over the Caspian?",
+      "This flag’s blue represents Turkic heritage — whose flag is that?",
+      "Which nation’s flag blends Islamic symbols with modern national pride?"
+    ]
+  }
+}
