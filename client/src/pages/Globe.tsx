@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
-import { ArrowLeft, MapPin, Compass, Lock } from "lucide-react";
-import globeIcon from "@assets/generated_images/Interactive_3D_globe_icon_69996f40.png";
+import { ArrowLeft, Compass, Lock, CheckCircle2, Circle, Globe as GlobeIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import GlobeGL from "react-globe.gl";
+import globeIcon from "@assets/generated_images/Interactive_3D_globe_icon_69996f40.png";
 
 type Destination = {
   id: string;
@@ -16,6 +17,11 @@ type Destination = {
   unlocksOutfit: string | null;
 };
 
+type RoundCompleted = {
+  round: string;
+  completedAt: Date;
+};
+
 type Progress = {
   id: string;
   userId: string;
@@ -24,11 +30,54 @@ type Progress = {
   completed: boolean;
   attemptsCount: number;
   completedAt: Date | null;
+  round: 'flag' | 'capital' | 'culture' | 'geography' | 'advanced';
+  roundStatus: 'locked' | 'in_progress' | 'completed';
+  roundsCompleted: RoundCompleted[];
+};
+
+type GlobePoint = {
+  lat: number;
+  lng: number;
+  id: string;
+  name: string;
+  country: string;
+  flag: string;
+  locked: boolean;
+  completed: boolean;
+  progress?: Progress;
+  roundProgress: number;
+  color: string;
+  size: number;
+};
+
+const ROUNDS = ['flag', 'capital', 'culture', 'geography', 'advanced'] as const;
+
+const ROUND_LABELS: Record<string, string> = {
+  flag: 'Flag',
+  capital: 'Capital',
+  culture: 'Culture',
+  geography: 'Geography',
+  advanced: 'Advanced',
+};
+
+const getRoundProgress = (progress: Progress | undefined): number => {
+  if (!progress) return 0;
+  return progress.roundsCompleted?.length || 0;
+};
+
+const getMarkerColor = (locked: boolean, progress: Progress | undefined): string => {
+  if (locked) return '#6B7280';
+  if (progress?.completed) return '#10B981';
+  if (progress?.roundStatus === 'in_progress') return '#3B82F6';
+  return '#8B5CF6';
 };
 
 export default function Globe() {
   const [, setLocation] = useLocation();
   const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
+  const [hoveredPoint, setHoveredPoint] = useState<GlobePoint | null>(null);
+  const [globeError, setGlobeError] = useState(false);
+  const globeEl = useRef<any>();
 
   const { data: destinations = [], isLoading: destinationsLoading } = useQuery<Destination[]>({
     queryKey: ["/api/destinations"],
@@ -38,9 +87,32 @@ export default function Globe() {
     queryKey: ["/api/progress"],
   });
 
-  const handleDestinationClick = (destId: string) => {
-    setSelectedDestination(destId);
-  };
+  useEffect(() => {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    
+    if (!gl) {
+      console.warn('WebGL not supported, using fallback');
+      setGlobeError(true);
+    }
+  }, []);
+
+  const handlePointClick = useCallback((point: any) => {
+    if (point && !point.locked) {
+      setSelectedDestination(point.id);
+      
+      if (globeEl.current) {
+        globeEl.current.pointOfView(
+          { lat: point.lat, lng: point.lng, altitude: 1.5 },
+          1000
+        );
+      }
+    }
+  }, []);
+
+  const handlePointHover = useCallback((point: any) => {
+    setHoveredPoint(point);
+  }, []);
 
   const handleStartQuest = () => {
     if (selectedDestination) {
@@ -68,6 +140,21 @@ export default function Globe() {
     return { ...dest, completed, locked };
   });
 
+  const globePoints: GlobePoint[] = destinationsWithStatus.map(dest => ({
+    lat: parseFloat(dest.latitude),
+    lng: parseFloat(dest.longitude),
+    id: dest.id,
+    name: dest.name,
+    country: dest.country,
+    flag: dest.flag,
+    locked: dest.locked,
+    completed: dest.completed,
+    progress: progressMap[dest.id],
+    roundProgress: getRoundProgress(progressMap[dest.id]),
+    color: getMarkerColor(dest.locked, progressMap[dest.id]),
+    size: dest.id === selectedDestination ? 1.2 : 0.6,
+  }));
+
   const selected = destinationsWithStatus.find(d => d.id === selectedDestination);
 
   if (destinationsLoading || progressLoading) {
@@ -83,7 +170,6 @@ export default function Globe() {
 
   return (
     <div className="min-h-screen bg-gradient-sky">
-      {/* Header */}
       <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <button
@@ -99,28 +185,10 @@ export default function Globe() {
         </div>
       </header>
 
-      <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-8">
-        {/* Globe Display */}
-        <div className="card-3d p-10 text-center">
-          <div className="relative">
-            <div className="flex justify-center mb-8">
-              <div className="relative">
-                <img 
-                  src={globeIcon} 
-                  alt="Interactive Globe" 
-                  className="w-64 h-64 md:w-80 md:h-80 object-contain"
-                />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="relative w-full h-full">
-                    <MapPin className="w-8 h-8 text-red-500 absolute top-1/3 left-1/4 animate-bounce" />
-                    <MapPin className="w-8 h-8 text-green-500 absolute top-1/2 right-1/3 animate-bounce" style={{ animationDelay: '0.1s' }} />
-                    <MapPin className="w-8 h-8 text-blue-500 absolute bottom-1/3 left-1/2 animate-bounce" style={{ animationDelay: '0.2s' }} />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-3">
+      <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8">
+        <div className="card-3d p-4 md:p-8">
+          <div className="space-y-4">
+            <div className="text-center space-y-3">
               <div className="flex items-center justify-center gap-3">
                 <Compass className="w-6 h-6 text-blue-600" />
                 <h2 className="text-2xl md:text-3xl font-display font-extrabold text-gray-900">
@@ -128,68 +196,111 @@ export default function Globe() {
                 </h2>
               </div>
               <p className="text-gray-600 font-semibold">
-                Select a destination below to start your adventure
+                {globeError 
+                  ? 'Select a destination below to start your adventure'
+                  : 'Click on a destination marker to start your adventure'
+                }
               </p>
+            </div>
+
+            {globeError ? (
+              <div className="flex flex-col items-center justify-center py-8" data-testid="container-globe-fallback">
+                <div className="relative">
+                  <img 
+                    src={globeIcon} 
+                    alt="Interactive Globe" 
+                    className="w-64 h-64 md:w-80 md:h-80 object-contain"
+                    data-testid="img-globe-fallback"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <GlobeIcon className="w-32 h-32 text-blue-500/20" />
+                  </div>
+                </div>
+                <p className="text-sm text-gray-500 mt-4 max-w-md text-center">
+                  3D globe unavailable in this environment. Use the destination list below to explore.
+                </p>
+              </div>
+            ) : (
+              <div className="relative w-full" style={{ height: '500px' }} data-testid="container-globe-3d">
+                <GlobeGL
+                  ref={globeEl}
+                  globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
+                  backgroundColor="rgba(0,0,0,0)"
+                  
+                  pointsData={globePoints}
+                  pointLat="lat"
+                  pointLng="lng"
+                  pointColor="color"
+                  pointAltitude={0.01}
+                  pointRadius={(d: any) => d.size}
+                  pointLabel={(d: any) => `
+                    <div style="
+                      background: rgba(0, 0, 0, 0.8);
+                      color: white;
+                      padding: 8px 12px;
+                      border-radius: 8px;
+                      font-family: system-ui, sans-serif;
+                      font-size: 14px;
+                      font-weight: 600;
+                      pointer-events: none;
+                    ">
+                      ${d.flag} ${d.name}<br/>
+                      <span style="font-size: 12px; opacity: 0.9;">${d.country}</span>
+                      ${d.locked ? '<br/><span style="color: #9CA3AF;">🔒 Locked</span>' : ''}
+                      ${d.completed ? '<br/><span style="color: #10B981;">✓ Completed</span>' : ''}
+                    </div>
+                  `}
+                  
+                  onPointClick={handlePointClick}
+                  onPointHover={handlePointHover}
+                  
+                  atmosphereColor="#3B82F6"
+                  atmosphereAltitude={0.25}
+                  
+                  enablePointerInteraction={true}
+                  
+                  animateIn={true}
+                />
+                
+                {hoveredPoint && (
+                  <div className="absolute top-4 left-1/2 transform -translate-x-1/2 pointer-events-none z-20">
+                    <div className="card-3d px-4 py-2 flex items-center gap-2">
+                      <span className="text-2xl">{hoveredPoint.flag}</span>
+                      <div>
+                        <p className="font-bold text-gray-900">{hoveredPoint.name}</p>
+                        <p className="text-sm text-gray-600">
+                          Rounds: {hoveredPoint.roundProgress}/5
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap justify-center gap-4 pt-4">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#8B5CF6' }} />
+                <span className="text-sm font-semibold text-gray-700">Not Started</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#3B82F6' }} />
+                <span className="text-sm font-semibold text-gray-700">In Progress</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#10B981' }} />
+                <span className="text-sm font-semibold text-gray-700">Completed</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#6B7280' }} />
+                <span className="text-sm font-semibold text-gray-700">Locked</span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Destinations Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {destinationsWithStatus.map((dest) => (
-            <button
-              key={dest.id}
-              className={`card-3d p-6 text-left transition-all ${
-                selectedDestination === dest.id
-                  ? 'ring-4 ring-blue-500 scale-105'
-                  : dest.locked
-                  ? 'opacity-60 cursor-not-allowed'
-                  : 'hover:scale-105'
-              }`}
-              onClick={() => !dest.locked && handleDestinationClick(dest.id)}
-              disabled={dest.locked}
-              data-testid={`card-globe-destination-${dest.id}`}
-            >
-              <div className="space-y-4">
-                <div className="flex items-start justify-between">
-                  <span className="text-5xl">{dest.flag}</span>
-                  {dest.completed && (
-                    <Badge className="bg-green-500 text-white font-bold">
-                      Completed
-                    </Badge>
-                  )}
-                  {dest.locked && (
-                    <Badge className="bg-gray-400 text-white font-bold flex items-center gap-1">
-                      <Lock className="w-3 h-3" />
-                      Locked
-                    </Badge>
-                  )}
-                </div>
-                
-                <div>
-                  <h3 className="font-display font-bold text-xl text-gray-900">
-                    {dest.name}
-                  </h3>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {dest.country}
-                  </p>
-                </div>
-
-                {!dest.locked && (
-                  <div className="pt-2">
-                    <p className="text-sm font-semibold text-blue-600 italic">
-                      "{dest.greeting}"
-                    </p>
-                  </div>
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
-
-        {/* Selected Destination Details */}
         {selected && !selected.locked && (
-          <div className="card-3d p-8 space-y-6 animate-in fade-in-50 duration-300">
+          <div className="card-3d p-8 space-y-6 animate-in fade-in-50 duration-300" data-testid="card-destination-details">
             <div className="text-center space-y-4">
               <span className="text-6xl">{selected.flag}</span>
               <div>
@@ -205,15 +316,142 @@ export default function Globe() {
               </p>
             </div>
 
+            <div className="space-y-4">
+              <h4 className="text-center font-display font-bold text-gray-900 text-xl">
+                Learning Rounds
+              </h4>
+              <div className="flex justify-center gap-3">
+                {ROUNDS.map((round, index) => {
+                  const roundProgress = progressMap[selected.id];
+                  const isComplete = roundProgress?.roundsCompleted?.some(
+                    (r) => r.round === round
+                  ) || false;
+                  const isCurrent = roundProgress?.round === round && 
+                                   roundProgress?.roundStatus === 'in_progress';
+                  const isLocked = !isComplete && !isCurrent;
+
+                  return (
+                    <div
+                      key={round}
+                      className="flex flex-col items-center gap-2"
+                      data-testid={`round-indicator-${round}`}
+                    >
+                      <div
+                        className={`
+                          w-12 h-12 rounded-full flex items-center justify-center font-bold
+                          transition-all duration-300
+                          ${isComplete ? 'bg-green-500 text-white scale-110' : ''}
+                          ${isCurrent ? 'bg-blue-500 text-white scale-110 ring-4 ring-blue-300 animate-pulse' : ''}
+                          ${isLocked ? 'bg-gray-300 text-gray-500' : ''}
+                        `}
+                      >
+                        {isComplete ? (
+                          <CheckCircle2 className="w-6 h-6" />
+                        ) : isCurrent ? (
+                          <Circle className="w-6 h-6 fill-current" />
+                        ) : (
+                          <span className="text-sm">{index + 1}</span>
+                        )}
+                      </div>
+                      <span className="text-xs font-semibold text-gray-700 text-center">
+                        {ROUND_LABELS[round]}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              
+              <div className="text-center">
+                <p className="text-sm font-semibold text-gray-600">
+                  {getRoundProgress(progressMap[selected.id])} of 5 rounds completed
+                </p>
+              </div>
+            </div>
+
             <button
               className="btn-pill-action w-full text-xl"
               onClick={handleStartQuest}
               data-testid="button-start-quest"
             >
-              START QUEST
+              {progressMap[selected.id]?.roundStatus === 'in_progress' 
+                ? 'CONTINUE QUEST' 
+                : 'START QUEST'}
             </button>
           </div>
         )}
+
+        <div className="space-y-4">
+          <h3 className="text-center font-display font-bold text-gray-900 text-2xl">
+            All Destinations
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {destinationsWithStatus.map((dest) => (
+              <button
+                key={dest.id}
+                className={`card-3d p-6 text-left transition-all ${
+                  selectedDestination === dest.id
+                    ? 'ring-4 ring-blue-500 scale-105'
+                    : dest.locked
+                    ? 'opacity-60 cursor-not-allowed'
+                    : 'hover:scale-105'
+                }`}
+                onClick={() => !dest.locked && setSelectedDestination(dest.id)}
+                disabled={dest.locked}
+                data-testid={`card-globe-destination-${dest.id}`}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between">
+                    <span className="text-5xl">{dest.flag}</span>
+                    {dest.completed && (
+                      <Badge className="bg-green-500 text-white font-bold">
+                        Completed
+                      </Badge>
+                    )}
+                    {dest.locked && (
+                      <Badge className="bg-gray-400 text-white font-bold flex items-center gap-1">
+                        <Lock className="w-3 h-3" />
+                        Locked
+                      </Badge>
+                    )}
+                  </div>
+                  
+                  <div>
+                    <h3 className="font-display font-bold text-xl text-gray-900">
+                      {dest.name}
+                    </h3>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {dest.country}
+                    </p>
+                  </div>
+
+                  {!dest.locked && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-blue-600 italic">
+                        "{dest.greeting}"
+                      </p>
+                      <div className="flex gap-1">
+                        {ROUNDS.map((round) => {
+                          const isComplete = progressMap[dest.id]?.roundsCompleted?.some(
+                            (r) => r.round === round
+                          );
+                          return (
+                            <div
+                              key={round}
+                              className={`w-2 h-2 rounded-full ${
+                                isComplete ? 'bg-green-500' : 'bg-gray-300'
+                              }`}
+                              title={ROUND_LABELS[round]}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
