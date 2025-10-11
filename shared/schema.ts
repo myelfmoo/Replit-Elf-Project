@@ -89,7 +89,7 @@ export const userProgress = pgTable("user_progress", {
   attemptsCount: integer("attempts_count").notNull().default(0),
   round: text("round").notNull().default('flag'), // Current round for this destination
   roundStatus: text("round_status").notNull().default('locked'), // 'locked', 'in_progress', 'completed'
-  roundsCompleted: json("rounds_completed").$type<string[]>().default(sql`'[]'::json`), // Array of completed round names
+  roundsCompleted: json("rounds_completed").default(sql`'[]'::json`), // Array of completed rounds with timestamps
 });
 
 // Inventory system for outfits and items

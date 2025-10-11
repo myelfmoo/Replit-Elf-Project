@@ -5,6 +5,8 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { 
   insertCharacterSchema,
   type AgeGroup,
+  type LearningRound,
+  type InsertUserProgress,
 } from "@shared/schema";
 import { z } from "zod";
 import { 
@@ -278,14 +280,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "User not found" });
       }
 
-      // Get questions filtered by user's age group (sorted by stepOrder)
-      const questions = await storage.getQuestionsByDestination(destinationId, user.ageGroup as AgeGroup | undefined);
-      const question = questions.find(q => q.id === questionId);
-
-      if (!question) {
-        return res.status(404).json({ error: "Question not found" });
-      }
-
       // Get or create progress record
       let progress = await storage.getDestinationProgress(userId, destinationId);
       
@@ -298,7 +292,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
           attemptsCount: 0,
           roundStatus: 'in_progress',
           round: 'flag',
-          roundsCompleted: [],
+          roundsCompleted: [] as Array<{ round: string; completedAt: Date }>,
+        });
+      }
+
+      // Get current round
+      const currentRound = progress.round as LearningRound;
+
+      // Get questions for CURRENT ROUND only (filtered by user's age group)
+      const roundQuestions = await storage.getQuestionsByDestinationAndRound(
+        destinationId, 
+        user.ageGroup as AgeGroup | undefined, 
+        currentRound
+      );
+
+      const question = roundQuestions.find(q => q.id === questionId);
+
+      if (!question) {
+        return res.status(404).json({ error: "Question not found" });
+      }
+
+      // Verify question belongs to current round
+      if (question.round !== currentRound) {
+        return res.status(400).json({ 
+          error: "Cannot answer questions from a different round",
+          currentRound: currentRound,
+          attemptedRound: question.round,
         });
       }
 
@@ -321,17 +340,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // If correct, advance to next step
       if (isCorrect) {
         const newStep = progress.currentStep + 1;
-        const totalQuestions = questions.length;
-        const isCompleted = newStep >= totalQuestions;
-
-        const updatedProgress = await storage.updateProgress(progress.id, {
-          currentStep: newStep,
+        
+        // FIX: Check if we've completed all questions for the current round
+        // by checking if the last question in the round was just answered
+        const lastQuestionInRound = roundQuestions[roundQuestions.length - 1];
+        const roundCompleted = question.id === lastQuestionInRound.id;
+        
+        // Determine next round
+        const ROUND_SEQUENCE: LearningRound[] = ['flag', 'capital', 'culture', 'geography', 'advanced'];
+        const currentRoundIndex = ROUND_SEQUENCE.indexOf(currentRound);
+        const nextRound = ROUND_SEQUENCE[currentRoundIndex + 1];
+        
+        // Check if ALL destination questions are complete (not just current round)
+        const allDestinationQuestions = await storage.getQuestionsByDestination(
+          destinationId, 
+          user.ageGroup as AgeGroup | undefined
+        );
+        const allQuestionsComplete = newStep >= allDestinationQuestions.length;
+        
+        const updates: Partial<InsertUserProgress> = {
+          currentStep: newStep,  // ✅ Always increment, never reset - it's a destination-wide counter
           attemptsCount: newAttemptsCount,
-          completed: isCompleted,
-        });
+          completed: allQuestionsComplete,
+        };
+        
+        // If round completed, update round fields
+        if (roundCompleted) {
+          const completedRounds: Array<{ round: string; completedAt: Date }> = [
+            ...(progress.roundsCompleted || []),
+            {
+              round: currentRound,
+              completedAt: new Date()
+            }
+          ];
+          
+          updates.roundsCompleted = completedRounds as any;
+          
+          if (nextRound) {
+            // Progress to next round
+            updates.round = nextRound;
+            updates.roundStatus = 'in_progress';
+          } else {
+            // All rounds complete
+            updates.roundStatus = 'completed';
+          }
+        }
+        
+        const updatedProgress = await storage.updateProgress(progress.id, updates);
 
-        // If quest completed, unlock outfit
-        if (isCompleted) {
+        // If ALL destination questions completed, unlock outfit
+        if (allQuestionsComplete) {
           const destination = await storage.getDestinationById(destinationId);
           if (destination?.unlocksOutfit) {
             const hasOutfit = await storage.hasItem(userId, destination.unlocksOutfit);
@@ -349,8 +407,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         res.json({
           correct: true,
+          completed: allQuestionsComplete,
+          roundCompleted,
+          nextRound: roundCompleted ? nextRound : currentRound,
           progress: updatedProgress,
-          completed: isCompleted,
+          hint: question.hintText,
         });
       } else {
         // Increment attempts only

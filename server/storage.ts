@@ -23,6 +23,7 @@ import {
   type StoreItem,
   type InsertStoreItem,
   type AgeGroup,
+  type LearningRound,
   type DestinationInsertDb,
   type QuestionInsertDb,
 } from "@shared/schema";
@@ -49,6 +50,7 @@ export interface IStorage {
 
   // Question operations
   getQuestionsByDestination(destinationId: string, ageGroup?: AgeGroup): Promise<Question[]>;
+  getQuestionsByDestinationAndRound(destinationId: string, ageGroup: AgeGroup | undefined, round: LearningRound): Promise<Question[]>;
   createQuestion(question: QuestionInsertDb): Promise<Question>;
 
   // Progress operations
@@ -165,6 +167,27 @@ export class DatabaseStorage implements IStorage {
   // Question operations
   async getQuestionsByDestination(destinationId: string, ageGroup?: AgeGroup): Promise<Question[]> {
     const conditions = [eq(questions.destinationId, destinationId)];
+    
+    if (ageGroup) {
+      conditions.push(eq(questions.ageGroup, ageGroup));
+    }
+    
+    return await db
+      .select()
+      .from(questions)
+      .where(and(...conditions))
+      .orderBy(questions.stepOrder);
+  }
+
+  async getQuestionsByDestinationAndRound(
+    destinationId: string, 
+    ageGroup: AgeGroup | undefined, 
+    round: LearningRound
+  ): Promise<Question[]> {
+    const conditions = [
+      eq(questions.destinationId, destinationId),
+      eq(questions.round, round)
+    ];
     
     if (ageGroup) {
       conditions.push(eq(questions.ageGroup, ageGroup));
