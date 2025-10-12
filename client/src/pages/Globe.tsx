@@ -1,11 +1,12 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
-import { ArrowLeft, Compass, Lock, CheckCircle2, Circle, Globe as GlobeIcon } from "lucide-react";
+import { ArrowLeft, Compass, Lock, CheckCircle2, Circle, Globe as GlobeIcon, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import GlobeGL from "react-globe.gl";
 import globeIcon from "@assets/generated_images/Interactive_3D_globe_icon_69996f40.png";
 import { getFlagUrl } from "@shared/countries-data";
+import { useImagePreloader } from "@/hooks/useImagePreloader";
 
 type Destination = {
   id: string;
@@ -112,6 +113,29 @@ export default function Globe() {
     queryKey: ["/api/progress"],
   });
 
+  // Calculate all flag URLs to preload
+  const flagUrlsToPreload = useMemo(() => {
+    if (!destinations.length) return [];
+    
+    const urls: string[] = [];
+    destinations.forEach(dest => {
+      const countryCode = dest.countryCode || getCountryCode(dest.country);
+      if (countryCode) {
+        // Preload both sizes: normal (w80) and selected (w160)
+        // This ensures instant display when switching between states
+        urls.push(getFlagUrl(countryCode, 'w80'));
+        urls.push(getFlagUrl(countryCode, 'w160'));
+      }
+    });
+    return urls;
+  }, [destinations]);
+
+  // Preload flag images for instant display
+  // The browser automatically caches images loaded via the Image() constructor,
+  // so when we use the same URLs in the DOM, they're served from cache instantly.
+  // Flagcdn.com also sets appropriate cache-control headers for efficient caching.
+  const { loadingState: imagesLoadingState, isImageLoaded, hasImageError, loadProgress } = useImagePreloader(flagUrlsToPreload);
+
   useEffect(() => {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
@@ -182,12 +206,31 @@ export default function Globe() {
 
   const selected = destinationsWithStatus.find(d => d.id === selectedDestination);
 
-  if (destinationsLoading || progressLoading) {
+  // Show loading screen while data or images are loading
+  if (destinationsLoading || progressLoading || imagesLoadingState === 'loading') {
     return (
       <div className="min-h-screen bg-gradient-sky flex items-center justify-center">
-        <div className="text-center space-y-4">
+        <div 
+          className="text-center space-y-4" 
+          data-testid="globe-loading"
+          data-loading-state={imagesLoadingState}
+          data-load-progress={loadProgress}
+        >
           <div className="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-white font-semibold">Loading destinations...</p>
+          {destinationsLoading || progressLoading ? (
+            <p className="text-white font-semibold">Loading destinations...</p>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-white font-semibold">Preloading flag images...</p>
+              <div className="w-64 h-2 bg-white/20 rounded-full overflow-hidden mx-auto">
+                <div 
+                  className="h-full bg-white transition-all duration-300"
+                  style={{ width: `${loadProgress}%` }}
+                />
+              </div>
+              <p className="text-white/80 text-sm">{loadProgress}% complete</p>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -277,57 +320,84 @@ export default function Globe() {
                     // Get country code for flag image
                     const countryCode = d.countryCode || getCountryCode(d.country);
                     
-                    // Flag at the top of the pin
-                    const flag = document.createElement('img');
-                    if (countryCode) {
-                      flag.src = getFlagUrl(countryCode, 'w80');
+                    // Determine which size to use
+                    const isSelected = d.id === selectedDestination;
+                    const flagSize = isSelected ? 'w160' : 'w80';
+                    const flagUrl = countryCode ? getFlagUrl(countryCode, flagSize) : null;
+                    
+                    // Check if image is preloaded and available
+                    const useImage = flagUrl && isImageLoaded(flagUrl) && !hasImageError(flagUrl);
+                    
+                    if (useImage && flagUrl) {
+                      // Use preloaded image
+                      const flag = document.createElement('img');
+                      flag.src = flagUrl;
                       flag.alt = `${d.country} flag`;
-                      flag.style.width = d.id === selectedDestination ? '60px' : '45px';
-                      flag.style.height = d.id === selectedDestination ? '45px' : '34px';
+                      flag.style.width = isSelected ? '60px' : '45px';
+                      flag.style.height = isSelected ? '45px' : '34px';
                       flag.style.objectFit = 'cover';
                       flag.style.borderRadius = '4px';
                       flag.style.border = `2px solid ${d.color}`;
-                    } else {
-                      // Fallback to emoji if no country code
-                      flag.src = '';
-                      flag.alt = d.flag;
-                      flag.style.width = d.id === selectedDestination ? '50px' : '40px';
-                      flag.style.height = d.id === selectedDestination ? '50px' : '40px';
-                      const textNode = document.createElement('div');
-                      textNode.innerHTML = d.flag;
-                      textNode.style.fontSize = d.id === selectedDestination ? '40px' : '32px';
-                      container.appendChild(textNode);
-                    }
-                    
-                    flag.style.boxShadow = `
-                      0 0 12px ${d.color},
-                      0 0 24px ${d.color},
-                      0 4px 8px rgba(0,0,0,0.7)
-                    `;
-                    flag.style.transition = 'all 0.3s ease';
-                    flag.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'brightness(1.1)';
-                    flag.style.transform = 'translateZ(0)';
-                    flag.style.pointerEvents = 'none';
-                    
-                    if (countryCode) {
+                      flag.style.boxShadow = `
+                        0 0 12px ${d.color},
+                        0 0 24px ${d.color},
+                        0 4px 8px rgba(0,0,0,0.7)
+                      `;
+                      flag.style.transition = 'all 0.3s ease';
+                      flag.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'brightness(1.1)';
+                      flag.style.transform = 'translateZ(0)';
+                      flag.style.pointerEvents = 'none';
+                      
                       container.appendChild(flag);
+                      
+                      container.addEventListener('mouseenter', () => {
+                        flag.style.transform = 'scale(1.15) translateZ(0)';
+                        pole.style.height = isSelected ? '60px' : '45px';
+                        pole.style.boxShadow = `0 0 12px ${d.color}, 0 0 24px ${d.color}`;
+                        handlePointHover(d);
+                      });
+                      
+                      container.addEventListener('mouseleave', () => {
+                        flag.style.transform = 'scale(1) translateZ(0)';
+                        pole.style.height = isSelected ? '50px' : '35px';
+                        pole.style.boxShadow = `0 0 8px ${d.color}, 0 0 16px ${d.color}`;
+                        handlePointHover(null);
+                      });
+                    } else {
+                      // Fallback to emoji flag
+                      const emojiFlag = document.createElement('div');
+                      emojiFlag.innerHTML = d.flag;
+                      emojiFlag.style.fontSize = isSelected ? '40px' : '32px';
+                      emojiFlag.style.lineHeight = '1';
+                      emojiFlag.style.textShadow = `
+                        0 0 12px ${d.color},
+                        0 0 24px ${d.color},
+                        0 4px 8px rgba(0,0,0,0.7)
+                      `;
+                      emojiFlag.style.transition = 'all 0.3s ease';
+                      emojiFlag.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'none';
+                      emojiFlag.style.transform = 'translateZ(0)';
+                      emojiFlag.style.pointerEvents = 'none';
+                      
+                      container.appendChild(emojiFlag);
+                      
+                      container.addEventListener('mouseenter', () => {
+                        emojiFlag.style.transform = 'scale(1.15) translateZ(0)';
+                        pole.style.height = isSelected ? '60px' : '45px';
+                        pole.style.boxShadow = `0 0 12px ${d.color}, 0 0 24px ${d.color}`;
+                        handlePointHover(d);
+                      });
+                      
+                      container.addEventListener('mouseleave', () => {
+                        emojiFlag.style.transform = 'scale(1) translateZ(0)';
+                        pole.style.height = isSelected ? '50px' : '35px';
+                        pole.style.boxShadow = `0 0 8px ${d.color}, 0 0 16px ${d.color}`;
+                        handlePointHover(null);
+                      });
                     }
+                    
                     container.appendChild(pole);
                     container.title = `${d.flag} ${d.name} - ${d.country}`;
-                    
-                    container.addEventListener('mouseenter', () => {
-                      flag.style.transform = 'scale(1.15) translateZ(0)';
-                      pole.style.height = d.id === selectedDestination ? '60px' : '45px';
-                      pole.style.boxShadow = `0 0 12px ${d.color}, 0 0 24px ${d.color}`;
-                      handlePointHover(d);
-                    });
-                    
-                    container.addEventListener('mouseleave', () => {
-                      flag.style.transform = 'scale(1) translateZ(0)';
-                      pole.style.height = d.id === selectedDestination ? '50px' : '35px';
-                      pole.style.boxShadow = `0 0 8px ${d.color}, 0 0 16px ${d.color}`;
-                      handlePointHover(null);
-                    });
                     
                     container.addEventListener('click', () => {
                       if (!d.locked) {
