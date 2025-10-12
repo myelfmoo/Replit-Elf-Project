@@ -7,6 +7,7 @@ import GlobeGL from "react-globe.gl";
 import globeIcon from "@assets/generated_images/Interactive_3D_globe_icon_69996f40.png";
 import { getFlagUrl } from "@shared/countries-data";
 import { useImagePreloader } from "@/hooks/useImagePreloader";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type Destination = {
   id: string;
@@ -87,16 +88,28 @@ const ROUND_LABELS: Record<string, string> = {
   advanced: 'Advanced',
 };
 
-// Precomputed pole sizes for performance (avoid layout thrash on hover)
+// Mobile-responsive pole sizes for performance (minimum 44x44px touch target)
 const POLE_SIZES = {
-  normal: { base: 35, hover: 45 },
-  selected: { base: 50, hover: 60 }
+  mobile: {
+    normal: { base: 30, hover: 38 },
+    selected: { base: 42, hover: 50 }
+  },
+  desktop: {
+    normal: { base: 35, hover: 45 },
+    selected: { base: 50, hover: 60 }
+  }
 } as const;
 
-// Precomputed flag sizes for performance
+// Mobile-responsive flag sizes (minimum 44x44px touch target on mobile)
 const FLAG_SIZES = {
-  normal: { width: 45, height: 34 },
-  selected: { width: 60, height: 45 }
+  mobile: {
+    normal: { width: 44, height: 33, minTouch: 44 },
+    selected: { width: 52, height: 39, minTouch: 52 }
+  },
+  desktop: {
+    normal: { width: 45, height: 34, minTouch: 45 },
+    selected: { width: 60, height: 45, minTouch: 60 }
+  }
 } as const;
 
 const getRoundProgress = (progress: Progress | undefined): number => {
@@ -116,7 +129,15 @@ export default function Globe() {
   const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
   const [hoveredPoint, setHoveredPoint] = useState<GlobePoint | null>(null);
   const [globeError, setGlobeError] = useState(false);
+  const [touchedPoint, setTouchedPoint] = useState<string | null>(null);
   const globeEl = useRef<any>();
+  const isMobile = useIsMobile();
+  
+  // Detect reduced motion preference for accessibility
+  const prefersReducedMotion = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }, []);
 
   const { data: destinations = [], isLoading: destinationsLoading } = useQuery<Destination[]>({
     queryKey: ["/api/destinations"],
@@ -158,7 +179,7 @@ export default function Globe() {
       setGlobeError(true);
     }
 
-    // Inject CSS animations for globe markers - GPU-optimized
+    // Inject CSS animations for globe markers - GPU-optimized with mobile & reduced motion support
     const styleId = 'globe-animations';
     if (!document.getElementById(styleId)) {
       const style = document.createElement('style');
@@ -179,6 +200,16 @@ export default function Globe() {
           }
         }
 
+        /* Simplified animation for reduced motion */
+        @keyframes flagAppearSimple {
+          0% {
+            opacity: 0;
+          }
+          100% {
+            opacity: 1;
+          }
+        }
+
         /* GPU-friendly pulse for selected destination only - uses only opacity and scale */
         @keyframes selectedPulse {
           0%, 100% {
@@ -188,6 +219,18 @@ export default function Globe() {
           50% {
             opacity: 0.85;
             transform: scale(1.05) translateZ(0);
+          }
+        }
+
+        /* Touch ripple effect for mobile */
+        @keyframes touchRipple {
+          0% {
+            transform: scale(1);
+            opacity: 0.6;
+          }
+          100% {
+            transform: scale(1.5);
+            opacity: 0;
           }
         }
 
@@ -215,13 +258,41 @@ export default function Globe() {
           pointer-events: none;
         }
 
+        /* Mobile: reduced glow effects for performance */
+        @media (max-width: 767px) {
+          .globe-flag-glow::before,
+          .globe-flag-completed::before {
+            opacity: 0.3;
+          }
+        }
+
         .globe-flag-appear {
           animation: flagAppear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        /* Simplified animation for reduced motion preference */
+        @media (prefers-reduced-motion: reduce) {
+          .globe-flag-appear {
+            animation: flagAppearSimple 0.3s ease-out both;
+          }
+          .globe-flag-selected {
+            animation: none;
+          }
         }
 
         /* Only selected destination gets pulse animation */
         .globe-flag-selected {
           animation: selectedPulse 2s ease-in-out infinite;
+        }
+
+        /* Touch ripple effect */
+        .globe-touch-ripple {
+          position: absolute;
+          inset: 0;
+          border-radius: 6px;
+          background: radial-gradient(circle, var(--glow-color) 0%, transparent 70%);
+          animation: touchRipple 0.6s ease-out;
+          pointer-events: none;
         }
 
         /* Explicit transition properties for 60fps performance */
@@ -230,9 +301,27 @@ export default function Globe() {
           will-change: transform;
         }
 
+        /* Mobile: reduce will-change usage for better performance */
+        @media (max-width: 767px) {
+          .globe-flag-hover {
+            will-change: auto;
+          }
+          .globe-pole-transition {
+            will-change: auto;
+          }
+        }
+
         .globe-pole-transition {
           transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
           will-change: transform;
+        }
+
+        /* Prevent double-tap zoom on flags */
+        .globe-flag-no-zoom {
+          touch-action: manipulation;
+          -webkit-tap-highlight-color: transparent;
+          -webkit-touch-callout: none;
+          user-select: none;
         }
       `;
       document.head.appendChild(style);
@@ -333,17 +422,22 @@ export default function Globe() {
   return (
     <div className="min-h-screen bg-gradient-sky">
       <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
           <button
-            className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-full font-semibold transition-all flex items-center gap-2"
+            className={`
+              bg-white/20 hover:bg-white/30 text-white rounded-full font-semibold transition-all flex items-center gap-2
+              ${isMobile ? 'px-3 py-2 text-sm min-h-[44px]' : 'px-4 py-2'}
+            `}
             onClick={() => setLocation('/dashboard')}
             data-testid="button-back-to-dashboard"
           >
-            <ArrowLeft className="w-5 h-5" />
-            Back
+            <ArrowLeft className={isMobile ? 'w-4 h-4' : 'w-5 h-5'} />
+            {!isMobile && 'Back'}
           </button>
-          <h1 className="font-display font-extrabold text-xl text-white">FIND YOUR ELF</h1>
-          <div className="w-24" />
+          <h1 className={`font-display font-extrabold text-white ${isMobile ? 'text-base' : 'text-xl'}`}>
+            FIND YOUR ELF
+          </h1>
+          <div className={isMobile ? 'w-12' : 'w-24'} />
         </div>
       </header>
 
@@ -383,7 +477,11 @@ export default function Globe() {
                 </p>
               </div>
             ) : (
-              <div className="relative w-full flex items-center justify-center" style={{ height: '500px' }} data-testid="container-globe-3d">
+              <div 
+                className="relative w-full flex items-center justify-center" 
+                style={{ height: isMobile ? '350px' : '500px' }} 
+                data-testid="container-globe-3d"
+              >
                 <GlobeGL
                   ref={globeEl}
                   globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
@@ -401,30 +499,36 @@ export default function Globe() {
                     container.style.alignItems = 'center';
                     container.style.cursor = d.locked ? 'not-allowed' : 'pointer';
                     
+                    // Mobile/desktop detection for responsive sizing (default to desktop if undefined)
+                    const deviceType: 'mobile' | 'desktop' = isMobile ? 'mobile' : 'desktop';
+                    
                     // Determine marker status
                     const isCompleted = d.completed;
                     const isInProgress = d.progress?.roundStatus === 'in_progress';
                     const isSelected = d.id === selectedDestination;
+                    const isTouched = d.id === touchedPoint;
                     
-                    // Use precomputed pole sizes
-                    const poleSize = isSelected ? POLE_SIZES.selected : POLE_SIZES.normal;
+                    // Use responsive pole sizes based on device with fallbacks
+                    const poleSizes = POLE_SIZES[deviceType] || POLE_SIZES.desktop;
+                    const poleSize = (isSelected ? poleSizes.selected : poleSizes.normal) || { base: 35, hover: 45 };
                     
                     // Pin pole/stick going into the earth - uses transform for height changes
                     const pole = document.createElement('div');
                     pole.style.width = '4px';
-                    pole.style.height = `${poleSize.base}px`;
+                    pole.style.height = `${poleSize?.base || 35}px`;
                     pole.style.background = `linear-gradient(to bottom, ${d.color}, transparent)`;
                     pole.style.borderRadius = '2px';
                     pole.style.marginBottom = '-2px';
                     pole.className = 'globe-pole-transition';
-                    pole.dataset.baseHeight = String(poleSize.base);
-                    pole.dataset.hoverHeight = String(poleSize.hover);
+                    pole.dataset.baseHeight = String(poleSize?.base || 35);
+                    pole.dataset.hoverHeight = String(poleSize?.hover || 45);
                     
                     // Get country code for flag image
                     const countryCode = d.countryCode || getCountryCode(d.country);
                     
-                    // Use precomputed flag sizes
-                    const flagSize = isSelected ? FLAG_SIZES.selected : FLAG_SIZES.normal;
+                    // Use responsive flag sizes based on device with fallbacks
+                    const flagSizes = FLAG_SIZES[deviceType] || FLAG_SIZES.desktop;
+                    const flagSize = (isSelected ? flagSizes.selected : flagSizes.normal) || { width: 45, height: 34, minTouch: 45 };
                     const flagUrl = countryCode ? getFlagUrl(countryCode, isSelected ? 'w160' : 'w80') : null;
                     
                     // Check if image is preloaded and available
@@ -438,8 +542,8 @@ export default function Globe() {
                       const flag = document.createElement('img');
                       flag.src = flagUrl;
                       flag.alt = `${d.country} flag`;
-                      flag.style.width = `${flagSize.width}px`;
-                      flag.style.height = `${flagSize.height}px`;
+                      flag.style.width = `${flagSize?.width || 45}px`;
+                      flag.style.height = `${flagSize?.height || 34}px`;
                       flag.style.objectFit = 'cover';
                       flag.style.borderRadius = '4px';
                       flag.style.border = `2px solid ${d.color}`;
@@ -447,6 +551,13 @@ export default function Globe() {
                       flag.style.setProperty('--glow-color', d.color);
                       flag.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'none';
                       flag.style.pointerEvents = 'none';
+                      
+                      // Mobile: ensure minimum touch target size (44x44px)
+                      if (isMobile) {
+                        flag.style.minWidth = `${flagSize?.minTouch || 44}px`;
+                        flag.style.minHeight = `${flagSize?.minTouch || 44}px`;
+                        flag.style.touchAction = 'manipulation';
+                      }
                       
                       // Base classes: appearance animation + hover transition
                       let flagClasses = 'globe-flag-appear globe-flag-hover';
@@ -470,30 +581,68 @@ export default function Globe() {
                       
                       container.appendChild(flag);
                       
-                      // Hover effects - only transform on hover
-                      container.addEventListener('mouseenter', () => {
-                        if (!d.locked) {
-                          flag.style.transform = 'scale(1.15) translateZ(0)';
-                          pole.style.height = `${poleSize.hover}px`;
-                          handlePointHover(d);
-                        }
-                      });
-                      
-                      container.addEventListener('mouseleave', () => {
-                        flag.style.transform = '';
-                        pole.style.height = `${poleSize.base}px`;
-                        handlePointHover(null);
-                      });
+                      // Touch event handlers for mobile
+                      if (isMobile) {
+                        container.addEventListener('touchstart', (e) => {
+                          if (!d.locked) {
+                            e.preventDefault();
+                            setTouchedPoint(d.id);
+                            flag.style.transform = 'scale(1.15) translateZ(0)';
+                            pole.style.height = `${poleSize?.hover || 45}px`;
+                            
+                            // Trigger haptic feedback if available
+                            if ('vibrate' in navigator) {
+                              navigator.vibrate(10);
+                            }
+                          }
+                        }, { passive: false });
+                        
+                        container.addEventListener('touchend', (e) => {
+                          if (!d.locked) {
+                            e.preventDefault();
+                            setTimeout(() => setTouchedPoint(null), 200);
+                            flag.style.transform = '';
+                            pole.style.height = `${poleSize?.base || 35}px`;
+                          }
+                        }, { passive: false });
+                      } else {
+                        // Desktop hover effects - only transform on hover
+                        container.addEventListener('mouseenter', () => {
+                          if (!d.locked) {
+                            flag.style.transform = 'scale(1.15) translateZ(0)';
+                            pole.style.height = `${poleSize?.hover || 45}px`;
+                            handlePointHover(d);
+                          }
+                        });
+                        
+                        container.addEventListener('mouseleave', () => {
+                          flag.style.transform = '';
+                          pole.style.height = `${poleSize?.base || 35}px`;
+                          handlePointHover(null);
+                        });
+                      }
                     } else {
                       // Fallback to emoji flag
                       const emojiFlag = document.createElement('div');
                       emojiFlag.innerHTML = d.flag;
-                      emojiFlag.style.fontSize = isSelected ? '40px' : '32px';
+                      emojiFlag.style.fontSize = isMobile 
+                        ? (isSelected ? '36px' : '32px') 
+                        : (isSelected ? '40px' : '32px');
                       emojiFlag.style.lineHeight = '1';
                       emojiFlag.style.position = 'relative';
                       emojiFlag.style.setProperty('--glow-color', d.color);
                       emojiFlag.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'none';
                       emojiFlag.style.pointerEvents = 'none';
+                      
+                      // Mobile: ensure minimum touch target size
+                      if (isMobile) {
+                        emojiFlag.style.minWidth = `${flagSize?.minTouch || 44}px`;
+                        emojiFlag.style.minHeight = `${flagSize?.minTouch || 44}px`;
+                        emojiFlag.style.display = 'flex';
+                        emojiFlag.style.alignItems = 'center';
+                        emojiFlag.style.justifyContent = 'center';
+                        emojiFlag.style.touchAction = 'manipulation';
+                      }
                       
                       // Base classes: appearance animation + hover transition
                       let emojiFlagClasses = 'globe-flag-appear globe-flag-hover';
@@ -517,20 +666,46 @@ export default function Globe() {
                       
                       container.appendChild(emojiFlag);
                       
-                      // Hover effects - only transform on hover
-                      container.addEventListener('mouseenter', () => {
-                        if (!d.locked) {
-                          emojiFlag.style.transform = 'scale(1.15) translateZ(0)';
-                          pole.style.height = `${poleSize.hover}px`;
-                          handlePointHover(d);
-                        }
-                      });
-                      
-                      container.addEventListener('mouseleave', () => {
-                        emojiFlag.style.transform = '';
-                        pole.style.height = `${poleSize.base}px`;
-                        handlePointHover(null);
-                      });
+                      // Touch event handlers for mobile
+                      if (isMobile) {
+                        container.addEventListener('touchstart', (e) => {
+                          if (!d.locked) {
+                            e.preventDefault();
+                            setTouchedPoint(d.id);
+                            emojiFlag.style.transform = 'scale(1.15) translateZ(0)';
+                            pole.style.height = `${poleSize?.hover || 45}px`;
+                            
+                            // Trigger haptic feedback if available
+                            if ('vibrate' in navigator) {
+                              navigator.vibrate(10);
+                            }
+                          }
+                        }, { passive: false });
+                        
+                        container.addEventListener('touchend', (e) => {
+                          if (!d.locked) {
+                            e.preventDefault();
+                            setTimeout(() => setTouchedPoint(null), 200);
+                            emojiFlag.style.transform = '';
+                            pole.style.height = `${poleSize?.base || 35}px`;
+                          }
+                        }, { passive: false });
+                      } else {
+                        // Desktop hover effects - only transform on hover
+                        container.addEventListener('mouseenter', () => {
+                          if (!d.locked) {
+                            emojiFlag.style.transform = 'scale(1.15) translateZ(0)';
+                            pole.style.height = `${poleSize?.hover || 45}px`;
+                            handlePointHover(d);
+                          }
+                        });
+                        
+                        container.addEventListener('mouseleave', () => {
+                          emojiFlag.style.transform = '';
+                          pole.style.height = `${poleSize?.base || 35}px`;
+                          handlePointHover(null);
+                        });
+                      }
                     }
                     
                     container.appendChild(pole);
@@ -553,7 +728,7 @@ export default function Globe() {
                   animateIn={true}
                 />
                 
-                {hoveredPoint && (
+                {hoveredPoint && !isMobile && (
                   <div className="absolute top-4 left-1/2 transform -translate-x-1/2 pointer-events-none z-20 animate-in fade-in-0 slide-in-from-top-2 duration-200">
                     <div className="card-3d px-4 py-2 flex items-center gap-2 shadow-xl">
                       <span className="text-2xl animate-in zoom-in-50 duration-300">{hoveredPoint.flag}</span>
@@ -591,27 +766,38 @@ export default function Globe() {
         </div>
 
         {selected && !selected.locked && (
-          <div className="card-3d p-8 space-y-6 animate-in fade-in-0 slide-in-from-bottom-4 duration-500" data-testid="card-destination-details">
+          <div 
+            className={`
+              card-3d space-y-6 
+              ${isMobile 
+                ? 'fixed bottom-0 left-0 right-0 p-6 rounded-t-3xl rounded-b-none animate-in slide-in-from-bottom-full duration-500 z-30 max-h-[70vh] overflow-y-auto' 
+                : 'p-8 animate-in fade-in-0 slide-in-from-bottom-4 duration-500'
+              }
+            `}
+            data-testid="card-destination-details"
+          >
             <div className="text-center space-y-4">
-              <span className="text-6xl inline-block animate-in zoom-in-50 duration-500">{selected.flag}</span>
+              <span className={`inline-block animate-in zoom-in-50 duration-500 ${isMobile ? 'text-5xl' : 'text-6xl'}`}>
+                {selected.flag}
+              </span>
               <div>
-                <h3 className="text-3xl font-display font-extrabold text-gray-900">
+                <h3 className={`font-display font-extrabold text-gray-900 ${isMobile ? 'text-2xl' : 'text-3xl'}`}>
                   {selected.name}
                 </h3>
-                <p className="text-gray-600 font-semibold mt-2">
+                <p className={`text-gray-600 font-semibold mt-2 ${isMobile ? 'text-sm' : ''}`}>
                   {selected.country}
                 </p>
               </div>
-              <p className="text-lg font-semibold text-blue-600 italic max-w-2xl mx-auto">
+              <p className={`font-semibold text-blue-600 italic max-w-2xl mx-auto ${isMobile ? 'text-base' : 'text-lg'}`}>
                 "{selected.greeting}"
               </p>
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-center font-display font-bold text-gray-900 text-xl">
+              <h4 className={`text-center font-display font-bold text-gray-900 ${isMobile ? 'text-lg' : 'text-xl'}`}>
                 Learning Rounds
               </h4>
-              <div className="flex justify-center gap-3">
+              <div className={`flex justify-center ${isMobile ? 'gap-2' : 'gap-3'}`}>
                 {ROUNDS.map((round, index) => {
                   const roundProgress = progressMap[selected.id];
                   const isComplete = roundProgress?.roundsCompleted?.some(
@@ -624,27 +810,28 @@ export default function Globe() {
                   return (
                     <div
                       key={round}
-                      className="flex flex-col items-center gap-2"
+                      className={`flex flex-col items-center ${isMobile ? 'gap-1' : 'gap-2'}`}
                       data-testid={`round-indicator-${round}`}
                     >
                       <div
                         className={`
-                          w-12 h-12 rounded-full flex items-center justify-center font-bold
+                          ${isMobile ? 'w-10 h-10' : 'w-12 h-12'} 
+                          rounded-full flex items-center justify-center font-bold
                           transition-all duration-300
                           ${isComplete ? 'bg-green-500 text-white scale-110' : ''}
-                          ${isCurrent ? 'bg-blue-500 text-white scale-110 ring-4 ring-blue-300 animate-pulse' : ''}
+                          ${isCurrent ? `bg-blue-500 text-white scale-110 ${isMobile ? 'ring-2' : 'ring-4'} ring-blue-300 ${prefersReducedMotion ? '' : 'animate-pulse'}` : ''}
                           ${isLocked ? 'bg-gray-300 text-gray-500' : ''}
                         `}
                       >
                         {isComplete ? (
-                          <CheckCircle2 className="w-6 h-6" />
+                          <CheckCircle2 className={isMobile ? 'w-5 h-5' : 'w-6 h-6'} />
                         ) : isCurrent ? (
-                          <Circle className="w-6 h-6 fill-current" />
+                          <Circle className={isMobile ? 'w-5 h-5' : 'w-6 h-6'} fill-current />
                         ) : (
-                          <span className="text-sm">{index + 1}</span>
+                          <span className={isMobile ? 'text-xs' : 'text-sm'}>{index + 1}</span>
                         )}
                       </div>
-                      <span className="text-xs font-semibold text-gray-700 text-center">
+                      <span className={`font-semibold text-gray-700 text-center ${isMobile ? 'text-[10px]' : 'text-xs'}`}>
                         {ROUND_LABELS[round]}
                       </span>
                     </div>
@@ -660,7 +847,7 @@ export default function Globe() {
             </div>
 
             <button
-              className="btn-pill-action w-full text-xl"
+              className={`btn-pill-action w-full ${isMobile ? 'text-lg min-h-[50px]' : 'text-xl'}`}
               onClick={handleStartQuest}
               data-testid="button-start-quest"
             >
@@ -672,20 +859,24 @@ export default function Globe() {
         )}
 
         <div className="space-y-4">
-          <h3 className="text-center font-display font-bold text-gray-900 text-2xl">
+          <h3 className={`text-center font-display font-bold text-gray-900 ${isMobile ? 'text-xl' : 'text-2xl'}`}>
             All Destinations
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${isMobile ? 'gap-4' : 'gap-6'}`}>
             {destinationsWithStatus.map((dest) => (
               <button
                 key={dest.id}
-                className={`card-3d p-6 text-left transition-all ${
-                  selectedDestination === dest.id
+                className={`
+                  card-3d text-left transition-all
+                  ${isMobile ? 'p-4 min-h-[120px] active:scale-[0.98]' : 'p-6 hover:scale-105'}
+                  ${selectedDestination === dest.id
                     ? 'ring-4 ring-blue-500 scale-105'
                     : dest.locked
                     ? 'opacity-60 cursor-not-allowed'
-                    : 'hover:scale-105'
-                }`}
+                    : ''
+                  }
+                `}
+                style={{ touchAction: isMobile ? 'manipulation' : 'auto' }}
                 onClick={() => !dest.locked && setSelectedDestination(dest.id)}
                 disabled={dest.locked}
                 data-testid={`card-globe-destination-${dest.id}`}
