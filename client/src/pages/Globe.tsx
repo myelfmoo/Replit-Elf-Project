@@ -630,9 +630,9 @@ export default function Globe() {
                 <Skeleton className="h-4 w-[500px] mx-auto" />
               </div>
 
-              <div className="relative w-full flex items-center justify-center" style={{ height: isMobile ? '350px' : '500px' }}>
+              <div className="relative w-full flex items-center justify-center" style={{ height: isMobile ? '600px' : '800px' }}>
                 <div className="relative w-full h-full flex items-center justify-center">
-                  <div className="globe-skeleton w-64 h-64 md:w-80 md:h-80 rounded-full bg-blue-400/30" />
+                  <div className="globe-skeleton w-96 h-96 md:w-[600px] md:h-[600px] rounded-full bg-blue-400/30" />
                   {destinationsLoading || progressLoading ? (
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="text-center space-y-2">
@@ -680,7 +680,7 @@ export default function Globe() {
           </nav>
         </header>
 
-        <main className="max-w-7xl mx-auto p-4 md:p-8 flex items-center justify-center min-h-[calc(100vh-80px)]">
+        <main className="max-w-7xl mx-auto p-4 md:p-8 py-12">
           <div className="text-center space-y-6" data-testid="empty-state-destinations">
             <div className="w-32 h-32 mx-auto bg-white/20 rounded-full flex items-center justify-center">
               <GlobeIcon className="w-16 h-16 text-white" />
@@ -768,16 +768,16 @@ export default function Globe() {
             </div>
 
             {globeError ? (
-              <div className="flex flex-col items-center justify-center py-8" data-testid="container-globe-fallback">
+              <div className="flex flex-col items-center justify-center py-8" data-testid="container-globe-fallback" style={{ height: isMobile ? '600px' : '800px' }}>
                 <div className="relative">
                   <img 
                     src={globeIcon} 
                     alt="Interactive Globe" 
-                    className="w-64 h-64 md:w-80 md:h-80 object-contain"
+                    className="w-96 h-96 md:w-[600px] md:h-[600px] object-contain"
                     data-testid="img-globe-fallback"
                   />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <GlobeIcon className="w-32 h-32 text-blue-500/20" />
+                    <GlobeIcon className="w-48 h-48 md:w-64 md:h-64 text-blue-500/20" />
                   </div>
                 </div>
                 <p className="text-sm text-gray-500 mt-4 max-w-md text-center">
@@ -787,7 +787,7 @@ export default function Globe() {
             ) : (
               <div 
                 className="relative w-full flex items-center justify-center" 
-                style={{ height: isMobile ? '350px' : '500px' }} 
+                style={{ height: isMobile ? '600px' : '800px' }} 
                 data-testid="container-globe-3d"
               >
                 {/* Hover Preview Card */}
