@@ -152,7 +152,7 @@ export default function Globe() {
     progress: progressMap[dest.id],
     roundProgress: getRoundProgress(progressMap[dest.id]),
     color: getMarkerColor(dest.locked, progressMap[dest.id]),
-    size: dest.id === selectedDestination ? 1.2 : 0.6,
+    size: dest.id === selectedDestination ? 2.5 : 1.5,
   }));
 
   const selected = destinationsWithStatus.find(d => d.id === selectedDestination);
@@ -227,32 +227,42 @@ export default function Globe() {
                   globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
                   backgroundColor="rgba(0,0,0,0)"
                   
-                  pointsData={globePoints}
-                  pointLat="lat"
-                  pointLng="lng"
-                  pointColor="color"
-                  pointAltitude={0.01}
-                  pointRadius={(d: any) => d.size}
-                  pointLabel={(d: any) => `
-                    <div style="
-                      background: rgba(0, 0, 0, 0.8);
-                      color: white;
-                      padding: 8px 12px;
-                      border-radius: 8px;
-                      font-family: system-ui, sans-serif;
-                      font-size: 14px;
-                      font-weight: 600;
-                      pointer-events: none;
-                    ">
-                      ${d.flag} ${d.name}<br/>
-                      <span style="font-size: 12px; opacity: 0.9;">${d.country}</span>
-                      ${d.locked ? '<br/><span style="color: #9CA3AF;">🔒 Locked</span>' : ''}
-                      ${d.completed ? '<br/><span style="color: #10B981;">✓ Completed</span>' : ''}
-                    </div>
-                  `}
-                  
-                  onPointClick={handlePointClick}
-                  onPointHover={handlePointHover}
+                  htmlElementsData={globePoints}
+                  htmlLat="lat"
+                  htmlLng="lng"
+                  htmlAltitude={0.01}
+                  htmlElement={(d: any) => {
+                    const el = document.createElement('div');
+                    el.innerHTML = d.flag;
+                    el.style.fontSize = d.id === selectedDestination ? '48px' : '32px';
+                    el.style.cursor = d.locked ? 'not-allowed' : 'pointer';
+                    el.style.textShadow = `
+                      0 0 8px ${d.color},
+                      0 0 16px ${d.color},
+                      0 2px 4px rgba(0,0,0,0.5)
+                    `;
+                    el.style.transition = 'all 0.3s ease';
+                    el.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'none';
+                    el.title = `${d.flag} ${d.name} - ${d.country}`;
+                    
+                    el.addEventListener('mouseenter', () => {
+                      el.style.transform = 'scale(1.3)';
+                      handlePointHover(d);
+                    });
+                    
+                    el.addEventListener('mouseleave', () => {
+                      el.style.transform = 'scale(1)';
+                      handlePointHover(null);
+                    });
+                    
+                    el.addEventListener('click', () => {
+                      if (!d.locked) {
+                        handlePointClick(d);
+                      }
+                    });
+                    
+                    return el;
+                  }}
                   
                   atmosphereColor="#3B82F6"
                   atmosphereAltitude={0.25}

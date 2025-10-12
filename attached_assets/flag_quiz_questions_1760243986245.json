@@ -1,0 +1,1757 @@
+{
+  "Afghanistan": {
+    "capital": "Kabul",
+    "questions": [
+      "If you're standing in Kabul, which country's flag flies above the parliament?",
+      "At the national stadium in Kabul, which flag is paraded before kickoff?",
+      "Outside the presidential palace in Kabul, which flag do you see waving?",
+      "During a military parade through Kabul, which flag leads the marching units?"
+    ]
+  },
+  "Albania": {
+    "capital": "Tirana",
+    "questions": [
+      "If you look up at the central bank in Tirana, which national flag flutters from the roof?",
+      "If you're standing in Tirana, which country's flag flies above the parliament?",
+      "On the main square in Tirana, which national flag is raised during independence celebrations?",
+      "On embassy row in Tirana, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Algeria": {
+    "capital": "Algiers",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Algiers?",
+      "At the national stadium in Algiers, which flag is paraded before kickoff?",
+      "If you're standing in Algiers, which country's flag flies above the parliament?",
+      "Outside the presidential palace in Algiers, which flag do you see waving?"
+    ]
+  },
+  "Andorra": {
+    "capital": "Andorra la Vella",
+    "questions": [
+      "During a military parade through Andorra la Vella, which flag leads the marching units?",
+      "At the national stadium in Andorra la Vella, which flag is paraded before kickoff?",
+      "Outside the presidential palace in Andorra la Vella, which flag do you see waving?",
+      "On the main square in Andorra la Vella, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Angola": {
+    "capital": "Luanda",
+    "questions": [
+      "If you're standing in Luanda, which country's flag flies above the parliament?",
+      "During a military parade through Luanda, which flag leads the marching units?",
+      "On embassy row in Luanda, which nation's flag flies over its own foreign ministry building?",
+      "Which country's flag is hoisted atop the supreme court building in Luanda?"
+    ]
+  },
+  "Antigua and Barbuda": {
+    "capital": "Saint John's",
+    "questions": [
+      "From the city hall in Saint John's, which country's flag is displayed on the balcony?",
+      "At the international airport in Saint John's, which nation's flag greets you at immigration?",
+      "On embassy row in Saint John's, which nation's flag flies over its own foreign ministry building?",
+      "Outside the presidential palace in Saint John's, which flag do you see waving?"
+    ]
+  },
+  "Argentina": {
+    "capital": "Buenos Aires",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Buenos Aires?",
+      "On embassy row in Buenos Aires, which nation's flag flies over its own foreign ministry building?",
+      "Outside the presidential palace in Buenos Aires, which flag do you see waving?",
+      "During a military parade through Buenos Aires, which flag leads the marching units?"
+    ]
+  },
+  "Armenia": {
+    "capital": "Yerevan",
+    "questions": [
+      "During a military parade through Yerevan, which flag leads the marching units?",
+      "If you're standing in Yerevan, which country's flag flies above the parliament?",
+      "On the main square in Yerevan, which national flag is raised during independence celebrations?",
+      "From the city hall in Yerevan, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "Australia": {
+    "capital": "Canberra",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Canberra?",
+      "If you look up at the central bank in Canberra, which national flag flutters from the roof?",
+      "If you're standing in Canberra, which country's flag flies above the parliament?",
+      "On embassy row in Canberra, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Austria": {
+    "capital": "Vienna",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Vienna?",
+      "At the national stadium in Vienna, which flag is paraded before kickoff?",
+      "On embassy row in Vienna, which nation's flag flies over its own foreign ministry building?",
+      "If you look up at the central bank in Vienna, which national flag flutters from the roof?"
+    ]
+  },
+  "Azerbaijan": {
+    "capital": "Baku",
+    "questions": [
+      "If you're standing in Baku, which country's flag flies above the parliament?",
+      "During a military parade through Baku, which flag leads the marching units?",
+      "At the national stadium in Baku, which flag is paraded before kickoff?",
+      "On embassy row in Baku, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Bahamas": {
+    "capital": "Nassau",
+    "questions": [
+      "During a military parade through Nassau, which flag leads the marching units?",
+      "If you look up at the central bank in Nassau, which national flag flutters from the roof?",
+      "From the city hall in Nassau, which country's flag is displayed on the balcony?",
+      "On embassy row in Nassau, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Bahrain": {
+    "capital": "Manama",
+    "questions": [
+      "On the main square in Manama, which national flag is raised during independence celebrations?",
+      "If you're standing in Manama, which country's flag flies above the parliament?",
+      "At the national stadium in Manama, which flag is paraded before kickoff?",
+      "At the international airport in Manama, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Bangladesh": {
+    "capital": "Dhaka",
+    "questions": [
+      "On the main square in Dhaka, which national flag is raised during independence celebrations?",
+      "If you look up at the central bank in Dhaka, which national flag flutters from the roof?",
+      "At the national stadium in Dhaka, which flag is paraded before kickoff?",
+      "On embassy row in Dhaka, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Barbados": {
+    "capital": "Bridgetown",
+    "questions": [
+      "Outside the presidential palace in Bridgetown, which flag do you see waving?",
+      "If you're standing in Bridgetown, which country's flag flies above the parliament?",
+      "At the international airport in Bridgetown, which nation's flag greets you at immigration?",
+      "On embassy row in Bridgetown, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Belarus": {
+    "capital": "Minsk",
+    "questions": [
+      "If you look up at the central bank in Minsk, which national flag flutters from the roof?",
+      "Which country's flag is hoisted atop the supreme court building in Minsk?",
+      "On embassy row in Minsk, which nation's flag flies over its own foreign ministry building?",
+      "Outside the presidential palace in Minsk, which flag do you see waving?"
+    ]
+  },
+  "Belgium": {
+    "capital": "Brussels",
+    "questions": [
+      "On embassy row in Brussels, which nation's flag flies over its own foreign ministry building?",
+      "From the city hall in Brussels, which country's flag is displayed on the balcony?",
+      "Which country's flag is hoisted atop the supreme court building in Brussels?",
+      "At the national stadium in Brussels, which flag is paraded before kickoff?"
+    ]
+  },
+  "Belize": {
+    "capital": "Belmopan",
+    "questions": [
+      "At the international airport in Belmopan, which nation's flag greets you at immigration?",
+      "At the national stadium in Belmopan, which flag is paraded before kickoff?",
+      "From the city hall in Belmopan, which country's flag is displayed on the balcony?",
+      "If you look up at the central bank in Belmopan, which national flag flutters from the roof?"
+    ]
+  },
+  "Benin": {
+    "capital": "Porto-Novo",
+    "questions": [
+      "If you look up at the central bank in Porto-Novo, which national flag flutters from the roof?",
+      "If you're standing in Porto-Novo, which country's flag flies above the parliament?",
+      "From the city hall in Porto-Novo, which country's flag is displayed on the balcony?",
+      "At the international airport in Porto-Novo, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Bhutan": {
+    "capital": "Thimphu",
+    "questions": [
+      "At the international airport in Thimphu, which nation's flag greets you at immigration?",
+      "If you look up at the central bank in Thimphu, which national flag flutters from the roof?",
+      "At the national stadium in Thimphu, which flag is paraded before kickoff?",
+      "If you're standing in Thimphu, which country's flag flies above the parliament?"
+    ]
+  },
+  "Bolivia": {
+    "capital": "Sucre",
+    "questions": [
+      "Outside the presidential palace in Sucre, which flag do you see waving?",
+      "If you look up at the central bank in Sucre, which national flag flutters from the roof?",
+      "On embassy row in Sucre, which nation's flag flies over its own foreign ministry building?",
+      "During a military parade through Sucre, which flag leads the marching units?"
+    ]
+  },
+  "Bosnia and Herzegovina": {
+    "capital": "Sarajevo",
+    "questions": [
+      "Outside the presidential palace in Sarajevo, which flag do you see waving?",
+      "During a military parade through Sarajevo, which flag leads the marching units?",
+      "If you're standing in Sarajevo, which country's flag flies above the parliament?",
+      "At the national stadium in Sarajevo, which flag is paraded before kickoff?"
+    ]
+  },
+  "Botswana": {
+    "capital": "Gaborone",
+    "questions": [
+      "If you're standing in Gaborone, which country's flag flies above the parliament?",
+      "Outside the presidential palace in Gaborone, which flag do you see waving?",
+      "If you look up at the central bank in Gaborone, which national flag flutters from the roof?",
+      "During a military parade through Gaborone, which flag leads the marching units?"
+    ]
+  },
+  "Brazil": {
+    "capital": "Brasília",
+    "questions": [
+      "On the main square in Brasília, which national flag is raised during independence celebrations?",
+      "Outside the presidential palace in Brasília, which flag do you see waving?",
+      "From the city hall in Brasília, which country's flag is displayed on the balcony?",
+      "Which country's flag is hoisted atop the supreme court building in Brasília?"
+    ]
+  },
+  "Brunei": {
+    "capital": "Bandar Seri Begawan",
+    "questions": [
+      "If you're standing in Bandar Seri Begawan, which country's flag flies above the parliament?",
+      "During a military parade through Bandar Seri Begawan, which flag leads the marching units?",
+      "On embassy row in Bandar Seri Begawan, which nation's flag flies over its own foreign ministry building?",
+      "On the main square in Bandar Seri Begawan, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Bulgaria": {
+    "capital": "Sofia",
+    "questions": [
+      "At the national stadium in Sofia, which flag is paraded before kickoff?",
+      "On embassy row in Sofia, which nation's flag flies over its own foreign ministry building?",
+      "Which country's flag is hoisted atop the supreme court building in Sofia?",
+      "Outside the presidential palace in Sofia, which flag do you see waving?"
+    ]
+  },
+  "Burkina Faso": {
+    "capital": "Ouagadougou",
+    "questions": [
+      "On embassy row in Ouagadougou, which nation's flag flies over its own foreign ministry building?",
+      "During a military parade through Ouagadougou, which flag leads the marching units?",
+      "If you look up at the central bank in Ouagadougou, which national flag flutters from the roof?",
+      "At the international airport in Ouagadougou, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Burundi": {
+    "capital": "Gitega",
+    "questions": [
+      "At the international airport in Gitega, which nation's flag greets you at immigration?",
+      "From the city hall in Gitega, which country's flag is displayed on the balcony?",
+      "On embassy row in Gitega, which nation's flag flies over its own foreign ministry building?",
+      "During a military parade through Gitega, which flag leads the marching units?"
+    ]
+  },
+  "Cabo Verde": {
+    "capital": "Praia",
+    "questions": [
+      "At the national stadium in Praia, which flag is paraded before kickoff?",
+      "If you're standing in Praia, which country's flag flies above the parliament?",
+      "At the international airport in Praia, which nation's flag greets you at immigration?",
+      "If you look up at the central bank in Praia, which national flag flutters from the roof?"
+    ]
+  },
+  "Cambodia": {
+    "capital": "Phnom Penh",
+    "questions": [
+      "Outside the presidential palace in Phnom Penh, which flag do you see waving?",
+      "From the city hall in Phnom Penh, which country's flag is displayed on the balcony?",
+      "Which country's flag is hoisted atop the supreme court building in Phnom Penh?",
+      "At the national stadium in Phnom Penh, which flag is paraded before kickoff?"
+    ]
+  },
+  "Cameroon": {
+    "capital": "Yaoundé",
+    "questions": [
+      "If you're standing in Yaoundé, which country's flag flies above the parliament?",
+      "During a military parade through Yaoundé, which flag leads the marching units?",
+      "At the international airport in Yaoundé, which nation's flag greets you at immigration?",
+      "On embassy row in Yaoundé, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Canada": {
+    "capital": "Ottawa",
+    "questions": [
+      "During a military parade through Ottawa, which flag leads the marching units?",
+      "If you're standing in Ottawa, which country's flag flies above the parliament?",
+      "At the international airport in Ottawa, which nation's flag greets you at immigration?",
+      "From the city hall in Ottawa, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "Central African Republic": {
+    "capital": "Bangui",
+    "questions": [
+      "On embassy row in Bangui, which nation's flag flies over its own foreign ministry building?",
+      "At the international airport in Bangui, which nation's flag greets you at immigration?",
+      "At the national stadium in Bangui, which flag is paraded before kickoff?",
+      "On the main square in Bangui, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Chad": {
+    "capital": "N'Djamena",
+    "questions": [
+      "From the city hall in N'Djamena, which country's flag is displayed on the balcony?",
+      "Which country's flag is hoisted atop the supreme court building in N'Djamena?",
+      "If you're standing in N'Djamena, which country's flag flies above the parliament?",
+      "On embassy row in N'Djamena, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Chile": {
+    "capital": "Santiago",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Santiago?",
+      "Outside the presidential palace in Santiago, which flag do you see waving?",
+      "At the international airport in Santiago, which nation's flag greets you at immigration?",
+      "If you're standing in Santiago, which country's flag flies above the parliament?"
+    ]
+  },
+  "China": {
+    "capital": "Beijing",
+    "questions": [
+      "During a military parade through Beijing, which flag leads the marching units?",
+      "At the national stadium in Beijing, which flag is paraded before kickoff?",
+      "If you're standing in Beijing, which country's flag flies above the parliament?",
+      "On embassy row in Beijing, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Colombia": {
+    "capital": "Bogotá",
+    "questions": [
+      "At the national stadium in Bogotá, which flag is paraded before kickoff?",
+      "If you look up at the central bank in Bogotá, which national flag flutters from the roof?",
+      "On the main square in Bogotá, which national flag is raised during independence celebrations?",
+      "During a military parade through Bogotá, which flag leads the marching units?"
+    ]
+  },
+  "Comoros": {
+    "capital": "Moroni",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Moroni?",
+      "On embassy row in Moroni, which nation's flag flies over its own foreign ministry building?",
+      "On the main square in Moroni, which national flag is raised during independence celebrations?",
+      "If you're standing in Moroni, which country's flag flies above the parliament?"
+    ]
+  },
+  "Congo (Congo-Brazzaville)": {
+    "capital": "Brazzaville",
+    "questions": [
+      "From the city hall in Brazzaville, which country's flag is displayed on the balcony?",
+      "At the international airport in Brazzaville, which nation's flag greets you at immigration?",
+      "If you look up at the central bank in Brazzaville, which national flag flutters from the roof?",
+      "During a military parade through Brazzaville, which flag leads the marching units?"
+    ]
+  },
+  "Costa Rica": {
+    "capital": "San José",
+    "questions": [
+      "Outside the presidential palace in San José, which flag do you see waving?",
+      "Which country's flag is hoisted atop the supreme court building in San José?",
+      "At the international airport in San José, which nation's flag greets you at immigration?",
+      "If you look up at the central bank in San José, which national flag flutters from the roof?"
+    ]
+  },
+  "Croatia": {
+    "capital": "Zagreb",
+    "questions": [
+      "If you're standing in Zagreb, which country's flag flies above the parliament?",
+      "On the main square in Zagreb, which national flag is raised during independence celebrations?",
+      "Which country's flag is hoisted atop the supreme court building in Zagreb?",
+      "At the national stadium in Zagreb, which flag is paraded before kickoff?"
+    ]
+  },
+  "Cuba": {
+    "capital": "Havana",
+    "questions": [
+      "From the city hall in Havana, which country's flag is displayed on the balcony?",
+      "Outside the presidential palace in Havana, which flag do you see waving?",
+      "At the international airport in Havana, which nation's flag greets you at immigration?",
+      "During a military parade through Havana, which flag leads the marching units?"
+    ]
+  },
+  "Cyprus": {
+    "capital": "Nicosia",
+    "questions": [
+      "At the international airport in Nicosia, which nation's flag greets you at immigration?",
+      "From the city hall in Nicosia, which country's flag is displayed on the balcony?",
+      "If you look up at the central bank in Nicosia, which national flag flutters from the roof?",
+      "At the national stadium in Nicosia, which flag is paraded before kickoff?"
+    ]
+  },
+  "Czech Republic": {
+    "capital": "Prague",
+    "questions": [
+      "On the main square in Prague, which national flag is raised during independence celebrations?",
+      "During a military parade through Prague, which flag leads the marching units?",
+      "If you look up at the central bank in Prague, which national flag flutters from the roof?",
+      "At the national stadium in Prague, which flag is paraded before kickoff?"
+    ]
+  },
+  "Democratic Republic of the Congo": {
+    "capital": "Kinshasa",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Kinshasa?",
+      "If you're standing in Kinshasa, which country's flag flies above the parliament?",
+      "During a military parade through Kinshasa, which flag leads the marching units?",
+      "On the main square in Kinshasa, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Denmark": {
+    "capital": "Copenhagen",
+    "questions": [
+      "On embassy row in Copenhagen, which nation's flag flies over its own foreign ministry building?",
+      "At the national stadium in Copenhagen, which flag is paraded before kickoff?",
+      "Which country's flag is hoisted atop the supreme court building in Copenhagen?",
+      "On the main square in Copenhagen, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Djibouti": {
+    "capital": "Djibouti",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Djibouti?",
+      "If you look up at the central bank in Djibouti, which national flag flutters from the roof?",
+      "On the main square in Djibouti, which national flag is raised during independence celebrations?",
+      "On embassy row in Djibouti, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Dominica": {
+    "capital": "Roseau",
+    "questions": [
+      "If you look up at the central bank in Roseau, which national flag flutters from the roof?",
+      "On embassy row in Roseau, which nation's flag flies over its own foreign ministry building?",
+      "Which country's flag is hoisted atop the supreme court building in Roseau?",
+      "From the city hall in Roseau, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "Dominican Republic": {
+    "capital": "Santo Domingo",
+    "questions": [
+      "If you're standing in Santo Domingo, which country's flag flies above the parliament?",
+      "On embassy row in Santo Domingo, which nation's flag flies over its own foreign ministry building?",
+      "Which country's flag is hoisted atop the supreme court building in Santo Domingo?",
+      "From the city hall in Santo Domingo, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "Ecuador": {
+    "capital": "Quito",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Quito?",
+      "Outside the presidential palace in Quito, which flag do you see waving?",
+      "At the national stadium in Quito, which flag is paraded before kickoff?",
+      "If you're standing in Quito, which country's flag flies above the parliament?"
+    ]
+  },
+  "Egypt": {
+    "capital": "Cairo",
+    "questions": [
+      "If you're standing in Cairo, which country's flag flies above the parliament?",
+      "From the city hall in Cairo, which country's flag is displayed on the balcony?",
+      "On embassy row in Cairo, which nation's flag flies over its own foreign ministry building?",
+      "During a military parade through Cairo, which flag leads the marching units?"
+    ]
+  },
+  "El Salvador": {
+    "capital": "San Salvador",
+    "questions": [
+      "At the national stadium in San Salvador, which flag is paraded before kickoff?",
+      "On embassy row in San Salvador, which nation's flag flies over its own foreign ministry building?",
+      "At the international airport in San Salvador, which nation's flag greets you at immigration?",
+      "From the city hall in San Salvador, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "Equatorial Guinea": {
+    "capital": "Malabo",
+    "questions": [
+      "Outside the presidential palace in Malabo, which flag do you see waving?",
+      "At the international airport in Malabo, which nation's flag greets you at immigration?",
+      "From the city hall in Malabo, which country's flag is displayed on the balcony?",
+      "If you look up at the central bank in Malabo, which national flag flutters from the roof?"
+    ]
+  },
+  "Eritrea": {
+    "capital": "Asmara",
+    "questions": [
+      "If you look up at the central bank in Asmara, which national flag flutters from the roof?",
+      "At the international airport in Asmara, which nation's flag greets you at immigration?",
+      "During a military parade through Asmara, which flag leads the marching units?",
+      "At the national stadium in Asmara, which flag is paraded before kickoff?"
+    ]
+  },
+  "Estonia": {
+    "capital": "Tallinn",
+    "questions": [
+      "At the international airport in Tallinn, which nation's flag greets you at immigration?",
+      "If you look up at the central bank in Tallinn, which national flag flutters from the roof?",
+      "On embassy row in Tallinn, which nation's flag flies over its own foreign ministry building?",
+      "If you're standing in Tallinn, which country's flag flies above the parliament?"
+    ]
+  },
+  "Eswatini": {
+    "capital": "Mbabane",
+    "questions": [
+      "If you're standing in Mbabane, which country's flag flies above the parliament?",
+      "During a military parade through Mbabane, which flag leads the marching units?",
+      "At the national stadium in Mbabane, which flag is paraded before kickoff?",
+      "Outside the presidential palace in Mbabane, which flag do you see waving?"
+    ]
+  },
+  "Ethiopia": {
+    "capital": "Addis Ababa",
+    "questions": [
+      "At the national stadium in Addis Ababa, which flag is paraded before kickoff?",
+      "On the main square in Addis Ababa, which national flag is raised during independence celebrations?",
+      "On embassy row in Addis Ababa, which nation's flag flies over its own foreign ministry building?",
+      "At the international airport in Addis Ababa, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Fiji": {
+    "capital": "Suva",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Suva?",
+      "At the national stadium in Suva, which flag is paraded before kickoff?",
+      "On embassy row in Suva, which nation's flag flies over its own foreign ministry building?",
+      "At the international airport in Suva, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Finland": {
+    "capital": "Helsinki",
+    "questions": [
+      "At the national stadium in Helsinki, which flag is paraded before kickoff?",
+      "On the main square in Helsinki, which national flag is raised during independence celebrations?",
+      "During a military parade through Helsinki, which flag leads the marching units?",
+      "On embassy row in Helsinki, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "France": {
+    "capital": "Paris",
+    "questions": [
+      "If you look up at the central bank in Paris, which national flag flutters from the roof?",
+      "On the main square in Paris, which national flag is raised during independence celebrations?",
+      "During a military parade through Paris, which flag leads the marching units?",
+      "At the national stadium in Paris, which flag is paraded before kickoff?"
+    ]
+  },
+  "Gabon": {
+    "capital": "Libreville",
+    "questions": [
+      "At the national stadium in Libreville, which flag is paraded before kickoff?",
+      "At the international airport in Libreville, which nation's flag greets you at immigration?",
+      "Outside the presidential palace in Libreville, which flag do you see waving?",
+      "If you're standing in Libreville, which country's flag flies above the parliament?"
+    ]
+  },
+  "Gambia": {
+    "capital": "Banjul",
+    "questions": [
+      "If you look up at the central bank in Banjul, which national flag flutters from the roof?",
+      "On the main square in Banjul, which national flag is raised during independence celebrations?",
+      "At the international airport in Banjul, which nation's flag greets you at immigration?",
+      "During a military parade through Banjul, which flag leads the marching units?"
+    ]
+  },
+  "Georgia": {
+    "capital": "Tbilisi",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Tbilisi?",
+      "From the city hall in Tbilisi, which country's flag is displayed on the balcony?",
+      "If you're standing in Tbilisi, which country's flag flies above the parliament?",
+      "At the national stadium in Tbilisi, which flag is paraded before kickoff?"
+    ]
+  },
+  "Germany": {
+    "capital": "Berlin",
+    "questions": [
+      "Outside the presidential palace in Berlin, which flag do you see waving?",
+      "If you're standing in Berlin, which country's flag flies above the parliament?",
+      "During a military parade through Berlin, which flag leads the marching units?",
+      "On embassy row in Berlin, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Ghana": {
+    "capital": "Accra",
+    "questions": [
+      "At the international airport in Accra, which nation's flag greets you at immigration?",
+      "If you look up at the central bank in Accra, which national flag flutters from the roof?",
+      "At the national stadium in Accra, which flag is paraded before kickoff?",
+      "If you're standing in Accra, which country's flag flies above the parliament?"
+    ]
+  },
+  "Greece": {
+    "capital": "Athens",
+    "questions": [
+      "From the city hall in Athens, which country's flag is displayed on the balcony?",
+      "At the national stadium in Athens, which flag is paraded before kickoff?",
+      "If you're standing in Athens, which country's flag flies above the parliament?",
+      "Which country's flag is hoisted atop the supreme court building in Athens?"
+    ]
+  },
+  "Grenada": {
+    "capital": "St. George's",
+    "questions": [
+      "On the main square in St. George's, which national flag is raised during independence celebrations?",
+      "At the national stadium in St. George's, which flag is paraded before kickoff?",
+      "During a military parade through St. George's, which flag leads the marching units?",
+      "If you look up at the central bank in St. George's, which national flag flutters from the roof?"
+    ]
+  },
+  "Guatemala": {
+    "capital": "Guatemala City",
+    "questions": [
+      "At the international airport in Guatemala City, which nation's flag greets you at immigration?",
+      "At the national stadium in Guatemala City, which flag is paraded before kickoff?",
+      "From the city hall in Guatemala City, which country's flag is displayed on the balcony?",
+      "Which country's flag is hoisted atop the supreme court building in Guatemala City?"
+    ]
+  },
+  "Guinea": {
+    "capital": "Conakry",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Conakry?",
+      "During a military parade through Conakry, which flag leads the marching units?",
+      "At the national stadium in Conakry, which flag is paraded before kickoff?",
+      "If you're standing in Conakry, which country's flag flies above the parliament?"
+    ]
+  },
+  "Guinea-Bissau": {
+    "capital": "Bissau",
+    "questions": [
+      "If you look up at the central bank in Bissau, which national flag flutters from the roof?",
+      "If you're standing in Bissau, which country's flag flies above the parliament?",
+      "From the city hall in Bissau, which country's flag is displayed on the balcony?",
+      "Which country's flag is hoisted atop the supreme court building in Bissau?"
+    ]
+  },
+  "Guyana": {
+    "capital": "Georgetown",
+    "questions": [
+      "From the city hall in Georgetown, which country's flag is displayed on the balcony?",
+      "If you're standing in Georgetown, which country's flag flies above the parliament?",
+      "Outside the presidential palace in Georgetown, which flag do you see waving?",
+      "If you look up at the central bank in Georgetown, which national flag flutters from the roof?"
+    ]
+  },
+  "Haiti": {
+    "capital": "Port-au-Prince",
+    "questions": [
+      "At the national stadium in Port-au-Prince, which flag is paraded before kickoff?",
+      "If you're standing in Port-au-Prince, which country's flag flies above the parliament?",
+      "At the international airport in Port-au-Prince, which nation's flag greets you at immigration?",
+      "During a military parade through Port-au-Prince, which flag leads the marching units?"
+    ]
+  },
+  "Honduras": {
+    "capital": "Tegucigalpa",
+    "questions": [
+      "If you look up at the central bank in Tegucigalpa, which national flag flutters from the roof?",
+      "On embassy row in Tegucigalpa, which nation's flag flies over its own foreign ministry building?",
+      "Which country's flag is hoisted atop the supreme court building in Tegucigalpa?",
+      "At the national stadium in Tegucigalpa, which flag is paraded before kickoff?"
+    ]
+  },
+  "Hungary": {
+    "capital": "Budapest",
+    "questions": [
+      "On embassy row in Budapest, which nation's flag flies over its own foreign ministry building?",
+      "At the international airport in Budapest, which nation's flag greets you at immigration?",
+      "Which country's flag is hoisted atop the supreme court building in Budapest?",
+      "At the national stadium in Budapest, which flag is paraded before kickoff?"
+    ]
+  },
+  "Iceland": {
+    "capital": "Reykjavik",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Reykjavik?",
+      "From the city hall in Reykjavik, which country's flag is displayed on the balcony?",
+      "Outside the presidential palace in Reykjavik, which flag do you see waving?",
+      "On embassy row in Reykjavik, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "India": {
+    "capital": "New Delhi",
+    "questions": [
+      "If you're standing in New Delhi, which country's flag flies above the parliament?",
+      "At the international airport in New Delhi, which nation's flag greets you at immigration?",
+      "Which country's flag is hoisted atop the supreme court building in New Delhi?",
+      "At the national stadium in New Delhi, which flag is paraded before kickoff?"
+    ]
+  },
+  "Indonesia": {
+    "capital": "Jakarta",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Jakarta?",
+      "From the city hall in Jakarta, which country's flag is displayed on the balcony?",
+      "If you look up at the central bank in Jakarta, which national flag flutters from the roof?",
+      "At the national stadium in Jakarta, which flag is paraded before kickoff?"
+    ]
+  },
+  "Iran": {
+    "capital": "Tehran",
+    "questions": [
+      "During a military parade through Tehran, which flag leads the marching units?",
+      "On embassy row in Tehran, which nation's flag flies over its own foreign ministry building?",
+      "Which country's flag is hoisted atop the supreme court building in Tehran?",
+      "If you're standing in Tehran, which country's flag flies above the parliament?"
+    ]
+  },
+  "Iraq": {
+    "capital": "Baghdad",
+    "questions": [
+      "Outside the presidential palace in Baghdad, which flag do you see waving?",
+      "If you look up at the central bank in Baghdad, which national flag flutters from the roof?",
+      "On embassy row in Baghdad, which nation's flag flies over its own foreign ministry building?",
+      "If you're standing in Baghdad, which country's flag flies above the parliament?"
+    ]
+  },
+  "Ireland": {
+    "capital": "Dublin",
+    "questions": [
+      "During a military parade through Dublin, which flag leads the marching units?",
+      "From the city hall in Dublin, which country's flag is displayed on the balcony?",
+      "At the national stadium in Dublin, which flag is paraded before kickoff?",
+      "Outside the presidential palace in Dublin, which flag do you see waving?"
+    ]
+  },
+  "Israel": {
+    "capital": "Jerusalem",
+    "questions": [
+      "During a military parade through Jerusalem, which flag leads the marching units?",
+      "If you look up at the central bank in Jerusalem, which national flag flutters from the roof?",
+      "Which country's flag is hoisted atop the supreme court building in Jerusalem?",
+      "At the international airport in Jerusalem, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Italy": {
+    "capital": "Rome",
+    "questions": [
+      "If you're standing in Rome, which country's flag flies above the parliament?",
+      "On embassy row in Rome, which nation's flag flies over its own foreign ministry building?",
+      "From the city hall in Rome, which country's flag is displayed on the balcony?",
+      "Which country's flag is hoisted atop the supreme court building in Rome?"
+    ]
+  },
+  "Jamaica": {
+    "capital": "Kingston",
+    "questions": [
+      "Outside the presidential palace in Kingston, which flag do you see waving?",
+      "Which country's flag is hoisted atop the supreme court building in Kingston?",
+      "If you're standing in Kingston, which country's flag flies above the parliament?",
+      "On the main square in Kingston, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Japan": {
+    "capital": "Tokyo",
+    "questions": [
+      "On the main square in Tokyo, which national flag is raised during independence celebrations?",
+      "If you look up at the central bank in Tokyo, which national flag flutters from the roof?",
+      "If you're standing in Tokyo, which country's flag flies above the parliament?",
+      "At the national stadium in Tokyo, which flag is paraded before kickoff?"
+    ]
+  },
+  "Jordan": {
+    "capital": "Amman",
+    "questions": [
+      "On the main square in Amman, which national flag is raised during independence celebrations?",
+      "During a military parade through Amman, which flag leads the marching units?",
+      "At the national stadium in Amman, which flag is paraded before kickoff?",
+      "Outside the presidential palace in Amman, which flag do you see waving?"
+    ]
+  },
+  "Kazakhstan": {
+    "capital": "Astana",
+    "questions": [
+      "On the main square in Astana, which national flag is raised during independence celebrations?",
+      "If you're standing in Astana, which country's flag flies above the parliament?",
+      "Outside the presidential palace in Astana, which flag do you see waving?",
+      "At the international airport in Astana, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Kenya": {
+    "capital": "Nairobi",
+    "questions": [
+      "If you look up at the central bank in Nairobi, which national flag flutters from the roof?",
+      "At the national stadium in Nairobi, which flag is paraded before kickoff?",
+      "During a military parade through Nairobi, which flag leads the marching units?",
+      "At the international airport in Nairobi, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Kiribati": {
+    "capital": "Tarawa",
+    "questions": [
+      "At the national stadium in Tarawa, which flag is paraded before kickoff?",
+      "If you're standing in Tarawa, which country's flag flies above the parliament?",
+      "On the main square in Tarawa, which national flag is raised during independence celebrations?",
+      "From the city hall in Tarawa, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "Kuwait": {
+    "capital": "Kuwait City",
+    "questions": [
+      "During a military parade through Kuwait City, which flag leads the marching units?",
+      "At the national stadium in Kuwait City, which flag is paraded before kickoff?",
+      "On the main square in Kuwait City, which national flag is raised during independence celebrations?",
+      "If you look up at the central bank in Kuwait City, which national flag flutters from the roof?"
+    ]
+  },
+  "Kyrgyzstan": {
+    "capital": "Bishkek",
+    "questions": [
+      "At the national stadium in Bishkek, which flag is paraded before kickoff?",
+      "If you're standing in Bishkek, which country's flag flies above the parliament?",
+      "If you look up at the central bank in Bishkek, which national flag flutters from the roof?",
+      "Which country's flag is hoisted atop the supreme court building in Bishkek?"
+    ]
+  },
+  "Laos": {
+    "capital": "Vientiane",
+    "questions": [
+      "On the main square in Vientiane, which national flag is raised during independence celebrations?",
+      "Which country's flag is hoisted atop the supreme court building in Vientiane?",
+      "Outside the presidential palace in Vientiane, which flag do you see waving?",
+      "At the national stadium in Vientiane, which flag is paraded before kickoff?"
+    ]
+  },
+  "Latvia": {
+    "capital": "Riga",
+    "questions": [
+      "During a military parade through Riga, which flag leads the marching units?",
+      "Which country's flag is hoisted atop the supreme court building in Riga?",
+      "If you look up at the central bank in Riga, which national flag flutters from the roof?",
+      "Outside the presidential palace in Riga, which flag do you see waving?"
+    ]
+  },
+  "Lebanon": {
+    "capital": "Beirut",
+    "questions": [
+      "From the city hall in Beirut, which country's flag is displayed on the balcony?",
+      "Which country's flag is hoisted atop the supreme court building in Beirut?",
+      "During a military parade through Beirut, which flag leads the marching units?",
+      "On the main square in Beirut, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Lesotho": {
+    "capital": "Maseru",
+    "questions": [
+      "From the city hall in Maseru, which country's flag is displayed on the balcony?",
+      "If you're standing in Maseru, which country's flag flies above the parliament?",
+      "During a military parade through Maseru, which flag leads the marching units?",
+      "At the international airport in Maseru, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Liberia": {
+    "capital": "Monrovia",
+    "questions": [
+      "On the main square in Monrovia, which national flag is raised during independence celebrations?",
+      "Which country's flag is hoisted atop the supreme court building in Monrovia?",
+      "Outside the presidential palace in Monrovia, which flag do you see waving?",
+      "If you look up at the central bank in Monrovia, which national flag flutters from the roof?"
+    ]
+  },
+  "Libya": {
+    "capital": "Tripoli",
+    "questions": [
+      "From the city hall in Tripoli, which country's flag is displayed on the balcony?",
+      "On the main square in Tripoli, which national flag is raised during independence celebrations?",
+      "If you're standing in Tripoli, which country's flag flies above the parliament?",
+      "On embassy row in Tripoli, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Liechtenstein": {
+    "capital": "Vaduz",
+    "questions": [
+      "On embassy row in Vaduz, which nation's flag flies over its own foreign ministry building?",
+      "Outside the presidential palace in Vaduz, which flag do you see waving?",
+      "At the international airport in Vaduz, which nation's flag greets you at immigration?",
+      "If you look up at the central bank in Vaduz, which national flag flutters from the roof?"
+    ]
+  },
+  "Lithuania": {
+    "capital": "Vilnius",
+    "questions": [
+      "From the city hall in Vilnius, which country's flag is displayed on the balcony?",
+      "On embassy row in Vilnius, which nation's flag flies over its own foreign ministry building?",
+      "If you're standing in Vilnius, which country's flag flies above the parliament?",
+      "On the main square in Vilnius, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Luxembourg": {
+    "capital": "Luxembourg City",
+    "questions": [
+      "On the main square in Luxembourg City, which national flag is raised during independence celebrations?",
+      "Which country's flag is hoisted atop the supreme court building in Luxembourg City?",
+      "At the international airport in Luxembourg City, which nation's flag greets you at immigration?",
+      "On embassy row in Luxembourg City, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Madagascar": {
+    "capital": "Antananarivo",
+    "questions": [
+      "If you're standing in Antananarivo, which country's flag flies above the parliament?",
+      "At the national stadium in Antananarivo, which flag is paraded before kickoff?",
+      "Which country's flag is hoisted atop the supreme court building in Antananarivo?",
+      "If you look up at the central bank in Antananarivo, which national flag flutters from the roof?"
+    ]
+  },
+  "Malawi": {
+    "capital": "Lilongwe",
+    "questions": [
+      "If you're standing in Lilongwe, which country's flag flies above the parliament?",
+      "At the national stadium in Lilongwe, which flag is paraded before kickoff?",
+      "Which country's flag is hoisted atop the supreme court building in Lilongwe?",
+      "Outside the presidential palace in Lilongwe, which flag do you see waving?"
+    ]
+  },
+  "Malaysia": {
+    "capital": "Kuala Lumpur",
+    "questions": [
+      "On embassy row in Kuala Lumpur, which nation's flag flies over its own foreign ministry building?",
+      "From the city hall in Kuala Lumpur, which country's flag is displayed on the balcony?",
+      "During a military parade through Kuala Lumpur, which flag leads the marching units?",
+      "At the national stadium in Kuala Lumpur, which flag is paraded before kickoff?"
+    ]
+  },
+  "Maldives": {
+    "capital": "Malé",
+    "questions": [
+      "At the international airport in Malé, which nation's flag greets you at immigration?",
+      "During a military parade through Malé, which flag leads the marching units?",
+      "If you're standing in Malé, which country's flag flies above the parliament?",
+      "If you look up at the central bank in Malé, which national flag flutters from the roof?"
+    ]
+  },
+  "Mali": {
+    "capital": "Bamako",
+    "questions": [
+      "If you're standing in Bamako, which country's flag flies above the parliament?",
+      "At the national stadium in Bamako, which flag is paraded before kickoff?",
+      "During a military parade through Bamako, which flag leads the marching units?",
+      "On embassy row in Bamako, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Malta": {
+    "capital": "Valletta",
+    "questions": [
+      "At the national stadium in Valletta, which flag is paraded before kickoff?",
+      "From the city hall in Valletta, which country's flag is displayed on the balcony?",
+      "On embassy row in Valletta, which nation's flag flies over its own foreign ministry building?",
+      "During a military parade through Valletta, which flag leads the marching units?"
+    ]
+  },
+  "Marshall Islands": {
+    "capital": "Majuro",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Majuro?",
+      "On the main square in Majuro, which national flag is raised during independence celebrations?",
+      "On embassy row in Majuro, which nation's flag flies over its own foreign ministry building?",
+      "At the national stadium in Majuro, which flag is paraded before kickoff?"
+    ]
+  },
+  "Mauritania": {
+    "capital": "Nouakchott",
+    "questions": [
+      "During a military parade through Nouakchott, which flag leads the marching units?",
+      "If you're standing in Nouakchott, which country's flag flies above the parliament?",
+      "Outside the presidential palace in Nouakchott, which flag do you see waving?",
+      "On the main square in Nouakchott, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Mauritius": {
+    "capital": "Port Louis",
+    "questions": [
+      "From the city hall in Port Louis, which country's flag is displayed on the balcony?",
+      "On the main square in Port Louis, which national flag is raised during independence celebrations?",
+      "On embassy row in Port Louis, which nation's flag flies over its own foreign ministry building?",
+      "At the international airport in Port Louis, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Mexico": {
+    "capital": "Mexico City",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Mexico City?",
+      "If you look up at the central bank in Mexico City, which national flag flutters from the roof?",
+      "From the city hall in Mexico City, which country's flag is displayed on the balcony?",
+      "At the international airport in Mexico City, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Micronesia": {
+    "capital": "Palikir",
+    "questions": [
+      "If you're standing in Palikir, which country's flag flies above the parliament?",
+      "On the main square in Palikir, which national flag is raised during independence celebrations?",
+      "Which country's flag is hoisted atop the supreme court building in Palikir?",
+      "During a military parade through Palikir, which flag leads the marching units?"
+    ]
+  },
+  "Moldova": {
+    "capital": "Chisinau",
+    "questions": [
+      "On the main square in Chisinau, which national flag is raised during independence celebrations?",
+      "Which country's flag is hoisted atop the supreme court building in Chisinau?",
+      "On embassy row in Chisinau, which nation's flag flies over its own foreign ministry building?",
+      "If you look up at the central bank in Chisinau, which national flag flutters from the roof?"
+    ]
+  },
+  "Monaco": {
+    "capital": "Monaco",
+    "questions": [
+      "If you look up at the central bank in Monaco, which national flag flutters from the roof?",
+      "During a military parade through Monaco, which flag leads the marching units?",
+      "At the international airport in Monaco, which nation's flag greets you at immigration?",
+      "On the main square in Monaco, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Mongolia": {
+    "capital": "Ulaanbaatar",
+    "questions": [
+      "During a military parade through Ulaanbaatar, which flag leads the marching units?",
+      "At the international airport in Ulaanbaatar, which nation's flag greets you at immigration?",
+      "Outside the presidential palace in Ulaanbaatar, which flag do you see waving?",
+      "From the city hall in Ulaanbaatar, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "Montenegro": {
+    "capital": "Podgorica",
+    "questions": [
+      "At the national stadium in Podgorica, which flag is paraded before kickoff?",
+      "Which country's flag is hoisted atop the supreme court building in Podgorica?",
+      "If you look up at the central bank in Podgorica, which national flag flutters from the roof?",
+      "During a military parade through Podgorica, which flag leads the marching units?"
+    ]
+  },
+  "Morocco": {
+    "capital": "Rabat",
+    "questions": [
+      "If you look up at the central bank in Rabat, which national flag flutters from the roof?",
+      "On embassy row in Rabat, which nation's flag flies over its own foreign ministry building?",
+      "If you're standing in Rabat, which country's flag flies above the parliament?",
+      "Outside the presidential palace in Rabat, which flag do you see waving?"
+    ]
+  },
+  "Mozambique": {
+    "capital": "Maputo",
+    "questions": [
+      "From the city hall in Maputo, which country's flag is displayed on the balcony?",
+      "On embassy row in Maputo, which nation's flag flies over its own foreign ministry building?",
+      "If you look up at the central bank in Maputo, which national flag flutters from the roof?",
+      "If you're standing in Maputo, which country's flag flies above the parliament?"
+    ]
+  },
+  "Myanmar (Burma)": {
+    "capital": "Naypyidaw",
+    "questions": [
+      "On embassy row in Naypyidaw, which nation's flag flies over its own foreign ministry building?",
+      "From the city hall in Naypyidaw, which country's flag is displayed on the balcony?",
+      "If you look up at the central bank in Naypyidaw, which national flag flutters from the roof?",
+      "On the main square in Naypyidaw, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Namibia": {
+    "capital": "Windhoek",
+    "questions": [
+      "If you're standing in Windhoek, which country's flag flies above the parliament?",
+      "From the city hall in Windhoek, which country's flag is displayed on the balcony?",
+      "Outside the presidential palace in Windhoek, which flag do you see waving?",
+      "Which country's flag is hoisted atop the supreme court building in Windhoek?"
+    ]
+  },
+  "Nauru": {
+    "capital": "Yaren",
+    "questions": [
+      "During a military parade through Yaren, which flag leads the marching units?",
+      "Outside the presidential palace in Yaren, which flag do you see waving?",
+      "Which country's flag is hoisted atop the supreme court building in Yaren?",
+      "On the main square in Yaren, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Nepal": {
+    "capital": "Kathmandu",
+    "questions": [
+      "At the international airport in Kathmandu, which nation's flag greets you at immigration?",
+      "Outside the presidential palace in Kathmandu, which flag do you see waving?",
+      "On embassy row in Kathmandu, which nation's flag flies over its own foreign ministry building?",
+      "On the main square in Kathmandu, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Netherlands": {
+    "capital": "Amsterdam",
+    "questions": [
+      "At the national stadium in Amsterdam, which flag is paraded before kickoff?",
+      "Outside the presidential palace in Amsterdam, which flag do you see waving?",
+      "On embassy row in Amsterdam, which nation's flag flies over its own foreign ministry building?",
+      "Which country's flag is hoisted atop the supreme court building in Amsterdam?"
+    ]
+  },
+  "New Zealand": {
+    "capital": "Wellington",
+    "questions": [
+      "From the city hall in Wellington, which country's flag is displayed on the balcony?",
+      "Which country's flag is hoisted atop the supreme court building in Wellington?",
+      "On embassy row in Wellington, which nation's flag flies over its own foreign ministry building?",
+      "At the international airport in Wellington, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Nicaragua": {
+    "capital": "Managua",
+    "questions": [
+      "On embassy row in Managua, which nation's flag flies over its own foreign ministry building?",
+      "From the city hall in Managua, which country's flag is displayed on the balcony?",
+      "On the main square in Managua, which national flag is raised during independence celebrations?",
+      "At the international airport in Managua, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Niger": {
+    "capital": "Niamey",
+    "questions": [
+      "From the city hall in Niamey, which country's flag is displayed on the balcony?",
+      "At the national stadium in Niamey, which flag is paraded before kickoff?",
+      "Which country's flag is hoisted atop the supreme court building in Niamey?",
+      "Outside the presidential palace in Niamey, which flag do you see waving?"
+    ]
+  },
+  "Nigeria": {
+    "capital": "Abuja",
+    "questions": [
+      "At the international airport in Abuja, which nation's flag greets you at immigration?",
+      "During a military parade through Abuja, which flag leads the marching units?",
+      "If you're standing in Abuja, which country's flag flies above the parliament?",
+      "From the city hall in Abuja, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "North Korea": {
+    "capital": "Pyongyang",
+    "questions": [
+      "On embassy row in Pyongyang, which nation's flag flies over its own foreign ministry building?",
+      "At the international airport in Pyongyang, which nation's flag greets you at immigration?",
+      "On the main square in Pyongyang, which national flag is raised during independence celebrations?",
+      "During a military parade through Pyongyang, which flag leads the marching units?"
+    ]
+  },
+  "North Macedonia": {
+    "capital": "Skopje",
+    "questions": [
+      "Outside the presidential palace in Skopje, which flag do you see waving?",
+      "On embassy row in Skopje, which nation's flag flies over its own foreign ministry building?",
+      "At the national stadium in Skopje, which flag is paraded before kickoff?",
+      "If you're standing in Skopje, which country's flag flies above the parliament?"
+    ]
+  },
+  "Norway": {
+    "capital": "Oslo",
+    "questions": [
+      "At the national stadium in Oslo, which flag is paraded before kickoff?",
+      "Which country's flag is hoisted atop the supreme court building in Oslo?",
+      "During a military parade through Oslo, which flag leads the marching units?",
+      "If you look up at the central bank in Oslo, which national flag flutters from the roof?"
+    ]
+  },
+  "Oman": {
+    "capital": "Muscat",
+    "questions": [
+      "On the main square in Muscat, which national flag is raised during independence celebrations?",
+      "If you're standing in Muscat, which country's flag flies above the parliament?",
+      "On embassy row in Muscat, which nation's flag flies over its own foreign ministry building?",
+      "At the national stadium in Muscat, which flag is paraded before kickoff?"
+    ]
+  },
+  "Pakistan": {
+    "capital": "Islamabad",
+    "questions": [
+      "Outside the presidential palace in Islamabad, which flag do you see waving?",
+      "If you look up at the central bank in Islamabad, which national flag flutters from the roof?",
+      "During a military parade through Islamabad, which flag leads the marching units?",
+      "On the main square in Islamabad, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Palau": {
+    "capital": "Ngerulmud",
+    "questions": [
+      "From the city hall in Ngerulmud, which country's flag is displayed on the balcony?",
+      "During a military parade through Ngerulmud, which flag leads the marching units?",
+      "If you're standing in Ngerulmud, which country's flag flies above the parliament?",
+      "At the international airport in Ngerulmud, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Palestine": {
+    "capital": "Ramallah",
+    "questions": [
+      "If you're standing in Ramallah, which country's flag flies above the parliament?",
+      "From the city hall in Ramallah, which country's flag is displayed on the balcony?",
+      "If you look up at the central bank in Ramallah, which national flag flutters from the roof?",
+      "Outside the presidential palace in Ramallah, which flag do you see waving?"
+    ]
+  },
+  "Panama": {
+    "capital": "Panama City",
+    "questions": [
+      "On embassy row in Panama City, which nation's flag flies over its own foreign ministry building?",
+      "At the international airport in Panama City, which nation's flag greets you at immigration?",
+      "Outside the presidential palace in Panama City, which flag do you see waving?",
+      "During a military parade through Panama City, which flag leads the marching units?"
+    ]
+  },
+  "Papua New Guinea": {
+    "capital": "Port Moresby",
+    "questions": [
+      "During a military parade through Port Moresby, which flag leads the marching units?",
+      "From the city hall in Port Moresby, which country's flag is displayed on the balcony?",
+      "At the international airport in Port Moresby, which nation's flag greets you at immigration?",
+      "On the main square in Port Moresby, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Paraguay": {
+    "capital": "Asunción",
+    "questions": [
+      "On the main square in Asunción, which national flag is raised during independence celebrations?",
+      "From the city hall in Asunción, which country's flag is displayed on the balcony?",
+      "If you're standing in Asunción, which country's flag flies above the parliament?",
+      "Which country's flag is hoisted atop the supreme court building in Asunción?"
+    ]
+  },
+  "Peru": {
+    "capital": "Lima",
+    "questions": [
+      "If you're standing in Lima, which country's flag flies above the parliament?",
+      "During a military parade through Lima, which flag leads the marching units?",
+      "Which country's flag is hoisted atop the supreme court building in Lima?",
+      "On the main square in Lima, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Philippines": {
+    "capital": "Manila",
+    "questions": [
+      "From the city hall in Manila, which country's flag is displayed on the balcony?",
+      "Which country's flag is hoisted atop the supreme court building in Manila?",
+      "At the international airport in Manila, which nation's flag greets you at immigration?",
+      "On the main square in Manila, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Poland": {
+    "capital": "Warsaw",
+    "questions": [
+      "On the main square in Warsaw, which national flag is raised during independence celebrations?",
+      "If you look up at the central bank in Warsaw, which national flag flutters from the roof?",
+      "Which country's flag is hoisted atop the supreme court building in Warsaw?",
+      "At the national stadium in Warsaw, which flag is paraded before kickoff?"
+    ]
+  },
+  "Portugal": {
+    "capital": "Lisbon",
+    "questions": [
+      "From the city hall in Lisbon, which country's flag is displayed on the balcony?",
+      "If you look up at the central bank in Lisbon, which national flag flutters from the roof?",
+      "On the main square in Lisbon, which national flag is raised during independence celebrations?",
+      "During a military parade through Lisbon, which flag leads the marching units?"
+    ]
+  },
+  "Qatar": {
+    "capital": "Doha",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Doha?",
+      "On the main square in Doha, which national flag is raised during independence celebrations?",
+      "At the national stadium in Doha, which flag is paraded before kickoff?",
+      "At the international airport in Doha, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Romania": {
+    "capital": "Bucharest",
+    "questions": [
+      "If you're standing in Bucharest, which country's flag flies above the parliament?",
+      "Outside the presidential palace in Bucharest, which flag do you see waving?",
+      "If you look up at the central bank in Bucharest, which national flag flutters from the roof?",
+      "During a military parade through Bucharest, which flag leads the marching units?"
+    ]
+  },
+  "Russia": {
+    "capital": "Moscow",
+    "questions": [
+      "During a military parade through Moscow, which flag leads the marching units?",
+      "At the national stadium in Moscow, which flag is paraded before kickoff?",
+      "At the international airport in Moscow, which nation's flag greets you at immigration?",
+      "Which country's flag is hoisted atop the supreme court building in Moscow?"
+    ]
+  },
+  "Rwanda": {
+    "capital": "Kigali",
+    "questions": [
+      "If you're standing in Kigali, which country's flag flies above the parliament?",
+      "At the international airport in Kigali, which nation's flag greets you at immigration?",
+      "From the city hall in Kigali, which country's flag is displayed on the balcony?",
+      "On embassy row in Kigali, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Saint Kitts and Nevis": {
+    "capital": "Basseterre",
+    "questions": [
+      "At the international airport in Basseterre, which nation's flag greets you at immigration?",
+      "If you look up at the central bank in Basseterre, which national flag flutters from the roof?",
+      "If you're standing in Basseterre, which country's flag flies above the parliament?",
+      "On the main square in Basseterre, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Saint Lucia": {
+    "capital": "Castries",
+    "questions": [
+      "At the national stadium in Castries, which flag is paraded before kickoff?",
+      "If you're standing in Castries, which country's flag flies above the parliament?",
+      "Outside the presidential palace in Castries, which flag do you see waving?",
+      "On embassy row in Castries, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Saint Vincent and the Grenadines": {
+    "capital": "Kingstown",
+    "questions": [
+      "From the city hall in Kingstown, which country's flag is displayed on the balcony?",
+      "Which country's flag is hoisted atop the supreme court building in Kingstown?",
+      "During a military parade through Kingstown, which flag leads the marching units?",
+      "At the national stadium in Kingstown, which flag is paraded before kickoff?"
+    ]
+  },
+  "Samoa": {
+    "capital": "Apia",
+    "questions": [
+      "At the national stadium in Apia, which flag is paraded before kickoff?",
+      "At the international airport in Apia, which nation's flag greets you at immigration?",
+      "Outside the presidential palace in Apia, which flag do you see waving?",
+      "During a military parade through Apia, which flag leads the marching units?"
+    ]
+  },
+  "San Marino": {
+    "capital": "San Marino",
+    "questions": [
+      "If you look up at the central bank in San Marino, which national flag flutters from the roof?",
+      "On embassy row in San Marino, which nation's flag flies over its own foreign ministry building?",
+      "Outside the presidential palace in San Marino, which flag do you see waving?",
+      "Which country's flag is hoisted atop the supreme court building in San Marino?"
+    ]
+  },
+  "Sao Tome and Principe": {
+    "capital": "São Tomé",
+    "questions": [
+      "Outside the presidential palace in São Tomé, which flag do you see waving?",
+      "From the city hall in São Tomé, which country's flag is displayed on the balcony?",
+      "At the national stadium in São Tomé, which flag is paraded before kickoff?",
+      "If you look up at the central bank in São Tomé, which national flag flutters from the roof?"
+    ]
+  },
+  "Saudi Arabia": {
+    "capital": "Riyadh",
+    "questions": [
+      "If you're standing in Riyadh, which country's flag flies above the parliament?",
+      "From the city hall in Riyadh, which country's flag is displayed on the balcony?",
+      "At the national stadium in Riyadh, which flag is paraded before kickoff?",
+      "On the main square in Riyadh, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Senegal": {
+    "capital": "Dakar",
+    "questions": [
+      "At the national stadium in Dakar, which flag is paraded before kickoff?",
+      "On the main square in Dakar, which national flag is raised during independence celebrations?",
+      "Outside the presidential palace in Dakar, which flag do you see waving?",
+      "From the city hall in Dakar, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "Serbia": {
+    "capital": "Belgrade",
+    "questions": [
+      "On the main square in Belgrade, which national flag is raised during independence celebrations?",
+      "Which country's flag is hoisted atop the supreme court building in Belgrade?",
+      "During a military parade through Belgrade, which flag leads the marching units?",
+      "At the international airport in Belgrade, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Seychelles": {
+    "capital": "Victoria",
+    "questions": [
+      "At the international airport in Victoria, which nation's flag greets you at immigration?",
+      "If you're standing in Victoria, which country's flag flies above the parliament?",
+      "On embassy row in Victoria, which nation's flag flies over its own foreign ministry building?",
+      "On the main square in Victoria, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Sierra Leone": {
+    "capital": "Freetown",
+    "questions": [
+      "On the main square in Freetown, which national flag is raised during independence celebrations?",
+      "From the city hall in Freetown, which country's flag is displayed on the balcony?",
+      "If you're standing in Freetown, which country's flag flies above the parliament?",
+      "Outside the presidential palace in Freetown, which flag do you see waving?"
+    ]
+  },
+  "Singapore": {
+    "capital": "Singapore",
+    "questions": [
+      "On embassy row in Singapore, which nation's flag flies over its own foreign ministry building?",
+      "Outside the presidential palace in Singapore, which flag do you see waving?",
+      "If you're standing in Singapore, which country's flag flies above the parliament?",
+      "Which country's flag is hoisted atop the supreme court building in Singapore?"
+    ]
+  },
+  "Slovakia": {
+    "capital": "Bratislava",
+    "questions": [
+      "If you look up at the central bank in Bratislava, which national flag flutters from the roof?",
+      "During a military parade through Bratislava, which flag leads the marching units?",
+      "If you're standing in Bratislava, which country's flag flies above the parliament?",
+      "At the international airport in Bratislava, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Slovenia": {
+    "capital": "Ljubljana",
+    "questions": [
+      "If you look up at the central bank in Ljubljana, which national flag flutters from the roof?",
+      "On embassy row in Ljubljana, which nation's flag flies over its own foreign ministry building?",
+      "During a military parade through Ljubljana, which flag leads the marching units?",
+      "If you're standing in Ljubljana, which country's flag flies above the parliament?"
+    ]
+  },
+  "Solomon Islands": {
+    "capital": "Honiara",
+    "questions": [
+      "If you're standing in Honiara, which country's flag flies above the parliament?",
+      "Which country's flag is hoisted atop the supreme court building in Honiara?",
+      "On embassy row in Honiara, which nation's flag flies over its own foreign ministry building?",
+      "Outside the presidential palace in Honiara, which flag do you see waving?"
+    ]
+  },
+  "Somalia": {
+    "capital": "Mogadishu",
+    "questions": [
+      "On the main square in Mogadishu, which national flag is raised during independence celebrations?",
+      "Outside the presidential palace in Mogadishu, which flag do you see waving?",
+      "Which country's flag is hoisted atop the supreme court building in Mogadishu?",
+      "On embassy row in Mogadishu, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "South Africa": {
+    "capital": "Pretoria",
+    "questions": [
+      "During a military parade through Pretoria, which flag leads the marching units?",
+      "Which country's flag is hoisted atop the supreme court building in Pretoria?",
+      "If you're standing in Pretoria, which country's flag flies above the parliament?",
+      "On embassy row in Pretoria, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "South Korea": {
+    "capital": "Seoul",
+    "questions": [
+      "If you look up at the central bank in Seoul, which national flag flutters from the roof?",
+      "Outside the presidential palace in Seoul, which flag do you see waving?",
+      "On the main square in Seoul, which national flag is raised during independence celebrations?",
+      "From the city hall in Seoul, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "South Sudan": {
+    "capital": "Juba",
+    "questions": [
+      "At the national stadium in Juba, which flag is paraded before kickoff?",
+      "On the main square in Juba, which national flag is raised during independence celebrations?",
+      "If you're standing in Juba, which country's flag flies above the parliament?",
+      "During a military parade through Juba, which flag leads the marching units?"
+    ]
+  },
+  "Spain": {
+    "capital": "Madrid",
+    "questions": [
+      "If you look up at the central bank in Madrid, which national flag flutters from the roof?",
+      "At the national stadium in Madrid, which flag is paraded before kickoff?",
+      "From the city hall in Madrid, which country's flag is displayed on the balcony?",
+      "At the international airport in Madrid, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Sri Lanka": {
+    "capital": "Sri Jayawardenepura Kotte",
+    "questions": [
+      "On embassy row in Sri Jayawardenepura Kotte, which nation's flag flies over its own foreign ministry building?",
+      "During a military parade through Sri Jayawardenepura Kotte, which flag leads the marching units?",
+      "At the international airport in Sri Jayawardenepura Kotte, which nation's flag greets you at immigration?",
+      "If you're standing in Sri Jayawardenepura Kotte, which country's flag flies above the parliament?"
+    ]
+  },
+  "Sudan": {
+    "capital": "Khartoum",
+    "questions": [
+      "During a military parade through Khartoum, which flag leads the marching units?",
+      "At the international airport in Khartoum, which nation's flag greets you at immigration?",
+      "Outside the presidential palace in Khartoum, which flag do you see waving?",
+      "From the city hall in Khartoum, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "Suriname": {
+    "capital": "Paramaribo",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Paramaribo?",
+      "From the city hall in Paramaribo, which country's flag is displayed on the balcony?",
+      "At the international airport in Paramaribo, which nation's flag greets you at immigration?",
+      "If you're standing in Paramaribo, which country's flag flies above the parliament?"
+    ]
+  },
+  "Sweden": {
+    "capital": "Stockholm",
+    "questions": [
+      "Which country's flag is hoisted atop the supreme court building in Stockholm?",
+      "On embassy row in Stockholm, which nation's flag flies over its own foreign ministry building?",
+      "At the national stadium in Stockholm, which flag is paraded before kickoff?",
+      "If you look up at the central bank in Stockholm, which national flag flutters from the roof?"
+    ]
+  },
+  "Switzerland": {
+    "capital": "Bern",
+    "questions": [
+      "At the national stadium in Bern, which flag is paraded before kickoff?",
+      "At the international airport in Bern, which nation's flag greets you at immigration?",
+      "Outside the presidential palace in Bern, which flag do you see waving?",
+      "If you look up at the central bank in Bern, which national flag flutters from the roof?"
+    ]
+  },
+  "Syria": {
+    "capital": "Damascus",
+    "questions": [
+      "Outside the presidential palace in Damascus, which flag do you see waving?",
+      "Which country's flag is hoisted atop the supreme court building in Damascus?",
+      "During a military parade through Damascus, which flag leads the marching units?",
+      "If you're standing in Damascus, which country's flag flies above the parliament?"
+    ]
+  },
+  "Taiwan": {
+    "capital": "Taipei",
+    "questions": [
+      "If you're standing in Taipei, which country's flag flies above the parliament?",
+      "At the international airport in Taipei, which nation's flag greets you at immigration?",
+      "During a military parade through Taipei, which flag leads the marching units?",
+      "At the national stadium in Taipei, which flag is paraded before kickoff?"
+    ]
+  },
+  "Tajikistan": {
+    "capital": "Dushanbe",
+    "questions": [
+      "During a military parade through Dushanbe, which flag leads the marching units?",
+      "On embassy row in Dushanbe, which nation's flag flies over its own foreign ministry building?",
+      "From the city hall in Dushanbe, which country's flag is displayed on the balcony?",
+      "At the national stadium in Dushanbe, which flag is paraded before kickoff?"
+    ]
+  },
+  "Tanzania": {
+    "capital": "Dodoma",
+    "questions": [
+      "At the international airport in Dodoma, which nation's flag greets you at immigration?",
+      "If you look up at the central bank in Dodoma, which national flag flutters from the roof?",
+      "Which country's flag is hoisted atop the supreme court building in Dodoma?",
+      "From the city hall in Dodoma, which country's flag is displayed on the balcony?"
+    ]
+  },
+  "Thailand": {
+    "capital": "Bangkok",
+    "questions": [
+      "On embassy row in Bangkok, which nation's flag flies over its own foreign ministry building?",
+      "If you're standing in Bangkok, which country's flag flies above the parliament?",
+      "From the city hall in Bangkok, which country's flag is displayed on the balcony?",
+      "Outside the presidential palace in Bangkok, which flag do you see waving?"
+    ]
+  },
+  "Timor-Leste": {
+    "capital": "Dili",
+    "questions": [
+      "From the city hall in Dili, which country's flag is displayed on the balcony?",
+      "If you look up at the central bank in Dili, which national flag flutters from the roof?",
+      "On the main square in Dili, which national flag is raised during independence celebrations?",
+      "At the national stadium in Dili, which flag is paraded before kickoff?"
+    ]
+  },
+  "Togo": {
+    "capital": "Lomé",
+    "questions": [
+      "From the city hall in Lomé, which country's flag is displayed on the balcony?",
+      "At the national stadium in Lomé, which flag is paraded before kickoff?",
+      "During a military parade through Lomé, which flag leads the marching units?",
+      "On the main square in Lomé, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Tonga": {
+    "capital": "Nuku'alofa",
+    "questions": [
+      "During a military parade through Nuku'alofa, which flag leads the marching units?",
+      "On embassy row in Nuku'alofa, which nation's flag flies over its own foreign ministry building?",
+      "At the international airport in Nuku'alofa, which nation's flag greets you at immigration?",
+      "At the national stadium in Nuku'alofa, which flag is paraded before kickoff?"
+    ]
+  },
+  "Trinidad and Tobago": {
+    "capital": "Port of Spain",
+    "questions": [
+      "Outside the presidential palace in Port of Spain, which flag do you see waving?",
+      "At the national stadium in Port of Spain, which flag is paraded before kickoff?",
+      "At the international airport in Port of Spain, which nation's flag greets you at immigration?",
+      "If you look up at the central bank in Port of Spain, which national flag flutters from the roof?"
+    ]
+  },
+  "Tunisia": {
+    "capital": "Tunis",
+    "questions": [
+      "If you're standing in Tunis, which country's flag flies above the parliament?",
+      "Outside the presidential palace in Tunis, which flag do you see waving?",
+      "On embassy row in Tunis, which nation's flag flies over its own foreign ministry building?",
+      "Which country's flag is hoisted atop the supreme court building in Tunis?"
+    ]
+  },
+  "Turkey": {
+    "capital": "Ankara",
+    "questions": [
+      "Outside the presidential palace in Ankara, which flag do you see waving?",
+      "At the national stadium in Ankara, which flag is paraded before kickoff?",
+      "From the city hall in Ankara, which country's flag is displayed on the balcony?",
+      "At the international airport in Ankara, which nation's flag greets you at immigration?"
+    ]
+  },
+  "Turkmenistan": {
+    "capital": "Ashgabat",
+    "questions": [
+      "Outside the presidential palace in Ashgabat, which flag do you see waving?",
+      "On embassy row in Ashgabat, which nation's flag flies over its own foreign ministry building?",
+      "At the international airport in Ashgabat, which nation's flag greets you at immigration?",
+      "On the main square in Ashgabat, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Tuvalu": {
+    "capital": "Funafuti",
+    "questions": [
+      "During a military parade through Funafuti, which flag leads the marching units?",
+      "At the international airport in Funafuti, which nation's flag greets you at immigration?",
+      "On embassy row in Funafuti, which nation's flag flies over its own foreign ministry building?",
+      "If you look up at the central bank in Funafuti, which national flag flutters from the roof?"
+    ]
+  },
+  "Uganda": {
+    "capital": "Kampala",
+    "questions": [
+      "Outside the presidential palace in Kampala, which flag do you see waving?",
+      "From the city hall in Kampala, which country's flag is displayed on the balcony?",
+      "On embassy row in Kampala, which nation's flag flies over its own foreign ministry building?",
+      "During a military parade through Kampala, which flag leads the marching units?"
+    ]
+  },
+  "Ukraine": {
+    "capital": "Kyiv",
+    "questions": [
+      "On the main square in Kyiv, which national flag is raised during independence celebrations?",
+      "On embassy row in Kyiv, which nation's flag flies over its own foreign ministry building?",
+      "From the city hall in Kyiv, which country's flag is displayed on the balcony?",
+      "During a military parade through Kyiv, which flag leads the marching units?"
+    ]
+  },
+  "United Arab Emirates": {
+    "capital": "Abu Dhabi",
+    "questions": [
+      "At the national stadium in Abu Dhabi, which flag is paraded before kickoff?",
+      "If you're standing in Abu Dhabi, which country's flag flies above the parliament?",
+      "Which country's flag is hoisted atop the supreme court building in Abu Dhabi?",
+      "During a military parade through Abu Dhabi, which flag leads the marching units?"
+    ]
+  },
+  "United Kingdom": {
+    "capital": "London",
+    "questions": [
+      "If you're standing in London, which country's flag flies above the parliament?",
+      "On the main square in London, which national flag is raised during independence celebrations?",
+      "Outside the presidential palace in London, which flag do you see waving?",
+      "During a military parade through London, which flag leads the marching units?"
+    ]
+  },
+  "United States": {
+    "capital": "Washington, D.C.",
+    "questions": [
+      "If you're standing in Washington, D.C., which country's flag flies above the parliament?",
+      "At the international airport in Washington, D.C., which nation's flag greets you at immigration?",
+      "From the city hall in Washington, D.C., which country's flag is displayed on the balcony?",
+      "On embassy row in Washington, D.C., which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Uruguay": {
+    "capital": "Montevideo",
+    "questions": [
+      "During a military parade through Montevideo, which flag leads the marching units?",
+      "From the city hall in Montevideo, which country's flag is displayed on the balcony?",
+      "Outside the presidential palace in Montevideo, which flag do you see waving?",
+      "On the main square in Montevideo, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Uzbekistan": {
+    "capital": "Tashkent",
+    "questions": [
+      "On the main square in Tashkent, which national flag is raised during independence celebrations?",
+      "Outside the presidential palace in Tashkent, which flag do you see waving?",
+      "From the city hall in Tashkent, which country's flag is displayed on the balcony?",
+      "If you look up at the central bank in Tashkent, which national flag flutters from the roof?"
+    ]
+  },
+  "Vanuatu": {
+    "capital": "Port Vila",
+    "questions": [
+      "On embassy row in Port Vila, which nation's flag flies over its own foreign ministry building?",
+      "On the main square in Port Vila, which national flag is raised during independence celebrations?",
+      "At the national stadium in Port Vila, which flag is paraded before kickoff?",
+      "Which country's flag is hoisted atop the supreme court building in Port Vila?"
+    ]
+  },
+  "Vatican City": {
+    "capital": "Vatican City",
+    "questions": [
+      "If you're standing in Vatican City, which country's flag flies above the parliament?",
+      "On the main square in Vatican City, which national flag is raised during independence celebrations?",
+      "From the city hall in Vatican City, which country's flag is displayed on the balcony?",
+      "Outside the presidential palace in Vatican City, which flag do you see waving?"
+    ]
+  },
+  "Venezuela": {
+    "capital": "Caracas",
+    "questions": [
+      "At the international airport in Caracas, which nation's flag greets you at immigration?",
+      "Which country's flag is hoisted atop the supreme court building in Caracas?",
+      "From the city hall in Caracas, which country's flag is displayed on the balcony?",
+      "On embassy row in Caracas, which nation's flag flies over its own foreign ministry building?"
+    ]
+  },
+  "Vietnam": {
+    "capital": "Hanoi",
+    "questions": [
+      "From the city hall in Hanoi, which country's flag is displayed on the balcony?",
+      "At the international airport in Hanoi, which nation's flag greets you at immigration?",
+      "On embassy row in Hanoi, which nation's flag flies over its own foreign ministry building?",
+      "Outside the presidential palace in Hanoi, which flag do you see waving?"
+    ]
+  },
+  "Yemen": {
+    "capital": "Sana'a",
+    "questions": [
+      "Outside the presidential palace in Sana'a, which flag do you see waving?",
+      "From the city hall in Sana'a, which country's flag is displayed on the balcony?",
+      "If you're standing in Sana'a, which country's flag flies above the parliament?",
+      "On the main square in Sana'a, which national flag is raised during independence celebrations?"
+    ]
+  },
+  "Zambia": {
+    "capital": "Lusaka",
+    "questions": [
+      "During a military parade through Lusaka, which flag leads the marching units?",
+      "From the city hall in Lusaka, which country's flag is displayed on the balcony?",
+      "At the international airport in Lusaka, which nation's flag greets you at immigration?",
+      "If you're standing in Lusaka, which country's flag flies above the parliament?"
+    ]
+  },
+  "Zimbabwe": {
+    "capital": "Harare",
+    "questions": [
+      "During a military parade through Harare, which flag leads the marching units?",
+      "On the main square in Harare, which national flag is raised during independence celebrations?",
+      "At the international airport in Harare, which nation's flag greets you at immigration?",
+      "If you're standing in Harare, which country's flag flies above the parliament?"
+    ]
+  }
+}
