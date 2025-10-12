@@ -230,38 +230,61 @@ export default function Globe() {
                   htmlElementsData={globePoints}
                   htmlLat="lat"
                   htmlLng="lng"
-                  htmlAltitude={0.01}
+                  htmlAltitude={0}
                   htmlElement={(d: any) => {
-                    const el = document.createElement('div');
-                    el.innerHTML = d.flag;
-                    el.style.fontSize = d.id === selectedDestination ? '48px' : '32px';
-                    el.style.cursor = d.locked ? 'not-allowed' : 'pointer';
-                    el.style.textShadow = `
-                      0 0 8px ${d.color},
-                      0 0 16px ${d.color},
-                      0 2px 4px rgba(0,0,0,0.5)
-                    `;
-                    el.style.transition = 'all 0.3s ease';
-                    el.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'none';
-                    el.title = `${d.flag} ${d.name} - ${d.country}`;
+                    const container = document.createElement('div');
+                    container.style.position = 'relative';
+                    container.style.display = 'flex';
+                    container.style.flexDirection = 'column';
+                    container.style.alignItems = 'center';
+                    container.style.cursor = d.locked ? 'not-allowed' : 'pointer';
                     
-                    el.addEventListener('mouseenter', () => {
-                      el.style.transform = 'scale(1.3)';
+                    // Pin pole/stick going into the earth
+                    const pole = document.createElement('div');
+                    pole.style.width = '3px';
+                    pole.style.height = d.id === selectedDestination ? '45px' : '30px';
+                    pole.style.background = `linear-gradient(to bottom, ${d.color}, transparent)`;
+                    pole.style.borderRadius = '2px';
+                    pole.style.marginBottom = '-2px';
+                    pole.style.boxShadow = `0 0 6px ${d.color}`;
+                    pole.style.transition = 'all 0.3s ease';
+                    
+                    // Flag at the top of the pin
+                    const flag = document.createElement('div');
+                    flag.innerHTML = d.flag;
+                    flag.style.fontSize = d.id === selectedDestination ? '40px' : '28px';
+                    flag.style.textShadow = `
+                      0 0 10px ${d.color},
+                      0 0 20px ${d.color},
+                      0 3px 6px rgba(0,0,0,0.6)
+                    `;
+                    flag.style.transition = 'all 0.3s ease';
+                    flag.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'none';
+                    flag.style.transform = 'translateZ(0)';
+                    
+                    container.appendChild(flag);
+                    container.appendChild(pole);
+                    container.title = `${d.flag} ${d.name} - ${d.country}`;
+                    
+                    container.addEventListener('mouseenter', () => {
+                      flag.style.transform = 'scale(1.2) translateZ(0)';
+                      pole.style.height = d.id === selectedDestination ? '50px' : '35px';
                       handlePointHover(d);
                     });
                     
-                    el.addEventListener('mouseleave', () => {
-                      el.style.transform = 'scale(1)';
+                    container.addEventListener('mouseleave', () => {
+                      flag.style.transform = 'scale(1) translateZ(0)';
+                      pole.style.height = d.id === selectedDestination ? '45px' : '30px';
                       handlePointHover(null);
                     });
                     
-                    el.addEventListener('click', () => {
+                    container.addEventListener('click', () => {
                       if (!d.locked) {
                         handlePointClick(d);
                       }
                     });
                     
-                    return el;
+                    return container;
                   }}
                   
                   atmosphereColor="#3B82F6"
