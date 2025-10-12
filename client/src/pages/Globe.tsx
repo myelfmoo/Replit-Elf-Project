@@ -789,7 +789,7 @@ export default function Globe() {
           {/* Globe Container with Decorative Frame */}
           <div className="relative">
             {!globeError && (
-              <div className="relative w-full flex items-center justify-center p-6 bg-gradient-to-br from-blue-50 to-teal-50 rounded-2xl border-4 border-blue-200 shadow-inner" style={{ height: isMobile ? '600px' : '800px' }}>
+              <div className="relative w-full flex items-center justify-center p-6 bg-gradient-to-br from-blue-50 to-teal-50 rounded-2xl border-4 border-blue-200 shadow-inner overflow-hidden" style={{ height: isMobile ? '600px' : '800px' }}>
                 {/* Decorative inner frame */}
                 <div className="absolute inset-4 border-2 border-dashed border-blue-300 rounded-xl pointer-events-none" aria-hidden="true" />
                 
