@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
-import { ArrowLeft, Compass, Lock, CheckCircle2, Circle, Globe as GlobeIcon, Loader2, X, MapPin, Star } from "lucide-react";
+import { ArrowLeft, Compass, Lock, CheckCircle2, Circle, Globe as GlobeIcon, Loader2, X, MapPin, Star, Sparkles } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import GlobeGL from "react-globe.gl";
 import globeIcon from "@assets/generated_images/Interactive_3D_globe_icon_69996f40.png";
@@ -137,7 +137,7 @@ const getMarkerColor = (locked: boolean, progress: Progress | undefined): string
   return '#8B5CF6';
 };
 
-// Destination Preview Card Component
+// Destination Preview Card Component - Enhanced with 3D styling
 function DestinationPreviewCard({ 
   point, 
   position,
@@ -157,15 +157,14 @@ function DestinationPreviewCard({
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
       
-      let x = position.x + 20; // Offset from cursor
+      let x = position.x + 20;
       let y = position.y - 20;
       
-      // Smart positioning: keep card in viewport
       if (x + cardRect.width > viewportWidth - 20) {
-        x = position.x - cardRect.width - 20; // Position to left of cursor
+        x = position.x - cardRect.width - 20;
       }
       if (y + cardRect.height > viewportHeight - 20) {
-        y = viewportHeight - cardRect.height - 20; // Position above
+        y = viewportHeight - cardRect.height - 20;
       }
       if (x < 20) x = 20;
       if (y < 20) y = 20;
@@ -201,45 +200,45 @@ function DestinationPreviewCard({
       }}
       data-testid="preview-card-destination"
     >
-      <div className="bg-white rounded-lg shadow-2xl border-2 border-gray-200 p-4 max-w-xs">
+      <div className="bg-white rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] border-[3px] border-blue-100 p-5 max-w-xs">
         <div className="flex items-start gap-3">
           {flagUrl && (
             <img 
               src={flagUrl} 
               alt={`${point.country} flag`}
-              className="w-12 h-9 rounded object-cover flex-shrink-0 border border-gray-200"
+              className="w-14 h-10 rounded-lg object-cover flex-shrink-0 border-2 border-blue-200 shadow-md"
             />
           )}
           <div className="flex-1 min-w-0">
-            <h4 className="font-display font-bold text-gray-900 text-sm truncate">
+            <h4 className="font-display font-bold text-gray-900 text-base truncate">
               {point.name}
             </h4>
-            <p className="text-xs text-gray-500 truncate">{point.country}</p>
+            <p className="text-sm text-gray-600 font-semibold truncate">{point.country}</p>
           </div>
         </div>
 
         {!point.locked && (
           <>
-            <p className="text-xs text-blue-600 italic mt-2 line-clamp-2">
+            <p className="text-sm text-blue-600 italic mt-3 line-clamp-2 font-semibold">
               "{point.greeting}"
             </p>
             
-            <div className="mt-3 space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-1">
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-1.5">
                   {statusIcon}
-                  <span className="font-semibold text-gray-700">{statusText}</span>
+                  <span className="font-bold text-gray-800">{statusText}</span>
                 </div>
-                <span className="text-gray-500">{roundsCompleted}/5 rounds</span>
+                <span className="text-gray-600 font-semibold">{roundsCompleted}/5 rounds</span>
               </div>
-              <ProgressBar value={progressPercentage} className="h-1.5" />
+              <ProgressBar value={progressPercentage} className="h-2" />
             </div>
           </>
         )}
 
         {point.locked && (
-          <div className="mt-2 flex items-center gap-1 text-xs text-gray-500">
-            <Lock className="w-3 h-3" />
+          <div className="mt-3 flex items-center gap-1.5 text-sm text-gray-500 font-semibold">
+            <Lock className="w-4 h-4" />
             <span>Complete previous destination to unlock</span>
           </div>
         )}
@@ -267,7 +266,6 @@ export default function Globe() {
   const skipLinkRef = useRef<HTMLAnchorElement>(null);
   const previewCardRef = useRef<HTMLDivElement>(null);
   
-  // Detect reduced motion preference for accessibility
   const prefersReducedMotion = useMemo(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -281,7 +279,6 @@ export default function Globe() {
     queryKey: ["/api/progress"],
   });
 
-  // Calculate all flag URLs to preload
   const flagUrlsToPreload = useMemo(() => {
     if (!destinations.length) return [];
     
@@ -289,8 +286,6 @@ export default function Globe() {
     destinations.forEach(dest => {
       const countryCode = dest.countryCode || getCountryCode(dest.country);
       if (countryCode) {
-        // Preload both sizes: normal (w80) and selected (w160)
-        // This ensures instant display when switching between states
         urls.push(getFlagUrl(countryCode, 'w80'));
         urls.push(getFlagUrl(countryCode, 'w160'));
       }
@@ -298,25 +293,18 @@ export default function Globe() {
     return urls;
   }, [destinations]);
 
-  // Preload flag images for instant display
-  // The browser automatically caches images loaded via the Image() constructor,
-  // so when we use the same URLs in the DOM, they're served from cache instantly.
-  // Flagcdn.com also sets appropriate cache-control headers for efficient caching.
   const { loadingState: imagesLoadingState, isImageLoaded, hasImageError, loadProgress } = useImagePreloader(flagUrlsToPreload);
 
-  // Announce to screen readers
   const announceToScreenReader = useCallback((message: string) => {
     setStatusMessage(message);
-    // Clear after announcement to allow same message to be announced again
     setTimeout(() => setStatusMessage(''), 100);
   }, []);
 
-  // Auto-focus close button when modal opens
   useEffect(() => {
     if (selectedDestination && closeButtonRef.current) {
       setTimeout(() => {
         closeButtonRef.current?.focus();
-      }, 300); // Delay to allow modal animation
+      }, 300);
     }
   }, [selectedDestination]);
 
@@ -329,13 +317,11 @@ export default function Globe() {
       setGlobeError(true);
     }
 
-    // Inject CSS animations for globe markers - GPU-optimized with mobile & reduced motion support
     const styleId = 'globe-animations';
     if (!document.getElementById(styleId)) {
       const style = document.createElement('style');
       style.id = styleId;
       style.textContent = `
-        /* GPU-friendly appearance animation - uses only transform and opacity */
         @keyframes flagAppear {
           0% {
             opacity: 0;
@@ -350,7 +336,6 @@ export default function Globe() {
           }
         }
 
-        /* Simplified animation for reduced motion */
         @keyframes flagAppearSimple {
           0% {
             opacity: 0;
@@ -360,7 +345,6 @@ export default function Globe() {
           }
         }
 
-        /* GPU-friendly pulse for selected destination only - uses only opacity and scale */
         @keyframes selectedPulse {
           0%, 100% {
             opacity: 1;
@@ -372,7 +356,6 @@ export default function Globe() {
           }
         }
 
-        /* Touch ripple effect for mobile */
         @keyframes touchRipple {
           0% {
             transform: scale(1);
@@ -384,7 +367,6 @@ export default function Globe() {
           }
         }
 
-        /* Static glow effect using pseudo-element - no animation */
         .globe-flag-glow::before {
           content: '';
           position: absolute;
@@ -396,7 +378,6 @@ export default function Globe() {
           pointer-events: none;
         }
 
-        /* Completed destination gets static enhanced glow */
         .globe-flag-completed::before {
           content: '';
           position: absolute;
@@ -408,7 +389,6 @@ export default function Globe() {
           pointer-events: none;
         }
 
-        /* Mobile: reduced glow effects for performance */
         @media (max-width: 767px) {
           .globe-flag-glow::before,
           .globe-flag-completed::before {
@@ -420,7 +400,6 @@ export default function Globe() {
           animation: flagAppear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
 
-        /* Simplified animation for reduced motion preference */
         @media (prefers-reduced-motion: reduce) {
           .globe-flag-appear {
             animation: flagAppearSimple 0.3s ease-out both;
@@ -430,12 +409,10 @@ export default function Globe() {
           }
         }
 
-        /* Only selected destination gets pulse animation */
         .globe-flag-selected {
           animation: selectedPulse 2s ease-in-out infinite;
         }
 
-        /* Touch ripple effect */
         .globe-touch-ripple {
           position: absolute;
           inset: 0;
@@ -445,13 +422,11 @@ export default function Globe() {
           pointer-events: none;
         }
 
-        /* Explicit transition properties for 60fps performance */
         .globe-flag-hover {
           transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease-out;
           will-change: transform;
         }
 
-        /* Mobile: reduce will-change usage for better performance */
         @media (max-width: 767px) {
           .globe-flag-hover {
             will-change: auto;
@@ -466,7 +441,6 @@ export default function Globe() {
           will-change: transform;
         }
 
-        /* Prevent double-tap zoom on flags */
         .globe-flag-no-zoom {
           touch-action: manipulation;
           -webkit-tap-highlight-color: transparent;
@@ -474,7 +448,6 @@ export default function Globe() {
           user-select: none;
         }
 
-        /* Preview card animations */
         @keyframes previewFadeIn {
           0% {
             opacity: 0;
@@ -497,7 +470,6 @@ export default function Globe() {
           }
         }
 
-        /* Simplified for reduced motion */
         @media (prefers-reduced-motion: reduce) {
           @keyframes previewFadeIn {
             0% { opacity: 0; }
@@ -517,7 +489,6 @@ export default function Globe() {
           animation: previewFadeOut 150ms ease-out forwards;
         }
 
-        /* Globe loading skeleton pulse */
         @keyframes globePulse {
           0%, 100% {
             opacity: 1;
@@ -529,6 +500,39 @@ export default function Globe() {
 
         .globe-skeleton {
           animation: globePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes sparkleFloat {
+          0%, 100% {
+            transform: translateY(0px) rotate(0deg);
+            opacity: 0.6;
+          }
+          50% {
+            transform: translateY(-10px) rotate(180deg);
+            opacity: 1;
+          }
+        }
+
+        .sparkle-float {
+          animation: sparkleFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+          0%, 100% {
+            background-position: 0% 50%;
+          }
+          50% {
+            background-position: 100% 50%;
+          }
+        }
+
+        .gradient-text {
+          background: linear-gradient(135deg, hsl(270, 75%, 60%), hsl(180, 65%, 55%), hsl(145, 70%, 50%));
+          background-size: 200% 200%;
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: gradientShift 4s ease infinite;
         }
       `;
       document.head.appendChild(style);
@@ -543,14 +547,12 @@ export default function Globe() {
         const pov = globeEl.current.pointOfView();
         const targetPOV = { lat: point.lat, lng: point.lng, altitude: 1.5 };
         
-        // Check if already centered (within threshold of 5 degrees)
         const latDiff = Math.abs((pov?.lat || 0) - targetPOV.lat);
         const lngDiff = Math.abs((pov?.lng || 0) - targetPOV.lng);
         const isAlreadyCentered = latDiff < 5 && lngDiff < 5;
         
-        // Only rotate if not already centered
         if (!isAlreadyCentered) {
-          const duration = prefersReducedMotion ? 500 : 1200; // Respect reduced motion preference
+          const duration = prefersReducedMotion ? 500 : 1200;
           globeEl.current.pointOfView(targetPOV, duration);
           setCurrentPOV(targetPOV);
         }
@@ -605,29 +607,30 @@ export default function Globe() {
     roundProgress: getRoundProgress(progressMap[dest.id]),
     color: getMarkerColor(dest.locked, progressMap[dest.id]),
     size: dest.id === selectedDestination ? 2.5 : 1.5,
-    index, // Add index for staggered animations
+    index,
   }));
 
   const selected = destinationsWithStatus.find(d => d.id === selectedDestination);
 
-  // Show loading screen with skeleton while data or images are loading
   if (destinationsLoading || progressLoading || imagesLoadingState === 'loading') {
     return (
-      <div className="min-h-screen bg-gradient-sky" role="main" aria-live="polite" aria-busy="true">
-        <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10">
-          <nav className="max-w-7xl mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
-            <div className="bg-white/30 rounded-full px-4 py-2 w-24 h-10" />
-            <h1 className="font-display font-extrabold text-white text-xl">FIND YOUR ELF</h1>
+      <div className="min-h-screen bg-gradient-to-b from-[hsl(195,85%,75%)] to-[hsl(200,80%,85%)]" role="main" aria-live="polite" aria-busy="true">
+        <header className="bg-white/30 backdrop-blur-lg border-b-4 border-white/40 sticky top-0 z-10 shadow-lg">
+          <nav className="max-w-7xl mx-auto px-4 py-4 md:py-6 flex items-center justify-between">
+            <div className="bg-white/40 rounded-full px-4 py-2 w-24 h-10" />
+            <h1 className="font-display font-extrabold text-white text-2xl md:text-3xl tracking-wide drop-shadow-lg">
+              FIND YOUR ELF
+            </h1>
             <div className="w-24" />
           </nav>
         </header>
 
         <main className="max-w-7xl mx-auto p-4 md:p-8 space-y-8">
-          <section className="card-3d p-4 md:p-8">
-            <div className="space-y-4">
-              <div className="text-center space-y-3">
-                <Skeleton className="h-8 w-96 mx-auto" />
-                <Skeleton className="h-4 w-[500px] mx-auto" />
+          <section className="bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] p-6 md:p-10 border-4 border-blue-100">
+            <div className="space-y-6">
+              <div className="text-center space-y-4">
+                <Skeleton className="h-10 w-96 mx-auto" />
+                <Skeleton className="h-5 w-[500px] mx-auto" />
               </div>
 
               <div className="relative w-full flex items-center justify-center" style={{ height: isMobile ? '600px' : '800px' }}>
@@ -635,20 +638,20 @@ export default function Globe() {
                   <div className="globe-skeleton w-96 h-96 md:w-[600px] md:h-[600px] rounded-full bg-blue-400/30" />
                   {destinationsLoading || progressLoading ? (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="text-center space-y-2">
-                        <Loader2 className="w-12 h-12 text-white animate-spin mx-auto" />
-                        <p className="text-white font-semibold">Loading destinations...</p>
+                      <div className="text-center space-y-3">
+                        <Loader2 className="w-14 h-14 text-white animate-spin mx-auto drop-shadow-lg" />
+                        <p className="text-white font-bold text-lg drop-shadow-md">Loading destinations...</p>
                       </div>
                     </div>
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="text-center space-y-2">
-                        <Loader2 className="w-12 h-12 text-white animate-spin mx-auto" />
-                        <p className="text-white font-semibold">Preloading flag images...</p>
-                        <div className="w-64 h-2 bg-white/20 rounded-full overflow-hidden mx-auto">
-                          <div className="h-full bg-white transition-all duration-300" style={{ width: `${loadProgress}%` }} />
+                      <div className="text-center space-y-3">
+                        <Loader2 className="w-14 h-14 text-white animate-spin mx-auto drop-shadow-lg" />
+                        <p className="text-white font-bold text-lg drop-shadow-md">Preloading flag images...</p>
+                        <div className="w-72 h-3 bg-white/30 rounded-full overflow-hidden mx-auto border-2 border-white/50">
+                          <div className="h-full bg-gradient-to-r from-green-400 to-teal-400 transition-all duration-300" style={{ width: `${loadProgress}%` }} />
                         </div>
-                        <p className="text-white/80 text-sm">{loadProgress}% complete</p>
+                        <p className="text-white/90 text-base font-semibold">{loadProgress}% complete</p>
                       </div>
                     </div>
                   )}
@@ -661,42 +664,41 @@ export default function Globe() {
     );
   }
 
-  // Empty state when no destinations are available
   if (!destinationsLoading && !progressLoading && destinations.length === 0) {
     return (
-      <div className="min-h-screen bg-gradient-sky">
-        <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10">
-          <nav className="max-w-7xl mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
+      <div className="min-h-screen bg-gradient-to-b from-[hsl(195,85%,75%)] to-[hsl(200,80%,85%)]" role="main">
+        <header className="bg-white/30 backdrop-blur-lg border-b-4 border-white/40 sticky top-0 z-10 shadow-lg">
+          <nav className="max-w-7xl mx-auto px-4 py-4 md:py-6 flex items-center justify-between">
             <button
-              className="bg-white/20 hover:bg-white/30 text-white rounded-full px-4 py-2 font-semibold transition-all flex items-center gap-2"
               onClick={() => setLocation('/dashboard')}
+              className="flex items-center gap-2 bg-white/40 hover:bg-white/60 backdrop-blur px-4 py-2 rounded-full font-bold text-gray-800 transition-all hover:scale-105 active:scale-95"
               data-testid="button-back-to-dashboard"
             >
-              <ArrowLeft className="w-5 h-5" />
-              Back
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back</span>
             </button>
-            <h1 className="font-display font-extrabold text-white text-xl">FIND YOUR ELF</h1>
+            <h1 className="font-display font-extrabold text-white text-2xl md:text-3xl tracking-wide drop-shadow-lg">
+              FIND YOUR ELF
+            </h1>
             <div className="w-24" />
           </nav>
         </header>
 
-        <main className="max-w-7xl mx-auto p-4 md:p-8 py-12">
-          <div className="text-center space-y-6" data-testid="empty-state-destinations">
-            <div className="w-32 h-32 mx-auto bg-white/20 rounded-full flex items-center justify-center">
-              <GlobeIcon className="w-16 h-16 text-white" />
-            </div>
-            <div className="space-y-2">
-              <h2 className="text-2xl font-display font-bold text-white">No Destinations Available</h2>
-              <p className="text-white/80 max-w-md mx-auto">
-                It looks like there are no destinations set up yet. Please check back later or contact support.
-              </p>
-            </div>
+        <main className="max-w-7xl mx-auto p-4 md:p-8">
+          <div className="bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] p-10 md:p-12 text-center border-4 border-blue-100">
+            <GlobeIcon className="w-20 h-20 mx-auto text-blue-400 mb-6" />
+            <h2 className="font-display font-bold text-3xl text-gray-900 mb-4">
+              No Destinations Available
+            </h2>
+            <p className="text-gray-600 font-semibold text-lg mb-8">
+              Check back soon for new adventures!
+            </p>
             <button
-              className="btn-pill-action"
               onClick={() => setLocation('/dashboard')}
-              data-testid="button-back-from-empty"
+              className="bg-gradient-to-r from-blue-500 to-teal-500 text-white font-bold px-10 py-4 rounded-full shadow-[0_10px_30px_-10px_rgba(0,0,0,0.2)] hover:scale-105 active:scale-95 transition-all"
+              data-testid="button-back-to-dashboard-empty"
             >
-              Back to Dashboard
+              BACK TO DASHBOARD
             </button>
           </div>
         </main>
@@ -705,279 +707,196 @@ export default function Globe() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-sky">
-      {/* Skip Link for keyboard navigation */}
-      <a
-        ref={skipLinkRef}
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-md focus:ring-4 focus:ring-blue-300"
-        data-testid="link-skip-to-content"
-      >
-        Skip to main content
-      </a>
-
-      {/* ARIA Live Region for status announcements */}
+    <div className="min-h-screen bg-gradient-to-b from-[hsl(195,85%,75%)] to-[hsl(200,80%,85%)]" role="main">
       <div 
+        role="status" 
         aria-live="polite" 
         aria-atomic="true" 
-        className="sr-only" 
-        role="status"
-        data-testid="status-announcer"
+        className="sr-only"
       >
         {statusMessage}
       </div>
 
-      <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10" role="banner">
-        <nav className="max-w-7xl mx-auto px-4 py-3 md:py-4 flex items-center justify-between" aria-label="Main navigation">
+      <a
+        ref={skipLinkRef}
+        href="#destinations-list"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-600 text-white px-4 py-2 rounded-lg z-50 focus:ring-4 focus:ring-blue-400"
+      >
+        Skip to destinations list
+      </a>
+
+      {/* Enhanced Header with Decorative Elements */}
+      <header className="bg-white/30 backdrop-blur-lg border-b-4 border-white/40 sticky top-0 z-10 shadow-lg">
+        <nav className="max-w-7xl mx-auto px-4 py-4 md:py-6 flex items-center justify-between gap-4">
           <button
-            className={`
-              bg-white/20 hover:bg-white/30 text-white rounded-full font-semibold transition-all flex items-center gap-2
-              focus:outline-none focus:ring-4 focus:ring-blue-300
-              ${isMobile ? 'px-3 py-2 text-sm min-h-[44px]' : 'px-4 py-2'}
-            `}
             onClick={() => setLocation('/dashboard')}
+            className="flex items-center gap-2 bg-white/50 hover:bg-white/70 backdrop-blur px-5 py-3 rounded-full font-bold text-gray-800 transition-all hover:scale-105 active:scale-95 shadow-md border-2 border-white/60"
+            aria-label="Back to dashboard"
             data-testid="button-back-to-dashboard"
-            aria-label="Go back to dashboard"
           >
-            <ArrowLeft className={isMobile ? 'w-4 h-4' : 'w-5 h-5'} aria-hidden="true" />
-            {!isMobile && 'Back'}
+            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+            <span className="hidden sm:inline">Back</span>
           </button>
-          <h1 className={`font-display font-extrabold text-white ${isMobile ? 'text-base' : 'text-xl'}`}>
-            FIND YOUR ELF
-          </h1>
-          <div className={isMobile ? 'w-12' : 'w-24'} aria-hidden="true" />
+          
+          <div className="flex items-center gap-3">
+            <Sparkles className="w-6 h-6 md:w-7 md:h-7 text-yellow-400 sparkle-float" style={{ animationDelay: '0s' }} aria-hidden="true" />
+            <h1 className="font-display font-extrabold text-2xl md:text-4xl tracking-wider gradient-text">
+              FIND YOUR ELF
+            </h1>
+            <Sparkles className="w-6 h-6 md:w-7 md:h-7 text-yellow-400 sparkle-float" style={{ animationDelay: '1.5s' }} aria-hidden="true" />
+          </div>
+          
+          <div className="w-24 md:w-28" />
         </nav>
       </header>
 
-      <main id="main-content" className="max-w-7xl mx-auto p-4 md:p-8 space-y-8" role="main">
-        <section className="card-3d p-4 md:p-8" aria-labelledby="globe-heading">
-          <div className="space-y-4">
-            <div className="text-center space-y-3">
-              <div className="flex items-center justify-center gap-3">
-                <Compass className="w-6 h-6 text-blue-600" aria-hidden="true" />
-                <h2 id="globe-heading" className="text-2xl md:text-3xl font-display font-extrabold text-gray-900">
-                  WHERE IS YOUR ELF HIDING?
-                </h2>
-              </div>
-              <p className="text-gray-600 font-semibold" role="doc-subtitle">
-                {globeError 
-                  ? 'Select a destination below to start your adventure. Use Tab to navigate through destinations, arrow keys to move between them, and Enter or Space to select.'
-                  : 'Click or tap on a destination marker to start your adventure. Keyboard users: Tab through the destination list below and press Enter to select.'
-                }
-              </p>
-            </div>
+      <main className="max-w-7xl mx-auto p-4 md:p-8 space-y-10">
+        <DestinationPreviewCard 
+          point={hoveredPoint!} 
+          position={mousePosition}
+          progressData={hoveredPoint?.progress}
+        />
 
-            {globeError ? (
-              <div className="flex flex-col items-center justify-center py-8" data-testid="container-globe-fallback" style={{ height: isMobile ? '600px' : '800px' }}>
-                <div className="relative">
-                  <img 
-                    src={globeIcon} 
-                    alt="Interactive Globe" 
-                    className="w-96 h-96 md:w-[600px] md:h-[600px] object-contain"
-                    data-testid="img-globe-fallback"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <GlobeIcon className="w-48 h-48 md:w-64 md:h-64 text-blue-500/20" />
-                  </div>
-                </div>
-                <p className="text-sm text-gray-500 mt-4 max-w-md text-center">
-                  3D globe unavailable in this environment. Use the destination list below to explore.
-                </p>
-              </div>
-            ) : (
-              <div 
-                className="relative w-full flex items-center justify-center" 
-                style={{ height: isMobile ? '600px' : '800px' }} 
-                data-testid="container-globe-3d"
+        {/* Enhanced Main Globe Section with 3D Styling */}
+        <section 
+          className="bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] p-8 md:p-12 space-y-8 border-4 border-blue-200 relative overflow-hidden"
+          aria-labelledby="globe-heading"
+        >
+          {/* Decorative corner accents */}
+          <div className="absolute top-0 left-0 w-20 h-20 border-l-4 border-t-4 border-green-400 rounded-tl-3xl opacity-40" aria-hidden="true" />
+          <div className="absolute top-0 right-0 w-20 h-20 border-r-4 border-t-4 border-teal-400 rounded-tr-3xl opacity-40" aria-hidden="true" />
+          <div className="absolute bottom-0 left-0 w-20 h-20 border-l-4 border-b-4 border-blue-400 rounded-bl-3xl opacity-40" aria-hidden="true" />
+          <div className="absolute bottom-0 right-0 w-20 h-20 border-r-4 border-b-4 border-purple-400 rounded-br-3xl opacity-40" aria-hidden="true" />
+
+          <div className="text-center space-y-4 relative">
+            <div className="flex items-center justify-center gap-3">
+              <Sparkles className="w-7 h-7 text-green-500 sparkle-float" style={{ animationDelay: '0.5s' }} aria-hidden="true" />
+              <h2 
+                id="globe-heading" 
+                className="font-display font-extrabold text-3xl md:text-4xl bg-gradient-to-r from-[hsl(270,75%,60%)] via-[hsl(180,65%,55%)] to-[hsl(145,70%,50%)] bg-clip-text text-transparent"
               >
-                {/* Hover Preview Card */}
-                {hoveredPoint && !isMobile && mousePosition && (
-                  <DestinationPreviewCard
-                    point={hoveredPoint}
-                    position={mousePosition}
-                    progressData={progressMap[hoveredPoint.id]}
-                  />
-                )}
+                WHERE IS YOUR ELF HIDING?
+              </h2>
+              <Sparkles className="w-7 h-7 text-teal-500 sparkle-float" style={{ animationDelay: '2s' }} aria-hidden="true" />
+            </div>
+            <p className="text-gray-700 font-semibold text-lg max-w-2xl mx-auto" role="doc-subtitle">
+              {globeError 
+                ? 'Explore destinations from the list below' 
+                : 'Click on a flag to discover a new destination and meet your elf!'}
+            </p>
+          </div>
 
+          {/* Globe Container with Decorative Frame */}
+          <div className="relative">
+            {!globeError && (
+              <div className="relative w-full flex items-center justify-center p-6 bg-gradient-to-br from-blue-50 to-teal-50 rounded-2xl border-4 border-blue-200 shadow-inner" style={{ height: isMobile ? '600px' : '800px' }}>
+                {/* Decorative inner frame */}
+                <div className="absolute inset-4 border-2 border-dashed border-blue-300 rounded-xl pointer-events-none" aria-hidden="true" />
+                
                 <GlobeGL
                   ref={globeEl}
                   globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
-                  backgroundColor="rgba(0,0,0,0)"
+                  bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
+                  backgroundImageUrl="//unpkg.com/three-globe/example/img/night-sky.png"
+                  
+                  width={isMobile ? window.innerWidth - 80 : Math.min(window.innerWidth - 300, 800)}
+                  height={isMobile ? 500 : 700}
+                  
+                  pointsData={globePoints}
+                  pointLat="lat"
+                  pointLng="lng"
+                  pointColor="color"
+                  pointAltitude={0.05}
+                  pointRadius={0.5}
                   
                   htmlElementsData={globePoints}
                   htmlLat="lat"
                   htmlLng="lng"
-                  htmlAltitude={0}
+                  htmlAltitude={0.05}
                   htmlElement={(d: any) => {
                     const container = document.createElement('div');
-                    container.style.position = 'relative';
-                    container.style.display = 'flex';
-                    container.style.flexDirection = 'column';
-                    container.style.alignItems = 'center';
-                    container.style.cursor = d.locked ? 'not-allowed' : 'pointer';
-                    
-                    // Mobile/desktop detection for responsive sizing (default to desktop if undefined)
-                    const deviceType: 'mobile' | 'desktop' = isMobile ? 'mobile' : 'desktop';
-                    
-                    // Determine marker status
-                    const isCompleted = d.completed;
-                    const isInProgress = d.progress?.roundStatus === 'in_progress';
-                    const isSelected = d.id === selectedDestination;
-                    const isTouched = d.id === touchedPoint;
-                    
-                    // Use responsive pole sizes based on device with fallbacks
-                    const poleSizes = POLE_SIZES[deviceType] || POLE_SIZES.desktop;
-                    const poleSize = (isSelected ? poleSizes.selected : poleSizes.normal) || { base: 35, hover: 45 };
-                    
-                    // Pin pole/stick going into the earth - uses transform for height changes
-                    const pole = document.createElement('div');
-                    pole.style.width = '4px';
-                    pole.style.height = `${poleSize?.base || 35}px`;
-                    pole.style.background = `linear-gradient(to bottom, ${d.color}, transparent)`;
-                    pole.style.borderRadius = '2px';
-                    pole.style.marginBottom = '-2px';
-                    pole.className = 'globe-pole-transition';
-                    pole.dataset.baseHeight = String(poleSize?.base || 35);
-                    pole.dataset.hoverHeight = String(poleSize?.hover || 45);
-                    
-                    // Get country code for flag image
-                    const countryCode = d.countryCode || getCountryCode(d.country);
-                    
-                    // Use responsive flag sizes based on device with fallbacks
-                    const flagSizes = FLAG_SIZES[deviceType] || FLAG_SIZES.desktop;
-                    const flagSize = (isSelected ? flagSizes.selected : flagSizes.normal) || { width: 45, height: 34, minTouch: 45 };
-                    const flagUrl = countryCode ? getFlagUrl(countryCode, isSelected ? 'w160' : 'w80') : null;
-                    
-                    // Check if image is preloaded and available
-                    const useImage = flagUrl && isImageLoaded(flagUrl) && !hasImageError(flagUrl);
-                    
-                    // Staggered animation delay for appearance only
-                    const animationDelay = `${d.index * 0.1}s`;
-                    
-                    if (useImage && flagUrl) {
-                      // Use preloaded image
-                      const flag = document.createElement('img');
-                      flag.src = flagUrl;
-                      flag.alt = `${d.country} flag`;
-                      flag.style.width = `${flagSize?.width || 45}px`;
-                      flag.style.height = `${flagSize?.height || 34}px`;
-                      flag.style.objectFit = 'cover';
-                      flag.style.borderRadius = '4px';
-                      flag.style.border = `2px solid ${d.color}`;
-                      flag.style.position = 'relative';
-                      flag.style.setProperty('--glow-color', d.color);
-                      flag.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'none';
-                      flag.style.pointerEvents = 'none';
-                      
-                      // Mobile: ensure minimum touch target size (44x44px)
-                      if (isMobile) {
-                        flag.style.minWidth = `${flagSize?.minTouch || 44}px`;
-                        flag.style.minHeight = `${flagSize?.minTouch || 44}px`;
-                        flag.style.touchAction = 'manipulation';
-                      }
-                      
-                      // Base classes: appearance animation + hover transition
-                      let flagClasses = 'globe-flag-appear globe-flag-hover';
-                      
-                      // Only selected destination gets pulse animation
-                      if (isSelected && !d.locked) {
-                        flagClasses += ' globe-flag-selected';
-                      }
-                      
-                      // Static glow effects (no animation) for visual status
-                      if (!d.locked) {
-                        if (isCompleted) {
-                          flagClasses += ' globe-flag-completed';
-                        } else if (isInProgress || isSelected) {
-                          flagClasses += ' globe-flag-glow';
-                        }
-                      }
-                      
-                      flag.className = flagClasses;
-                      flag.style.animationDelay = animationDelay;
-                      
-                      container.appendChild(flag);
-                      
-                      // Touch event handlers for mobile
-                      if (isMobile) {
-                        container.addEventListener('touchstart', (e) => {
-                          if (!d.locked) {
-                            e.preventDefault();
-                            setTouchedPoint(d.id);
-                            flag.style.transform = 'scale(1.15) translateZ(0)';
-                            pole.style.height = `${poleSize?.hover || 45}px`;
-                            
-                            // Trigger haptic feedback if available
-                            if ('vibrate' in navigator) {
-                              navigator.vibrate(10);
-                            }
-                          }
-                        }, { passive: false });
-                        
-                        container.addEventListener('touchend', (e) => {
-                          if (!d.locked) {
-                            e.preventDefault();
-                            setTimeout(() => setTouchedPoint(null), 200);
-                            flag.style.transform = '';
-                            pole.style.height = `${poleSize?.base || 35}px`;
-                          }
-                        }, { passive: false });
-                      } else {
-                        // Desktop hover effects - only transform on hover
-                        container.addEventListener('mouseenter', (e: MouseEvent) => {
-                          if (!d.locked) {
-                            flag.style.transform = 'scale(1.15) translateZ(0)';
-                            pole.style.height = `${poleSize?.hover || 45}px`;
-                            handlePointHover(d, e);
-                          }
-                        });
+                    container.style.cssText = `
+                      position: relative;
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      cursor: ${d.locked ? 'not-allowed' : 'pointer'};
+                      pointer-events: all;
+                      filter: ${d.locked ? 'grayscale(80%)' : 'none'};
+                      opacity: ${d.locked ? '0.5' : '1'};
+                    `;
 
-                        container.addEventListener('mousemove', (e: MouseEvent) => {
-                          if (!d.locked) {
-                            handlePointHover(d, e);
-                          }
-                        });
-                        
-                        container.addEventListener('mouseleave', () => {
-                          flag.style.transform = '';
-                          pole.style.height = `${poleSize?.base || 35}px`;
-                          handlePointHover(null);
-                          setMousePosition(null);
-                        });
-                      }
-                    } else {
-                      // Fallback to emoji flag
+                    const poleSize = isMobile ? POLE_SIZES.mobile : POLE_SIZES.desktop;
+                    const isSelected = d.id === selectedDestination;
+                    const isHovered = hoveredPoint?.id === d.id;
+                    const isTouched = touchedPoint === d.id;
+
+                    const pole = document.createElement('div');
+                    pole.className = 'globe-pole-transition';
+                    pole.style.cssText = `
+                      width: 3px;
+                      height: ${isSelected ? poleSize.selected.base : poleSize.normal.base}px;
+                      background: linear-gradient(to bottom, ${d.color}, transparent);
+                      margin-bottom: 2px;
+                      border-radius: 2px;
+                    `;
+
+                    if (!d.locked) {
+                      const flagSize = isMobile ? FLAG_SIZES.mobile : FLAG_SIZES.desktop;
+                      const size = isSelected ? flagSize.selected : flagSize.normal;
+                      
+                      const countryCode = d.countryCode || getCountryCode(d.country);
+                      const flagUrl = countryCode ? getFlagUrl(countryCode, isSelected ? 'w160' : 'w80') : null;
+                      
+                      const touchTarget = Math.max(size.width, size.height, size.minTouch);
+                      
                       const emojiFlag = document.createElement('div');
-                      emojiFlag.innerHTML = d.flag;
-                      emojiFlag.style.fontSize = isMobile 
-                        ? (isSelected ? '36px' : '32px') 
-                        : (isSelected ? '40px' : '32px');
-                      emojiFlag.style.lineHeight = '1';
-                      emojiFlag.style.position = 'relative';
-                      emojiFlag.style.setProperty('--glow-color', d.color);
-                      emojiFlag.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'none';
-                      emojiFlag.style.pointerEvents = 'none';
-                      
-                      // Mobile: ensure minimum touch target size
-                      if (isMobile) {
-                        emojiFlag.style.minWidth = `${flagSize?.minTouch || 44}px`;
-                        emojiFlag.style.minHeight = `${flagSize?.minTouch || 44}px`;
-                        emojiFlag.style.display = 'flex';
-                        emojiFlag.style.alignItems = 'center';
-                        emojiFlag.style.justifyContent = 'center';
-                        emojiFlag.style.touchAction = 'manipulation';
+                      emojiFlag.style.cssText = `
+                        position: relative;
+                        width: ${size.width}px;
+                        height: ${size.height}px;
+                        min-width: ${touchTarget}px;
+                        min-height: ${touchTarget}px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        border-radius: 8px;
+                        overflow: hidden;
+                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                        background: white;
+                        border: 3px solid ${d.color};
+                        --glow-color: ${d.color};
+                      `;
+
+                      if (flagUrl && isImageLoaded(flagUrl)) {
+                        const img = document.createElement('img');
+                        img.src = flagUrl;
+                        img.alt = `${d.country} flag`;
+                        img.loading = 'eager';
+                        img.style.cssText = `
+                          width: 100%;
+                          height: 100%;
+                          object-fit: cover;
+                          display: block;
+                        `;
+                        emojiFlag.appendChild(img);
+                      } else {
+                        emojiFlag.textContent = d.flag;
+                        emojiFlag.style.fontSize = `${size.width * 0.6}px`;
                       }
+
+                      const animationDelay = `${d.index * 0.1}s`;
                       
-                      // Base classes: appearance animation + hover transition
-                      let emojiFlagClasses = 'globe-flag-appear globe-flag-hover';
+                      let emojiFlagClasses = 'globe-flag-appear globe-flag-hover globe-flag-no-zoom';
                       
-                      // Only selected destination gets pulse animation
-                      if (isSelected && !d.locked) {
+                      if (isSelected) {
                         emojiFlagClasses += ' globe-flag-selected';
                       }
                       
-                      // Static glow effects (no animation) for visual status
                       if (!d.locked) {
+                        const isCompleted = d.progress?.completed;
+                        const isInProgress = d.progress?.roundStatus === 'in_progress';
+                        
                         if (isCompleted) {
                           emojiFlagClasses += ' globe-flag-completed';
                         } else if (isInProgress || isSelected) {
@@ -990,16 +909,15 @@ export default function Globe() {
                       
                       container.appendChild(emojiFlag);
                       
-                      // Touch event handlers for mobile
                       if (isMobile) {
                         container.addEventListener('touchstart', (e) => {
                           if (!d.locked) {
                             e.preventDefault();
                             setTouchedPoint(d.id);
                             emojiFlag.style.transform = 'scale(1.15) translateZ(0)';
-                            pole.style.height = `${poleSize?.hover || 45}px`;
+                            const currentPoleSize = isSelected ? poleSize.selected : poleSize.normal;
+                            pole.style.height = `${currentPoleSize.hover}px`;
                             
-                            // Trigger haptic feedback if available
                             if ('vibrate' in navigator) {
                               navigator.vibrate(10);
                             }
@@ -1011,15 +929,16 @@ export default function Globe() {
                             e.preventDefault();
                             setTimeout(() => setTouchedPoint(null), 200);
                             emojiFlag.style.transform = '';
-                            pole.style.height = `${poleSize?.base || 35}px`;
+                            const currentPoleSize = isSelected ? poleSize.selected : poleSize.normal;
+                            pole.style.height = `${currentPoleSize.base}px`;
                           }
                         }, { passive: false });
                       } else {
-                        // Desktop hover effects - only transform on hover
                         container.addEventListener('mouseenter', (e: MouseEvent) => {
                           if (!d.locked) {
                             emojiFlag.style.transform = 'scale(1.15) translateZ(0)';
-                            pole.style.height = `${poleSize?.hover || 45}px`;
+                            const currentPoleSize = isSelected ? poleSize.selected : poleSize.normal;
+                            pole.style.height = `${currentPoleSize.hover}px`;
                             handlePointHover(d, e);
                           }
                         });
@@ -1032,7 +951,8 @@ export default function Globe() {
                         
                         container.addEventListener('mouseleave', () => {
                           emojiFlag.style.transform = '';
-                          pole.style.height = `${poleSize?.base || 35}px`;
+                          const currentPoleSize = isSelected ? poleSize.selected : poleSize.normal;
+                          pole.style.height = `${currentPoleSize.base}px`;
                           handlePointHover(null);
                           setMousePosition(null);
                         });
@@ -1061,31 +981,33 @@ export default function Globe() {
               </div>
             )}
 
+            {/* Enhanced Legend */}
             <div 
-              className="flex flex-wrap justify-center gap-4 pt-4" 
+              className="flex flex-wrap justify-center gap-6 pt-6" 
               role="list" 
               aria-label="Destination status legend"
             >
-              <div className="flex items-center gap-2" role="listitem">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#8B5CF6' }} aria-hidden="true" />
-                <span className="text-sm font-semibold text-gray-700">Not Started</span>
+              <div className="flex items-center gap-2 bg-white/60 px-4 py-2 rounded-full shadow-md border-2 border-purple-200" role="listitem">
+                <div className="w-4 h-4 rounded-full shadow-md" style={{ backgroundColor: '#8B5CF6' }} aria-hidden="true" />
+                <span className="text-sm font-bold text-gray-800">Not Started</span>
               </div>
-              <div className="flex items-center gap-2" role="listitem">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#3B82F6' }} aria-hidden="true" />
-                <span className="text-sm font-semibold text-gray-700">In Progress</span>
+              <div className="flex items-center gap-2 bg-white/60 px-4 py-2 rounded-full shadow-md border-2 border-blue-200" role="listitem">
+                <div className="w-4 h-4 rounded-full shadow-md" style={{ backgroundColor: '#3B82F6' }} aria-hidden="true" />
+                <span className="text-sm font-bold text-gray-800">In Progress</span>
               </div>
-              <div className="flex items-center gap-2" role="listitem">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#10B981' }} aria-hidden="true" />
-                <span className="text-sm font-semibold text-gray-700">Completed</span>
+              <div className="flex items-center gap-2 bg-white/60 px-4 py-2 rounded-full shadow-md border-2 border-green-200" role="listitem">
+                <div className="w-4 h-4 rounded-full shadow-md" style={{ backgroundColor: '#10B981' }} aria-hidden="true" />
+                <span className="text-sm font-bold text-gray-800">Completed</span>
               </div>
-              <div className="flex items-center gap-2" role="listitem">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#6B7280' }} aria-hidden="true" />
-                <span className="text-sm font-semibold text-gray-700">Locked</span>
+              <div className="flex items-center gap-2 bg-white/60 px-4 py-2 rounded-full shadow-md border-2 border-gray-200" role="listitem">
+                <div className="w-4 h-4 rounded-full shadow-md" style={{ backgroundColor: '#6B7280' }} aria-hidden="true" />
+                <span className="text-sm font-bold text-gray-800">Locked</span>
               </div>
             </div>
           </div>
         </section>
 
+        {/* Enhanced Destination Details Modal */}
         {selected && !selected.locked && (
           <div 
             ref={detailsModalRef}
@@ -1094,10 +1016,10 @@ export default function Globe() {
             aria-describedby="destination-description"
             aria-modal="true"
             className={`
-              card-3d space-y-6 relative
+              bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] space-y-8 relative border-4 border-blue-200
               ${isMobile 
-                ? 'fixed bottom-0 left-0 right-0 p-6 rounded-t-3xl rounded-b-none animate-in slide-in-from-bottom-full duration-500 z-30 max-h-[70vh] overflow-y-auto' 
-                : 'p-8 animate-in fade-in-0 slide-in-from-bottom-4 duration-500'
+                ? 'fixed bottom-0 left-0 right-0 p-8 rounded-t-3xl rounded-b-none animate-in slide-in-from-bottom-full duration-500 z-30 max-h-[75vh] overflow-y-auto' 
+                : 'p-10 animate-in fade-in-0 slide-in-from-bottom-4 duration-500'
               }
             `}
             data-testid="card-destination-details"
@@ -1106,14 +1028,12 @@ export default function Globe() {
                 e.preventDefault();
                 setSelectedDestination(null);
                 announceToScreenReader(`Closed details for ${selected.name}`);
-                // Return focus to the destination card
                 setTimeout(() => {
                   destinationRefs.current.get(selected.id)?.focus();
                 }, 100);
                 return;
               }
 
-              // Focus trap: Tab cycling
               if (e.key === 'Tab') {
                 const modal = detailsModalRef.current;
                 if (!modal) return;
@@ -1139,51 +1059,50 @@ export default function Globe() {
               }
             }}
           >
-            {/* Close button */}
             <button
               ref={closeButtonRef}
               onClick={() => {
                 setSelectedDestination(null);
                 announceToScreenReader(`Closed details for ${selected.name}`);
-                // Return focus to the destination card
                 setTimeout(() => {
                   destinationRefs.current.get(selected.id)?.focus();
                 }, 100);
               }}
               className={`
-                absolute top-4 right-4 p-2 rounded-full bg-gray-100 hover:bg-gray-200 
-                focus:outline-none focus:ring-4 focus:ring-blue-400 transition-all
-                ${isMobile ? 'w-10 h-10' : 'w-12 h-12'}
+                absolute top-5 right-5 p-3 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300
+                focus:outline-none focus:ring-4 focus:ring-blue-400 transition-all shadow-md hover:shadow-lg hover:scale-110 active:scale-95
+                ${isMobile ? 'w-11 h-11' : 'w-14 h-14'}
               `}
               aria-label={`Close details for ${selected.name}`}
               data-testid="button-close-destination-details"
             >
-              <X className={`${isMobile ? 'w-5 h-5' : 'w-6 h-6'} mx-auto`} aria-hidden="true" />
+              <X className={`${isMobile ? 'w-5 h-5' : 'w-7 h-7'} mx-auto text-gray-700`} aria-hidden="true" />
               <VisuallyHidden>Close</VisuallyHidden>
             </button>
-            <div className="text-center space-y-4">
-              <span className={`inline-block animate-in zoom-in-50 duration-500 ${isMobile ? 'text-5xl' : 'text-6xl'}`} aria-hidden="true">
+            
+            <div className="text-center space-y-5">
+              <span className={`inline-block animate-in zoom-in-50 duration-500 ${isMobile ? 'text-6xl' : 'text-7xl'} drop-shadow-lg`} aria-hidden="true">
                 {selected.flag}
               </span>
               <div>
-                <h3 id="destination-title" className={`font-display font-extrabold text-gray-900 ${isMobile ? 'text-2xl' : 'text-3xl'}`}>
+                <h3 id="destination-title" className={`font-display font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent ${isMobile ? 'text-3xl' : 'text-4xl'}`}>
                   {selected.name}
                 </h3>
-                <p className={`text-gray-600 font-semibold mt-2 ${isMobile ? 'text-sm' : ''}`}>
+                <p className={`text-gray-700 font-bold mt-2 ${isMobile ? 'text-base' : 'text-lg'}`}>
                   {selected.country}
                 </p>
               </div>
-              <p id="destination-description" className={`font-semibold text-blue-600 italic max-w-2xl mx-auto ${isMobile ? 'text-base' : 'text-lg'}`}>
+              <p id="destination-description" className={`font-semibold text-blue-600 italic max-w-2xl mx-auto bg-blue-50 px-6 py-3 rounded-2xl border-2 border-blue-200 ${isMobile ? 'text-base' : 'text-lg'}`}>
                 "{selected.greeting}"
               </p>
             </div>
 
-            <div className="space-y-4">
-              <h4 className={`text-center font-display font-bold text-gray-900 ${isMobile ? 'text-lg' : 'text-xl'}`}>
+            <div className="space-y-6">
+              <h4 className={`text-center font-display font-extrabold text-gray-900 ${isMobile ? 'text-xl' : 'text-2xl'}`}>
                 Learning Rounds
               </h4>
               <div 
-                className={`flex justify-center ${isMobile ? 'gap-2' : 'gap-3'}`}
+                className={`flex justify-center ${isMobile ? 'gap-3' : 'gap-4'}`}
                 role="list"
                 aria-label="Learning rounds progress"
               >
@@ -1203,29 +1122,29 @@ export default function Globe() {
                       key={round}
                       role="listitem"
                       aria-label={`${ROUND_LABELS[round]} round, ${roundStatus}`}
-                      className={`flex flex-col items-center ${isMobile ? 'gap-1' : 'gap-2'}`}
+                      className={`flex flex-col items-center ${isMobile ? 'gap-2' : 'gap-3'}`}
                       data-testid={`round-indicator-${round}`}
                     >
                       <div
                         className={`
-                          ${isMobile ? 'w-10 h-10' : 'w-12 h-12'} 
-                          rounded-full flex items-center justify-center font-bold
+                          ${isMobile ? 'w-12 h-12' : 'w-16 h-16'} 
+                          rounded-full flex items-center justify-center font-bold shadow-lg border-[3px]
                           transition-all duration-300
-                          ${isComplete ? 'bg-green-500 text-white scale-110' : ''}
-                          ${isCurrent ? `bg-blue-500 text-white scale-110 ${isMobile ? 'ring-2' : 'ring-4'} ring-blue-300 ${prefersReducedMotion ? '' : 'animate-pulse'}` : ''}
-                          ${isLocked ? 'bg-gray-300 text-gray-500' : ''}
+                          ${isComplete ? 'bg-gradient-to-br from-green-400 to-green-600 text-white scale-110 border-green-700' : ''}
+                          ${isCurrent ? `bg-gradient-to-br from-blue-400 to-blue-600 text-white scale-110 ${isMobile ? 'ring-3' : 'ring-4'} ring-blue-300 border-blue-700 ${prefersReducedMotion ? '' : 'animate-pulse'}` : ''}
+                          ${isLocked ? 'bg-gradient-to-br from-gray-200 to-gray-300 text-gray-500 border-gray-400' : ''}
                         `}
                         aria-hidden="true"
                       >
                         {isComplete ? (
-                          <CheckCircle2 className={isMobile ? 'w-5 h-5' : 'w-6 h-6'} />
+                          <CheckCircle2 className={isMobile ? 'w-6 h-6' : 'w-8 h-8'} />
                         ) : isCurrent ? (
-                          <Circle className={isMobile ? 'w-5 h-5' : 'w-6 h-6'} fill-current />
+                          <Circle className={isMobile ? 'w-6 h-6' : 'w-8 h-8'} fill-current />
                         ) : (
-                          <span className={isMobile ? 'text-xs' : 'text-sm'}>{index + 1}</span>
+                          <span className={isMobile ? 'text-sm' : 'text-base'}>{index + 1}</span>
                         )}
                       </div>
-                      <span className={`font-semibold text-gray-700 text-center ${isMobile ? 'text-[10px]' : 'text-xs'}`}>
+                      <span className={`font-bold text-gray-800 text-center ${isMobile ? 'text-xs' : 'text-sm'}`}>
                         {ROUND_LABELS[round]}
                       </span>
                     </div>
@@ -1233,8 +1152,8 @@ export default function Globe() {
                 })}
               </div>
               
-              <div className="text-center">
-                <p className="text-sm font-semibold text-gray-600" role="status" aria-live="polite">
+              <div className="text-center bg-gradient-to-r from-blue-50 to-purple-50 px-6 py-3 rounded-2xl border-2 border-blue-200">
+                <p className="text-base font-bold text-gray-800" role="status" aria-live="polite">
                   {getRoundProgress(progressMap[selected.id])} of 5 rounds completed
                 </p>
               </div>
@@ -1242,7 +1161,13 @@ export default function Globe() {
 
             <button
               ref={startQuestButtonRef}
-              className={`btn-pill-action w-full focus:outline-none focus:ring-4 focus:ring-blue-400 ${isMobile ? 'text-lg min-h-[50px]' : 'text-xl'}`}
+              className={`
+                w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 
+                text-white font-extrabold rounded-full shadow-[0_10px_30px_-10px_rgba(0,0,0,0.3)] 
+                transition-all hover:scale-105 active:scale-95 border-[3px] border-green-600
+                focus:outline-none focus:ring-4 focus:ring-green-400 
+                ${isMobile ? 'text-lg min-h-[56px] py-4' : 'text-xl min-h-[64px] py-5'}
+              `}
               onClick={handleStartQuest}
               aria-label={`${progressMap[selected.id]?.roundStatus === 'in_progress' ? 'Continue quest' : 'Start quest'} for ${selected.name}`}
               data-testid="button-start-quest"
@@ -1254,11 +1179,25 @@ export default function Globe() {
           </div>
         )}
 
-        <section className="space-y-4" aria-labelledby="destinations-heading">
-          <h3 id="destinations-heading" className={`text-center font-display font-bold text-gray-900 ${isMobile ? 'text-xl' : 'text-2xl'}`}>
-            All Destinations
-          </h3>
-          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${isMobile ? 'gap-4' : 'gap-6'}`} role="list">
+        {/* Decorative Separator */}
+        <div className="flex items-center justify-center gap-4 py-4" aria-hidden="true">
+          <div className="h-1 w-24 bg-gradient-to-r from-transparent via-blue-400 to-transparent rounded-full" />
+          <Star className="w-6 h-6 text-blue-400" />
+          <div className="h-1 w-24 bg-gradient-to-r from-transparent via-blue-400 to-transparent rounded-full" />
+        </div>
+
+        {/* Enhanced All Destinations Section */}
+        <section className="space-y-6" aria-labelledby="destinations-heading" id="destinations-list">
+          <div className="text-center">
+            <h3 id="destinations-heading" className={`font-display font-extrabold bg-gradient-to-r from-purple-600 to-teal-600 bg-clip-text text-transparent ${isMobile ? 'text-2xl' : 'text-3xl'}`}>
+              All Destinations
+            </h3>
+            <p className="text-gray-600 font-semibold mt-2">
+              Choose your next adventure
+            </p>
+          </div>
+          
+          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${isMobile ? 'gap-5' : 'gap-7'}`} role="list">
             {destinationsWithStatus.map((dest, index) => {
               const roundsCompleted = getRoundProgress(progressMap[dest.id]);
               const status = dest.completed ? 'Completed' : 
@@ -1279,14 +1218,18 @@ export default function Globe() {
                   aria-disabled={dest.locked}
                   tabIndex={dest.locked ? -1 : 0}
                   className={`
-                    card-3d text-left transition-all
+                    bg-white rounded-3xl shadow-[0_10px_30px_-10px_rgba(0,0,0,0.2)] text-left transition-all border-[3px]
                     focus:outline-none focus:ring-4 focus:ring-blue-400 focus:ring-offset-2
-                    ${isMobile ? 'p-4 min-h-[120px] active:scale-[0.98]' : 'p-6 hover:scale-105'}
+                    ${isMobile ? 'p-5 min-h-[140px] active:scale-[0.98]' : 'p-7 hover:scale-105 hover:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.25)]'}
                     ${selectedDestination === dest.id
-                      ? 'ring-4 ring-blue-500 scale-105'
+                      ? 'ring-4 ring-blue-500 scale-105 border-blue-400'
                       : dest.locked
-                      ? 'opacity-60 cursor-not-allowed'
-                      : ''
+                      ? 'opacity-50 cursor-not-allowed border-gray-300'
+                      : dest.completed
+                      ? 'border-green-300 bg-gradient-to-br from-white to-green-50'
+                      : progressMap[dest.id]?.roundStatus === 'in_progress'
+                      ? 'border-blue-300 bg-gradient-to-br from-white to-blue-50'
+                      : 'border-purple-300 bg-gradient-to-br from-white to-purple-50'
                     }
                   `}
                   style={{ touchAction: isMobile ? 'manipulation' : 'auto' }}
@@ -1336,86 +1279,93 @@ export default function Globe() {
                   disabled={dest.locked}
                   data-testid={`card-globe-destination-${dest.id}`}
                 >
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between">
-                    <span className="text-5xl">{dest.flag}</span>
-                    {dest.completed && (
-                      <Badge className="bg-green-500 text-white font-bold">
-                        Completed
-                      </Badge>
-                    )}
-                    {dest.locked && (
-                      <Badge className="bg-gray-400 text-white font-bold flex items-center gap-1">
-                        <Lock className="w-3 h-3" />
-                        Locked
-                      </Badge>
-                    )}
-                  </div>
-                  
-                  <div>
-                    <h3 className="font-display font-bold text-xl text-gray-900">
-                      {dest.name}
-                    </h3>
-                    <p className="text-sm text-gray-600 mt-1">
-                      {dest.country}
-                    </p>
-                  </div>
-
-                  {!dest.locked && (
-                    <div className="space-y-2">
-                      <p className="text-sm font-semibold text-blue-600 italic">
-                        "{dest.greeting}"
-                      </p>
-                      <TooltipProvider>
-                        <div className="flex gap-1">
-                          {ROUNDS.map((round) => {
-                            const isComplete = progressMap[dest.id]?.roundsCompleted?.some(
-                              (r) => r.round === round
-                            );
-                            const isCurrent = progressMap[dest.id]?.round === round && 
-                                             progressMap[dest.id]?.roundStatus === 'in_progress';
-                            const roundStatus = isComplete ? 'Completed' : 
-                                               isCurrent ? 'In Progress' : 
-                                               'Not Started';
-                            
-                            return (
-                              <Tooltip key={round} delayDuration={300}>
-                                <TooltipTrigger asChild>
-                                  <div
-                                    className={`w-2 h-2 rounded-full cursor-help transition-transform hover:scale-150 ${
-                                      isComplete ? 'bg-green-500' : 
-                                      isCurrent ? 'bg-blue-500 animate-pulse' :
-                                      'bg-gray-300'
-                                    }`}
-                                  />
-                                </TooltipTrigger>
-                                <TooltipContent 
-                                  side="top" 
-                                  className="bg-gray-900 text-white px-3 py-2 rounded-lg shadow-xl border border-gray-700"
-                                >
-                                  <div className="flex items-center gap-2">
-                                    {isComplete ? (
-                                      <CheckCircle2 className="w-4 h-4 text-green-400" />
-                                    ) : isCurrent ? (
-                                      <Circle className="w-4 h-4 text-blue-400 fill-current" />
-                                    ) : (
-                                      <Lock className="w-4 h-4 text-gray-400" />
-                                    )}
-                                    <div>
-                                      <p className="font-semibold text-sm">{ROUND_LABELS[round]}</p>
-                                      <p className="text-xs text-gray-300">{roundStatus}</p>
-                                    </div>
-                                  </div>
-                                </TooltipContent>
-                              </Tooltip>
-                            );
-                          })}
-                        </div>
-                      </TooltipProvider>
+                  <div className="space-y-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="text-6xl drop-shadow-md">{dest.flag}</span>
+                      {dest.completed && (
+                        <Badge className="bg-gradient-to-r from-green-500 to-green-600 text-white font-bold text-sm px-3 py-1.5 shadow-md border-2 border-green-700">
+                          <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                          Completed
+                        </Badge>
+                      )}
+                      {!dest.completed && progressMap[dest.id]?.roundStatus === 'in_progress' && (
+                        <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold text-sm px-3 py-1.5 shadow-md border-2 border-blue-700">
+                          <Circle className="w-3.5 h-3.5 mr-1 fill-current" />
+                          In Progress
+                        </Badge>
+                      )}
+                      {dest.locked && (
+                        <Badge className="bg-gradient-to-r from-gray-400 to-gray-500 text-white font-bold text-sm px-3 py-1.5 shadow-md border-2 border-gray-600 flex items-center gap-1">
+                          <Lock className="w-3.5 h-3.5" />
+                          Locked
+                        </Badge>
+                      )}
                     </div>
-                  )}
-                </div>
-              </button>
+                    
+                    <div>
+                      <h3 className="font-display font-bold text-2xl text-gray-900">
+                        {dest.name}
+                      </h3>
+                      <p className="text-sm text-gray-600 font-semibold mt-1.5">
+                        {dest.country}
+                      </p>
+                    </div>
+
+                    {!dest.locked && (
+                      <div className="space-y-3">
+                        <p className="text-sm font-semibold text-blue-600 italic bg-blue-50 px-4 py-2 rounded-xl border-2 border-blue-200">
+                          "{dest.greeting}"
+                        </p>
+                        <TooltipProvider>
+                          <div className="flex gap-2">
+                            {ROUNDS.map((round) => {
+                              const isComplete = progressMap[dest.id]?.roundsCompleted?.some(
+                                (r) => r.round === round
+                              );
+                              const isCurrent = progressMap[dest.id]?.round === round && 
+                                               progressMap[dest.id]?.roundStatus === 'in_progress';
+                              const roundStatus = isComplete ? 'Completed' : 
+                                                 isCurrent ? 'In Progress' : 
+                                                 'Not Started';
+                              
+                              return (
+                                <Tooltip key={round} delayDuration={300}>
+                                  <TooltipTrigger asChild>
+                                    <div
+                                      className={`w-2.5 h-2.5 rounded-full cursor-help transition-transform hover:scale-150 shadow-sm ${
+                                        isComplete ? 'bg-green-500 ring-2 ring-green-300' : 
+                                        isCurrent ? 'bg-blue-500 animate-pulse ring-2 ring-blue-300' :
+                                        'bg-gray-300'
+                                      }`}
+                                    />
+                                  </TooltipTrigger>
+                                  <TooltipContent 
+                                    side="top" 
+                                    className="bg-gray-900 text-white px-4 py-2.5 rounded-xl shadow-xl border-2 border-gray-700"
+                                  >
+                                    <div className="flex items-center gap-2">
+                                      {isComplete ? (
+                                        <CheckCircle2 className="w-4 h-4 text-green-400" />
+                                      ) : isCurrent ? (
+                                        <Circle className="w-4 h-4 text-blue-400 fill-current" />
+                                      ) : (
+                                        <Lock className="w-4 h-4 text-gray-400" />
+                                      )}
+                                      <div>
+                                        <p className="font-bold text-sm">{ROUND_LABELS[round]}</p>
+                                        <p className="text-xs text-gray-300 font-semibold">{roundStatus}</p>
+                                      </div>
+                                    </div>
+                                  </TooltipContent>
+                                </Tooltip>
+                              );
+                            })}
+                          </div>
+                        </TooltipProvider>
+                      </div>
+                    )}
+                  </div>
+                </button>
               );
             })}
           </div>
