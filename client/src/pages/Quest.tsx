@@ -137,7 +137,8 @@ export default function Quest() {
           });
         }
 
-        refetchProgress();
+        queryClient.invalidateQueries({ queryKey: ["/api/progress", destinationId] });
+        queryClient.invalidateQueries({ queryKey: ["/api/progress"] }); // Also invalidate global progress for Globe page
         setSelectedAnswer(null);
 
         // Navigate to completion page only when ALL rounds complete
@@ -155,7 +156,8 @@ export default function Quest() {
           variant: "destructive",
         });
         
-        refetchProgress();
+        queryClient.invalidateQueries({ queryKey: ["/api/progress", destinationId] });
+        queryClient.invalidateQueries({ queryKey: ["/api/progress"] }); // Also invalidate global progress for Globe page
         setSelectedAnswer(null);
       }
     },

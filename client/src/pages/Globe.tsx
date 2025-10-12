@@ -1169,10 +1169,18 @@ export default function Globe() {
                 ${isMobile ? 'text-lg min-h-[56px] py-4' : 'text-xl min-h-[64px] py-5'}
               `}
               onClick={handleStartQuest}
-              aria-label={`${progressMap[selected.id]?.roundStatus === 'in_progress' ? 'Continue quest' : 'Start quest'} for ${selected.name}`}
+              aria-label={`${
+                progressMap[selected.id]?.completed || progressMap[selected.id]?.roundStatus === 'completed' 
+                  ? 'Review completed quest' 
+                  : progressMap[selected.id]?.roundStatus === 'in_progress' 
+                  ? 'Continue quest' 
+                  : 'Start quest'
+              } for ${selected.name}`}
               data-testid="button-start-quest"
             >
-              {progressMap[selected.id]?.roundStatus === 'in_progress' 
+              {progressMap[selected.id]?.completed || progressMap[selected.id]?.roundStatus === 'completed'
+                ? 'QUEST COMPLETE ✓'
+                : progressMap[selected.id]?.roundStatus === 'in_progress' 
                 ? 'CONTINUE QUEST' 
                 : 'START QUEST'}
             </button>
@@ -1200,8 +1208,10 @@ export default function Globe() {
           <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${isMobile ? 'gap-5' : 'gap-7'}`} role="list">
             {destinationsWithStatus.map((dest, index) => {
               const roundsCompleted = getRoundProgress(progressMap[dest.id]);
-              const status = dest.completed ? 'Completed' : 
-                            progressMap[dest.id]?.roundStatus === 'in_progress' ? 'In Progress' : 'Not Started';
+              const isCompleted = dest.completed || progressMap[dest.id]?.roundStatus === 'completed';
+              const isInProgress = !isCompleted && progressMap[dest.id]?.roundStatus === 'in_progress';
+              const status = isCompleted ? 'Completed' : 
+                            isInProgress ? 'In Progress' : 'Not Started';
               const ariaLabel = `${dest.name}, ${dest.country}. ${dest.locked ? 'Locked. Complete previous destination to unlock.' : `Status: ${status}. ${roundsCompleted} of 5 rounds completed. ${dest.greeting}`}`;
               
               return (
@@ -1225,9 +1235,9 @@ export default function Globe() {
                       ? 'ring-4 ring-blue-500 scale-105 border-blue-400'
                       : dest.locked
                       ? 'opacity-50 cursor-not-allowed border-gray-300'
-                      : dest.completed
+                      : isCompleted
                       ? 'border-green-300 bg-gradient-to-br from-white to-green-50'
-                      : progressMap[dest.id]?.roundStatus === 'in_progress'
+                      : isInProgress
                       ? 'border-blue-300 bg-gradient-to-br from-white to-blue-50'
                       : 'border-purple-300 bg-gradient-to-br from-white to-purple-50'
                     }
@@ -1282,13 +1292,13 @@ export default function Globe() {
                   <div className="space-y-5">
                     <div className="flex items-start justify-between gap-3">
                       <span className="text-6xl drop-shadow-md">{dest.flag}</span>
-                      {dest.completed && (
+                      {isCompleted && (
                         <Badge className="bg-gradient-to-r from-green-500 to-green-600 text-white font-bold text-sm px-3 py-1.5 shadow-md border-2 border-green-700">
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
                           Completed
                         </Badge>
                       )}
-                      {!dest.completed && progressMap[dest.id]?.roundStatus === 'in_progress' && (
+                      {!isCompleted && isInProgress && (
                         <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold text-sm px-3 py-1.5 shadow-md border-2 border-blue-700">
                           <Circle className="w-3.5 h-3.5 mr-1 fill-current" />
                           In Progress
