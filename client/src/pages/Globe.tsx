@@ -221,7 +221,7 @@ export default function Globe() {
                 </p>
               </div>
             ) : (
-              <div className="relative w-full" style={{ height: '500px' }} data-testid="container-globe-3d">
+              <div className="relative w-full flex items-center justify-center" style={{ height: '500px' }} data-testid="container-globe-3d">
                 <GlobeGL
                   ref={globeEl}
                   globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
