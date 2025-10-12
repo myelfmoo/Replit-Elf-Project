@@ -9,19 +9,43 @@ import { destinations, questions } from '@shared/schema';
 import type { AgeGroup, LearningRound, Destination, QuestionTopic } from '@shared/schema';
 import { eq, and } from 'drizzle-orm';
 
-// New round distribution for balanced learning (10 questions per age group)
+// Round distribution: 5 questions per round = 25 total questions per age group
 // Each entry specifies a round and optional specific topic (for advanced rounds)
 const ROUND_DISTRIBUTION: Array<{round: LearningRound, topic?: QuestionTopic}> = [
-  { round: 'flag' },                    // Q1: Flag recognition
-  { round: 'capital' },                 // Q2: Capital city
-  { round: 'culture' },                 // Q3: Culture/traditions
-  { round: 'culture' },                 // Q4: Culture (2nd)
-  { round: 'geography' },               // Q5: Geography facts
-  { round: 'geography' },               // Q6: Geography (2nd)
-  { round: 'advanced', topic: 'math' },     // Q7: Math ✅
-  { round: 'advanced', topic: 'english' },  // Q8: English ✅
-  { round: 'advanced', topic: 'science' },  // Q9: Science ✅
-  { round: 'advanced', topic: 'history' },  // Q10: History ✅
+  // Round 1: Flag Recognition (5 questions)
+  { round: 'flag' },
+  { round: 'flag' },
+  { round: 'flag' },
+  { round: 'flag' },
+  { round: 'flag' },
+  
+  // Round 2: Capital Cities (5 questions)
+  { round: 'capital' },
+  { round: 'capital' },
+  { round: 'capital' },
+  { round: 'capital' },
+  { round: 'capital' },
+  
+  // Round 3: Culture (5 questions)
+  { round: 'culture' },
+  { round: 'culture' },
+  { round: 'culture' },
+  { round: 'culture' },
+  { round: 'culture' },
+  
+  // Round 4: Geography (5 questions)
+  { round: 'geography' },
+  { round: 'geography' },
+  { round: 'geography' },
+  { round: 'geography' },
+  { round: 'geography' },
+  
+  // Round 5: Advanced Topics (5 questions - mixed subjects)
+  { round: 'advanced', topic: 'math' },
+  { round: 'advanced', topic: 'english' },
+  { round: 'advanced', topic: 'science' },
+  { round: 'advanced', topic: 'history' },
+  { round: 'advanced', topic: 'math' },  // 5th question
 ];
 
 const AGE_GROUPS: AgeGroup[] = ['5-6', '7-8', '9-10', '11-12', '12-13'];
@@ -172,10 +196,10 @@ async function seedQuestionsForDestinationAgeGroup(
         }
       }
 
-      // Verify we have all 10 questions - if not, transaction will rollback
-      if (successfulInserts < 10) {
+      // Verify we have all 25 questions (5 per round) - if not, transaction will rollback
+      if (successfulInserts < 25) {
         throw new Error(
-          `Only ${successfulInserts}/10 questions generated for ${destination.name} (${ageGroup}). ` +
+          `Only ${successfulInserts}/25 questions generated for ${destination.name} (${ageGroup}). ` +
           `Failed topics: ${failedTopics.join(', ')}`
         );
       }
