@@ -18,6 +18,7 @@ export async function seedDestinations() {
       name: country.capital,
       country: country.name,
       flag: country.flag,
+      countryCode: country.countryCode,
       latitude: String(country.latitude),
       longitude: String(country.longitude),
       greeting: country.greeting,

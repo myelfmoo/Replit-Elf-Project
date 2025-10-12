@@ -5,17 +5,42 @@ import { ArrowLeft, Compass, Lock, CheckCircle2, Circle, Globe as GlobeIcon } fr
 import { useQuery } from "@tanstack/react-query";
 import GlobeGL from "react-globe.gl";
 import globeIcon from "@assets/generated_images/Interactive_3D_globe_icon_69996f40.png";
+import { getFlagUrl } from "@shared/countries-data";
 
 type Destination = {
   id: string;
   name: string;
   country: string;
   flag: string;
+  countryCode?: string | null;
   latitude: string;
   longitude: string;
   greeting: string;
   unlocksOutfit: string | null;
 };
+
+// Map country names to ISO codes for flag images
+const COUNTRY_CODE_MAP: Record<string, string> = {
+  'United Arab Emirates': 'ae',
+  'France': 'fr',
+  'Japan': 'jp',
+  'United States': 'us',
+  'Brazil': 'br',
+  'Egypt': 'eg',
+  'Australia': 'au',
+  'India': 'in',
+  'Kenya': 'ke',
+  'Mexico': 'mx',
+  'China': 'cn',
+  'Italy': 'it',
+  'Canada': 'ca',
+  'South Africa': 'za',
+  'Thailand': 'th',
+};
+
+function getCountryCode(countryName: string): string | null {
+  return COUNTRY_CODE_MAP[countryName] || null;
+}
 
 type RoundCompleted = {
   round: string;
@@ -241,40 +266,66 @@ export default function Globe() {
                     
                     // Pin pole/stick going into the earth
                     const pole = document.createElement('div');
-                    pole.style.width = '3px';
-                    pole.style.height = d.id === selectedDestination ? '45px' : '30px';
+                    pole.style.width = '4px';
+                    pole.style.height = d.id === selectedDestination ? '50px' : '35px';
                     pole.style.background = `linear-gradient(to bottom, ${d.color}, transparent)`;
                     pole.style.borderRadius = '2px';
                     pole.style.marginBottom = '-2px';
-                    pole.style.boxShadow = `0 0 6px ${d.color}`;
+                    pole.style.boxShadow = `0 0 8px ${d.color}, 0 0 16px ${d.color}`;
                     pole.style.transition = 'all 0.3s ease';
                     
+                    // Get country code for flag image
+                    const countryCode = d.countryCode || getCountryCode(d.country);
+                    
                     // Flag at the top of the pin
-                    const flag = document.createElement('div');
-                    flag.innerHTML = d.flag;
-                    flag.style.fontSize = d.id === selectedDestination ? '40px' : '28px';
-                    flag.style.textShadow = `
-                      0 0 10px ${d.color},
-                      0 0 20px ${d.color},
-                      0 3px 6px rgba(0,0,0,0.6)
+                    const flag = document.createElement('img');
+                    if (countryCode) {
+                      flag.src = getFlagUrl(countryCode, 'w80');
+                      flag.alt = `${d.country} flag`;
+                      flag.style.width = d.id === selectedDestination ? '60px' : '45px';
+                      flag.style.height = d.id === selectedDestination ? '45px' : '34px';
+                      flag.style.objectFit = 'cover';
+                      flag.style.borderRadius = '4px';
+                      flag.style.border = `2px solid ${d.color}`;
+                    } else {
+                      // Fallback to emoji if no country code
+                      flag.src = '';
+                      flag.alt = d.flag;
+                      flag.style.width = d.id === selectedDestination ? '50px' : '40px';
+                      flag.style.height = d.id === selectedDestination ? '50px' : '40px';
+                      const textNode = document.createElement('div');
+                      textNode.innerHTML = d.flag;
+                      textNode.style.fontSize = d.id === selectedDestination ? '40px' : '32px';
+                      container.appendChild(textNode);
+                    }
+                    
+                    flag.style.boxShadow = `
+                      0 0 12px ${d.color},
+                      0 0 24px ${d.color},
+                      0 4px 8px rgba(0,0,0,0.7)
                     `;
                     flag.style.transition = 'all 0.3s ease';
-                    flag.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'none';
+                    flag.style.filter = d.locked ? 'grayscale(100%) opacity(0.5)' : 'brightness(1.1)';
                     flag.style.transform = 'translateZ(0)';
+                    flag.style.pointerEvents = 'none';
                     
-                    container.appendChild(flag);
+                    if (countryCode) {
+                      container.appendChild(flag);
+                    }
                     container.appendChild(pole);
                     container.title = `${d.flag} ${d.name} - ${d.country}`;
                     
                     container.addEventListener('mouseenter', () => {
-                      flag.style.transform = 'scale(1.2) translateZ(0)';
-                      pole.style.height = d.id === selectedDestination ? '50px' : '35px';
+                      flag.style.transform = 'scale(1.15) translateZ(0)';
+                      pole.style.height = d.id === selectedDestination ? '60px' : '45px';
+                      pole.style.boxShadow = `0 0 12px ${d.color}, 0 0 24px ${d.color}`;
                       handlePointHover(d);
                     });
                     
                     container.addEventListener('mouseleave', () => {
                       flag.style.transform = 'scale(1) translateZ(0)';
-                      pole.style.height = d.id === selectedDestination ? '45px' : '30px';
+                      pole.style.height = d.id === selectedDestination ? '50px' : '35px';
+                      pole.style.boxShadow = `0 0 8px ${d.color}, 0 0 16px ${d.color}`;
                       handlePointHover(null);
                     });
                     

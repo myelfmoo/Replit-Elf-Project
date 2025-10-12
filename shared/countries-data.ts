@@ -3,6 +3,7 @@ export type CountryData = {
   name: string;
   capital: string;
   flag: string;
+  countryCode: string; // ISO 3166-1 alpha-2 code for flag images
   latitude: number;
   longitude: number;
   greeting: string;
@@ -12,12 +13,18 @@ export type CountryData = {
   culturalFacts: string[];
 };
 
+// Helper to get flag image URL from free CDN (Flagcdn.com - Wikimedia Commons/Public Domain)
+export function getFlagUrl(countryCode: string, size: 'w20' | 'w40' | 'w80' | 'w160' | 'w320' | 'w640' | 'w1280' = 'w80'): string {
+  return `https://flagcdn.com/${size}/${countryCode.toLowerCase()}.png`;
+}
+
 export const COUNTRIES_DATA: Record<string, CountryData> = {
   'united-arab-emirates': {
     id: 'united-arab-emirates',
     name: 'United Arab Emirates',
     capital: 'Abu Dhabi',
     flag: '🇦🇪',
+    countryCode: 'ae',
     latitude: 24.4539,
     longitude: 54.3773,
     greeting: 'مرحبا (Marhaba)',
@@ -38,6 +45,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'France',
     capital: 'Paris',
     flag: '🇫🇷',
+    countryCode: 'fr',
     latitude: 48.8566,
     longitude: 2.3522,
     greeting: 'Bonjour',
@@ -58,6 +66,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'Japan',
     capital: 'Tokyo',
     flag: '🇯🇵',
+    countryCode: 'jp',
     latitude: 35.6762,
     longitude: 139.6503,
     greeting: 'こんにちは (Konnichiwa)',
@@ -78,6 +87,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'United States',
     capital: 'Washington, D.C.',
     flag: '🇺🇸',
+    countryCode: 'us',
     latitude: 38.9072,
     longitude: -77.0369,
     greeting: 'Hello',
@@ -98,6 +108,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'Brazil',
     capital: 'Brasília',
     flag: '🇧🇷',
+    countryCode: 'br',
     latitude: -15.8267,
     longitude: -47.9218,
     greeting: 'Olá',
@@ -118,6 +129,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'Egypt',
     capital: 'Cairo',
     flag: '🇪🇬',
+    countryCode: 'eg',
     latitude: 30.0444,
     longitude: 31.2357,
     greeting: 'مرحبا (Marhaba)',
@@ -138,6 +150,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'Australia',
     capital: 'Canberra',
     flag: '🇦🇺',
+    countryCode: 'au',
     latitude: -35.2809,
     longitude: 149.1300,
     greeting: 'G\'day',
@@ -158,6 +171,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'India',
     capital: 'New Delhi',
     flag: '🇮🇳',
+    countryCode: 'in',
     latitude: 28.6139,
     longitude: 77.2090,
     greeting: 'नमस्ते (Namaste)',
@@ -178,6 +192,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'Kenya',
     capital: 'Nairobi',
     flag: '🇰🇪',
+    countryCode: 'ke',
     latitude: -1.2921,
     longitude: 36.8219,
     greeting: 'Jambo',
@@ -198,6 +213,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'Mexico',
     capital: 'Mexico City',
     flag: '🇲🇽',
+    countryCode: 'mx',
     latitude: 19.4326,
     longitude: -99.1332,
     greeting: 'Hola',
@@ -218,6 +234,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'China',
     capital: 'Beijing',
     flag: '🇨🇳',
+    countryCode: 'cn',
     latitude: 39.9042,
     longitude: 116.4074,
     greeting: '你好 (Nǐ hǎo)',
@@ -238,6 +255,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'Italy',
     capital: 'Rome',
     flag: '🇮🇹',
+    countryCode: 'it',
     latitude: 41.9028,
     longitude: 12.4964,
     greeting: 'Ciao',
@@ -258,6 +276,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'Canada',
     capital: 'Ottawa',
     flag: '🇨🇦',
+    countryCode: 'ca',
     latitude: 45.4215,
     longitude: -75.6972,
     greeting: 'Hello / Bonjour',
@@ -278,6 +297,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'South Africa',
     capital: 'Pretoria',
     flag: '🇿🇦',
+    countryCode: 'za',
     latitude: -25.7479,
     longitude: 28.2293,
     greeting: 'Sawubona (Zulu)',
@@ -298,6 +318,7 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
     name: 'Thailand',
     capital: 'Bangkok',
     flag: '🇹🇭',
+    countryCode: 'th',
     latitude: 13.7563,
     longitude: 100.5018,
     greeting: 'สวัสดี (Sawasdee)',

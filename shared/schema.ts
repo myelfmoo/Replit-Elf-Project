@@ -51,6 +51,7 @@ export const destinations = pgTable("destinations", {
   name: text("name").notNull(),
   country: text("country").notNull(),
   flag: text("flag"), // Flag emoji
+  countryCode: text("country_code"), // ISO 3166-1 alpha-2 code for flag images (e.g., 'us', 'fr', 'jp')
   latitude: text("latitude").notNull(),
   longitude: text("longitude").notNull(),
   greeting: text("greeting").notNull(), // Language hint e.g., "Bonjour"
