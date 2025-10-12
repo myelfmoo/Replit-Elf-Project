@@ -1,13 +1,22 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
-import { ArrowLeft, Compass, Lock, CheckCircle2, Circle, Globe as GlobeIcon, Loader2 } from "lucide-react";
+import { ArrowLeft, Compass, Lock, CheckCircle2, Circle, Globe as GlobeIcon, Loader2, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import GlobeGL from "react-globe.gl";
 import globeIcon from "@assets/generated_images/Interactive_3D_globe_icon_69996f40.png";
 import { getFlagUrl } from "@shared/countries-data";
 import { useImagePreloader } from "@/hooks/useImagePreloader";
 import { useIsMobile } from "@/hooks/use-mobile";
+
+// VisuallyHidden component for screen reader-only text
+function VisuallyHidden({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="sr-only">
+      {children}
+    </span>
+  );
+}
 
 type Destination = {
   id: string;
@@ -130,8 +139,15 @@ export default function Globe() {
   const [hoveredPoint, setHoveredPoint] = useState<GlobePoint | null>(null);
   const [globeError, setGlobeError] = useState(false);
   const [touchedPoint, setTouchedPoint] = useState<string | null>(null);
+  const [focusedDestinationIndex, setFocusedDestinationIndex] = useState<number>(0);
+  const [statusMessage, setStatusMessage] = useState<string>('');
   const globeEl = useRef<any>();
   const isMobile = useIsMobile();
+  const destinationRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const detailsModalRef = useRef<HTMLDivElement>(null);
+  const startQuestButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const skipLinkRef = useRef<HTMLAnchorElement>(null);
   
   // Detect reduced motion preference for accessibility
   const prefersReducedMotion = useMemo(() => {
@@ -169,6 +185,22 @@ export default function Globe() {
   // so when we use the same URLs in the DOM, they're served from cache instantly.
   // Flagcdn.com also sets appropriate cache-control headers for efficient caching.
   const { loadingState: imagesLoadingState, isImageLoaded, hasImageError, loadProgress } = useImagePreloader(flagUrlsToPreload);
+
+  // Announce to screen readers
+  const announceToScreenReader = useCallback((message: string) => {
+    setStatusMessage(message);
+    // Clear after announcement to allow same message to be announced again
+    setTimeout(() => setStatusMessage(''), 100);
+  }, []);
+
+  // Auto-focus close button when modal opens
+  useEffect(() => {
+    if (selectedDestination && closeButtonRef.current) {
+      setTimeout(() => {
+        closeButtonRef.current?.focus();
+      }, 300); // Delay to allow modal animation
+    }
+  }, [selectedDestination]);
 
   useEffect(() => {
     const canvas = document.createElement('canvas');
@@ -392,26 +424,26 @@ export default function Globe() {
   // Show loading screen while data or images are loading
   if (destinationsLoading || progressLoading || imagesLoadingState === 'loading') {
     return (
-      <div className="min-h-screen bg-gradient-sky flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-sky flex items-center justify-center" role="main" aria-live="polite" aria-busy="true">
         <div 
           className="text-center space-y-4" 
           data-testid="globe-loading"
           data-loading-state={imagesLoadingState}
           data-load-progress={loadProgress}
         >
-          <div className="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto" aria-hidden="true" />
           {destinationsLoading || progressLoading ? (
-            <p className="text-white font-semibold">Loading destinations...</p>
+            <p className="text-white font-semibold" role="status">Loading destinations...</p>
           ) : (
             <div className="space-y-2">
-              <p className="text-white font-semibold">Preloading flag images...</p>
-              <div className="w-64 h-2 bg-white/20 rounded-full overflow-hidden mx-auto">
+              <p className="text-white font-semibold" role="status">Preloading flag images...</p>
+              <div className="w-64 h-2 bg-white/20 rounded-full overflow-hidden mx-auto" role="progressbar" aria-valuenow={loadProgress} aria-valuemin={0} aria-valuemax={100} aria-label="Loading progress">
                 <div 
                   className="h-full bg-white transition-all duration-300"
                   style={{ width: `${loadProgress}%` }}
                 />
               </div>
-              <p className="text-white/80 text-sm">{loadProgress}% complete</p>
+              <p className="text-white/80 text-sm" aria-live="polite">{loadProgress}% complete</p>
             </div>
           )}
         </div>
@@ -421,40 +453,63 @@ export default function Globe() {
 
   return (
     <div className="min-h-screen bg-gradient-sky">
-      <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
+      {/* Skip Link for keyboard navigation */}
+      <a
+        ref={skipLinkRef}
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-md focus:ring-4 focus:ring-blue-300"
+        data-testid="link-skip-to-content"
+      >
+        Skip to main content
+      </a>
+
+      {/* ARIA Live Region for status announcements */}
+      <div 
+        aria-live="polite" 
+        aria-atomic="true" 
+        className="sr-only" 
+        role="status"
+        data-testid="status-announcer"
+      >
+        {statusMessage}
+      </div>
+
+      <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10" role="banner">
+        <nav className="max-w-7xl mx-auto px-4 py-3 md:py-4 flex items-center justify-between" aria-label="Main navigation">
           <button
             className={`
               bg-white/20 hover:bg-white/30 text-white rounded-full font-semibold transition-all flex items-center gap-2
+              focus:outline-none focus:ring-4 focus:ring-blue-300
               ${isMobile ? 'px-3 py-2 text-sm min-h-[44px]' : 'px-4 py-2'}
             `}
             onClick={() => setLocation('/dashboard')}
             data-testid="button-back-to-dashboard"
+            aria-label="Go back to dashboard"
           >
-            <ArrowLeft className={isMobile ? 'w-4 h-4' : 'w-5 h-5'} />
+            <ArrowLeft className={isMobile ? 'w-4 h-4' : 'w-5 h-5'} aria-hidden="true" />
             {!isMobile && 'Back'}
           </button>
           <h1 className={`font-display font-extrabold text-white ${isMobile ? 'text-base' : 'text-xl'}`}>
             FIND YOUR ELF
           </h1>
-          <div className={isMobile ? 'w-12' : 'w-24'} />
-        </div>
+          <div className={isMobile ? 'w-12' : 'w-24'} aria-hidden="true" />
+        </nav>
       </header>
 
-      <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8">
-        <div className="card-3d p-4 md:p-8">
+      <main id="main-content" className="max-w-7xl mx-auto p-4 md:p-8 space-y-8" role="main">
+        <section className="card-3d p-4 md:p-8" aria-labelledby="globe-heading">
           <div className="space-y-4">
             <div className="text-center space-y-3">
               <div className="flex items-center justify-center gap-3">
-                <Compass className="w-6 h-6 text-blue-600" />
-                <h2 className="text-2xl md:text-3xl font-display font-extrabold text-gray-900">
+                <Compass className="w-6 h-6 text-blue-600" aria-hidden="true" />
+                <h2 id="globe-heading" className="text-2xl md:text-3xl font-display font-extrabold text-gray-900">
                   WHERE IS YOUR ELF HIDING?
                 </h2>
               </div>
-              <p className="text-gray-600 font-semibold">
+              <p className="text-gray-600 font-semibold" role="doc-subtitle">
                 {globeError 
-                  ? 'Select a destination below to start your adventure'
-                  : 'Click on a destination marker to start your adventure'
+                  ? 'Select a destination below to start your adventure. Use Tab to navigate through destinations, arrow keys to move between them, and Enter or Space to select.'
+                  : 'Click or tap on a destination marker to start your adventure. Keyboard users: Tab through the destination list below and press Enter to select.'
                 }
               </p>
             </div>
@@ -744,51 +799,119 @@ export default function Globe() {
               </div>
             )}
 
-            <div className="flex flex-wrap justify-center gap-4 pt-4">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#8B5CF6' }} />
+            <div 
+              className="flex flex-wrap justify-center gap-4 pt-4" 
+              role="list" 
+              aria-label="Destination status legend"
+            >
+              <div className="flex items-center gap-2" role="listitem">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#8B5CF6' }} aria-hidden="true" />
                 <span className="text-sm font-semibold text-gray-700">Not Started</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#3B82F6' }} />
+              <div className="flex items-center gap-2" role="listitem">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#3B82F6' }} aria-hidden="true" />
                 <span className="text-sm font-semibold text-gray-700">In Progress</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#10B981' }} />
+              <div className="flex items-center gap-2" role="listitem">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#10B981' }} aria-hidden="true" />
                 <span className="text-sm font-semibold text-gray-700">Completed</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#6B7280' }} />
+              <div className="flex items-center gap-2" role="listitem">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#6B7280' }} aria-hidden="true" />
                 <span className="text-sm font-semibold text-gray-700">Locked</span>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
         {selected && !selected.locked && (
           <div 
+            ref={detailsModalRef}
+            role="dialog"
+            aria-labelledby="destination-title"
+            aria-describedby="destination-description"
+            aria-modal="true"
             className={`
-              card-3d space-y-6 
+              card-3d space-y-6 relative
               ${isMobile 
                 ? 'fixed bottom-0 left-0 right-0 p-6 rounded-t-3xl rounded-b-none animate-in slide-in-from-bottom-full duration-500 z-30 max-h-[70vh] overflow-y-auto' 
                 : 'p-8 animate-in fade-in-0 slide-in-from-bottom-4 duration-500'
               }
             `}
             data-testid="card-destination-details"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                setSelectedDestination(null);
+                announceToScreenReader(`Closed details for ${selected.name}`);
+                // Return focus to the destination card
+                setTimeout(() => {
+                  destinationRefs.current.get(selected.id)?.focus();
+                }, 100);
+                return;
+              }
+
+              // Focus trap: Tab cycling
+              if (e.key === 'Tab') {
+                const modal = detailsModalRef.current;
+                if (!modal) return;
+
+                const focusableElements = modal.querySelectorAll<HTMLElement>(
+                  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                );
+                
+                const firstElement = focusableElements[0];
+                const lastElement = focusableElements[focusableElements.length - 1];
+
+                if (e.shiftKey) {
+                  if (document.activeElement === firstElement) {
+                    e.preventDefault();
+                    lastElement?.focus();
+                  }
+                } else {
+                  if (document.activeElement === lastElement) {
+                    e.preventDefault();
+                    firstElement?.focus();
+                  }
+                }
+              }
+            }}
           >
+            {/* Close button */}
+            <button
+              ref={closeButtonRef}
+              onClick={() => {
+                setSelectedDestination(null);
+                announceToScreenReader(`Closed details for ${selected.name}`);
+                // Return focus to the destination card
+                setTimeout(() => {
+                  destinationRefs.current.get(selected.id)?.focus();
+                }, 100);
+              }}
+              className={`
+                absolute top-4 right-4 p-2 rounded-full bg-gray-100 hover:bg-gray-200 
+                focus:outline-none focus:ring-4 focus:ring-blue-400 transition-all
+                ${isMobile ? 'w-10 h-10' : 'w-12 h-12'}
+              `}
+              aria-label={`Close details for ${selected.name}`}
+              data-testid="button-close-destination-details"
+            >
+              <X className={`${isMobile ? 'w-5 h-5' : 'w-6 h-6'} mx-auto`} aria-hidden="true" />
+              <VisuallyHidden>Close</VisuallyHidden>
+            </button>
             <div className="text-center space-y-4">
-              <span className={`inline-block animate-in zoom-in-50 duration-500 ${isMobile ? 'text-5xl' : 'text-6xl'}`}>
+              <span className={`inline-block animate-in zoom-in-50 duration-500 ${isMobile ? 'text-5xl' : 'text-6xl'}`} aria-hidden="true">
                 {selected.flag}
               </span>
               <div>
-                <h3 className={`font-display font-extrabold text-gray-900 ${isMobile ? 'text-2xl' : 'text-3xl'}`}>
+                <h3 id="destination-title" className={`font-display font-extrabold text-gray-900 ${isMobile ? 'text-2xl' : 'text-3xl'}`}>
                   {selected.name}
                 </h3>
                 <p className={`text-gray-600 font-semibold mt-2 ${isMobile ? 'text-sm' : ''}`}>
                   {selected.country}
                 </p>
               </div>
-              <p className={`font-semibold text-blue-600 italic max-w-2xl mx-auto ${isMobile ? 'text-base' : 'text-lg'}`}>
+              <p id="destination-description" className={`font-semibold text-blue-600 italic max-w-2xl mx-auto ${isMobile ? 'text-base' : 'text-lg'}`}>
                 "{selected.greeting}"
               </p>
             </div>
@@ -797,7 +920,11 @@ export default function Globe() {
               <h4 className={`text-center font-display font-bold text-gray-900 ${isMobile ? 'text-lg' : 'text-xl'}`}>
                 Learning Rounds
               </h4>
-              <div className={`flex justify-center ${isMobile ? 'gap-2' : 'gap-3'}`}>
+              <div 
+                className={`flex justify-center ${isMobile ? 'gap-2' : 'gap-3'}`}
+                role="list"
+                aria-label="Learning rounds progress"
+              >
                 {ROUNDS.map((round, index) => {
                   const roundProgress = progressMap[selected.id];
                   const isComplete = roundProgress?.roundsCompleted?.some(
@@ -807,9 +934,13 @@ export default function Globe() {
                                    roundProgress?.roundStatus === 'in_progress';
                   const isLocked = !isComplete && !isCurrent;
 
+                  const roundStatus = isComplete ? 'completed' : isCurrent ? 'in progress' : 'locked';
+
                   return (
                     <div
                       key={round}
+                      role="listitem"
+                      aria-label={`${ROUND_LABELS[round]} round, ${roundStatus}`}
                       className={`flex flex-col items-center ${isMobile ? 'gap-1' : 'gap-2'}`}
                       data-testid={`round-indicator-${round}`}
                     >
@@ -822,6 +953,7 @@ export default function Globe() {
                           ${isCurrent ? `bg-blue-500 text-white scale-110 ${isMobile ? 'ring-2' : 'ring-4'} ring-blue-300 ${prefersReducedMotion ? '' : 'animate-pulse'}` : ''}
                           ${isLocked ? 'bg-gray-300 text-gray-500' : ''}
                         `}
+                        aria-hidden="true"
                       >
                         {isComplete ? (
                           <CheckCircle2 className={isMobile ? 'w-5 h-5' : 'w-6 h-6'} />
@@ -840,15 +972,17 @@ export default function Globe() {
               </div>
               
               <div className="text-center">
-                <p className="text-sm font-semibold text-gray-600">
+                <p className="text-sm font-semibold text-gray-600" role="status" aria-live="polite">
                   {getRoundProgress(progressMap[selected.id])} of 5 rounds completed
                 </p>
               </div>
             </div>
 
             <button
-              className={`btn-pill-action w-full ${isMobile ? 'text-lg min-h-[50px]' : 'text-xl'}`}
+              ref={startQuestButtonRef}
+              className={`btn-pill-action w-full focus:outline-none focus:ring-4 focus:ring-blue-400 ${isMobile ? 'text-lg min-h-[50px]' : 'text-xl'}`}
               onClick={handleStartQuest}
+              aria-label={`${progressMap[selected.id]?.roundStatus === 'in_progress' ? 'Continue quest' : 'Start quest'} for ${selected.name}`}
               data-testid="button-start-quest"
             >
               {progressMap[selected.id]?.roundStatus === 'in_progress' 
@@ -858,29 +992,88 @@ export default function Globe() {
           </div>
         )}
 
-        <div className="space-y-4">
-          <h3 className={`text-center font-display font-bold text-gray-900 ${isMobile ? 'text-xl' : 'text-2xl'}`}>
+        <section className="space-y-4" aria-labelledby="destinations-heading">
+          <h3 id="destinations-heading" className={`text-center font-display font-bold text-gray-900 ${isMobile ? 'text-xl' : 'text-2xl'}`}>
             All Destinations
           </h3>
-          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${isMobile ? 'gap-4' : 'gap-6'}`}>
-            {destinationsWithStatus.map((dest) => (
-              <button
-                key={dest.id}
-                className={`
-                  card-3d text-left transition-all
-                  ${isMobile ? 'p-4 min-h-[120px] active:scale-[0.98]' : 'p-6 hover:scale-105'}
-                  ${selectedDestination === dest.id
-                    ? 'ring-4 ring-blue-500 scale-105'
-                    : dest.locked
-                    ? 'opacity-60 cursor-not-allowed'
-                    : ''
-                  }
-                `}
-                style={{ touchAction: isMobile ? 'manipulation' : 'auto' }}
-                onClick={() => !dest.locked && setSelectedDestination(dest.id)}
-                disabled={dest.locked}
-                data-testid={`card-globe-destination-${dest.id}`}
-              >
+          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${isMobile ? 'gap-4' : 'gap-6'}`} role="list">
+            {destinationsWithStatus.map((dest, index) => {
+              const roundsCompleted = getRoundProgress(progressMap[dest.id]);
+              const status = dest.completed ? 'Completed' : 
+                            progressMap[dest.id]?.roundStatus === 'in_progress' ? 'In Progress' : 'Not Started';
+              const ariaLabel = `${dest.name}, ${dest.country}. ${dest.locked ? 'Locked. Complete previous destination to unlock.' : `Status: ${status}. ${roundsCompleted} of 5 rounds completed. ${dest.greeting}`}`;
+              
+              return (
+                <button
+                  key={dest.id}
+                  ref={(el) => {
+                    if (el && !dest.locked) {
+                      destinationRefs.current.set(dest.id, el);
+                    }
+                  }}
+                  role="button"
+                  aria-label={ariaLabel}
+                  aria-pressed={selectedDestination === dest.id}
+                  aria-disabled={dest.locked}
+                  tabIndex={dest.locked ? -1 : 0}
+                  className={`
+                    card-3d text-left transition-all
+                    focus:outline-none focus:ring-4 focus:ring-blue-400 focus:ring-offset-2
+                    ${isMobile ? 'p-4 min-h-[120px] active:scale-[0.98]' : 'p-6 hover:scale-105'}
+                    ${selectedDestination === dest.id
+                      ? 'ring-4 ring-blue-500 scale-105'
+                      : dest.locked
+                      ? 'opacity-60 cursor-not-allowed'
+                      : ''
+                    }
+                  `}
+                  style={{ touchAction: isMobile ? 'manipulation' : 'auto' }}
+                  onClick={() => {
+                    if (!dest.locked) {
+                      setSelectedDestination(dest.id);
+                      announceToScreenReader(`Selected ${dest.name}, ${dest.country}. Status: ${status}. ${roundsCompleted} of 5 rounds completed.`);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (dest.locked) return;
+                    
+                    const unlockedDests = destinationsWithStatus.filter(d => !d.locked);
+                    const currentIndex = unlockedDests.findIndex(d => d.id === dest.id);
+                    
+                    switch (e.key) {
+                      case 'Enter':
+                      case ' ':
+                        e.preventDefault();
+                        setSelectedDestination(dest.id);
+                        announceToScreenReader(`Selected ${dest.name}, ${dest.country}. Status: ${status}. ${roundsCompleted} of 5 rounds completed.`);
+                        break;
+                      case 'ArrowRight':
+                      case 'ArrowDown':
+                        e.preventDefault();
+                        if (currentIndex < unlockedDests.length - 1) {
+                          destinationRefs.current.get(unlockedDests[currentIndex + 1].id)?.focus();
+                        }
+                        break;
+                      case 'ArrowLeft':
+                      case 'ArrowUp':
+                        e.preventDefault();
+                        if (currentIndex > 0) {
+                          destinationRefs.current.get(unlockedDests[currentIndex - 1].id)?.focus();
+                        }
+                        break;
+                      case 'Home':
+                        e.preventDefault();
+                        destinationRefs.current.get(unlockedDests[0]?.id)?.focus();
+                        break;
+                      case 'End':
+                        e.preventDefault();
+                        destinationRefs.current.get(unlockedDests[unlockedDests.length - 1]?.id)?.focus();
+                        break;
+                    }
+                  }}
+                  disabled={dest.locked}
+                  data-testid={`card-globe-destination-${dest.id}`}
+                >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between">
                     <span className="text-5xl">{dest.flag}</span>
@@ -931,10 +1124,11 @@ export default function Globe() {
                   )}
                 </div>
               </button>
-            ))}
+              );
+            })}
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
     </div>
   );
 }

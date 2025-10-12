@@ -443,4 +443,93 @@
   .character-platform {
     background: radial-gradient(circle at center, rgba(0, 0, 0, 0.1) 0%, transparent 70%);
   }
+
+  /* ========================================
+     ACCESSIBILITY: Focus Indicators (WCAG AA 2.4.7)
+     ======================================== */
+  
+  /* Global focus-visible styles for keyboard-only users */
+  *:focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 2px;
+    transition: outline-offset 0.2s ease;
+  }
+
+  /* High contrast focus ring for buttons and interactive elements */
+  button:focus-visible,
+  a:focus-visible,
+  [role="button"]:focus-visible,
+  [role="link"]:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px hsl(var(--ring) / 0.2);
+  }
+
+  /* Focus indicators for custom interactive elements */
+  .focus-ring-primary {
+    @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:ring-offset-2;
+  }
+
+  .focus-ring-white {
+    @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white focus-visible:ring-offset-2;
+  }
+
+  /* Skip link styles - visible only when focused */
+  .sr-only:focus,
+  .sr-only:focus-visible {
+    position: absolute;
+    width: auto;
+    height: auto;
+    padding: 1rem;
+    margin: 1rem;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    z-index: 9999;
+  }
+
+  /* Dark mode focus indicators */
+  .dark *:focus-visible,
+  .dark button:focus-visible,
+  .dark a:focus-visible {
+    outline-color: hsl(var(--ring));
+    box-shadow: 0 0 0 4px hsl(var(--ring) / 0.3);
+  }
+
+  /* Smooth focus transitions */
+  button,
+  a,
+  input,
+  textarea,
+  select,
+  [role="button"],
+  [tabindex]:not([tabindex="-1"]) {
+    transition: outline 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  /* Remove default focus outline on mouse click (only show for keyboard) */
+  *:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+
+  /* Ensure sufficient contrast for focus indicators (WCAG AA 3:1) */
+  @media (prefers-contrast: high) {
+    *:focus-visible {
+      outline-width: 4px;
+      outline-color: #0066cc;
+    }
+  }
+
+  /* Respect reduced motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    *:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+      transition: none;
+    }
+  }
 }
