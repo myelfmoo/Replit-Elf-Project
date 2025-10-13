@@ -66,14 +66,16 @@ export const questions = pgTable("questions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   destinationId: varchar("destination_id").notNull().references(() => destinations.id, { onDelete: "cascade" }),
   questionText: text("question_text").notNull(),
-  questionType: text("question_type").notNull(), // 'multiple_choice', 'image_id', 'video', 'math', 'hint'
+  questionType: text("question_type").notNull(), // 'multiple_choice', 'fill_in_blank', 'true_false', 'matching', 'ordering', 'word_scramble', 'picture_choice', 'image_id', 'flag_recognition'
   mediaPath: text("media_path"), // Path to image or video
   correctAnswer: text("correct_answer").notNull(),
-  options: json("options").$type<string[]>().notNull(), // Array of answer options (up to 5)
+  options: json("options").$type<string[]>(), // Array of answer options (optional for some types)
+  matchingPairs: json("matching_pairs").$type<{left: string, right: string}[]>(), // For matching questions
+  orderItems: json("order_items").$type<string[]>(), // For ordering questions
   hintText: text("hint_text"), // Optional hint for the question
-  stepOrder: integer("step_order").notNull(), // Order within the destination (1-10)
+  stepOrder: integer("step_order").notNull(), // Order within the destination (1-30)
   ageGroup: text("age_group").notNull(), // '5-6', '7-8', '9-10', '11-12', '12-13'
-  topic: text("topic").notNull(), // 'math', 'english', 'geography', 'city_info', 'country_info', 'culture', 'science', 'history'
+  topic: text("topic").notNull(), // 'capital_city', 'famous_city', 'food', 'currency', 'language', 'clothing', 'animals', 'weather', 'culture', 'landmarks'
   difficulty: text("difficulty").notNull(), // 'easy', 'medium', 'hard'
   round: text("round").notNull(), // 'flag', 'capital', 'culture', 'geography', 'advanced'
   topicTier: text("topic_tier"), // Optional: 'beginner', 'intermediate', 'expert'
@@ -184,7 +186,7 @@ export const insertQuestionSchema = createInsertSchema(questions).omit({
   id: true,
 }).extend({
   ageGroup: z.enum(['5-6', '7-8', '9-10', '11-12', '12-13']),
-  topic: z.enum(['math', 'english', 'geography', 'city_info', 'country_info', 'culture', 'science', 'history']),
+  topic: z.enum(['capital_city', 'famous_city', 'food', 'currency', 'language', 'clothing', 'animals', 'weather', 'culture', 'landmarks', 'country_info', 'city_info']),
   difficulty: z.enum(['easy', 'medium', 'hard']),
   round: z.enum(['flag', 'capital', 'culture', 'geography', 'advanced']),
 });
@@ -207,7 +209,7 @@ export const insertStoreItemSchema = createInsertSchema(storeItems).omit({
 
 // Age-based question system types
 export type AgeGroup = '5-6' | '7-8' | '9-10' | '11-12' | '12-13';
-export type QuestionTopic = 'math' | 'english' | 'geography' | 'city_info' | 'country_info' | 'culture' | 'science' | 'history';
+export type QuestionTopic = 'capital_city' | 'famous_city' | 'food' | 'currency' | 'language' | 'clothing' | 'animals' | 'weather' | 'culture' | 'landmarks' | 'country_info' | 'city_info';
 export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
 
 // Round-based progression types
