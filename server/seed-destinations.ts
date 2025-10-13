@@ -3,16 +3,21 @@ import { destinations } from '@shared/schema';
 import { getAllCountries } from '../shared/countries-data';
 
 export async function seedDestinations() {
-  const countries = getAllCountries();
+  const allCountries = getAllCountries();
   
-  console.log(`🌍 Starting destination seeding from countries-data...`);
-  console.log(`📊 Found ${countries.length} countries to process`);
+  // Only include United Arab Emirates and France
+  const selectedCountries = allCountries.filter(country => 
+    country.id === 'united-arab-emirates' || country.id === 'france'
+  );
+  
+  console.log(`🌍 Starting destination seeding (UAE and France only)...`);
+  console.log(`📊 Selected ${selectedCountries.length} destinations`);
   
   await db.delete(destinations);
   console.log(`🗑️  Cleared existing destinations`);
   
-  for (let i = 0; i < countries.length; i++) {
-    const country = countries[i];
+  for (let i = 0; i < selectedCountries.length; i++) {
+    const country = selectedCountries[i];
     
     await db.insert(destinations).values({
       name: country.capital,
@@ -30,6 +35,6 @@ export async function seedDestinations() {
     console.log(`  ✅ ${i + 1}. ${country.capital}, ${country.name}`);
   }
   
-  console.log(`✅ Seeded ${countries.length} destinations successfully`);
-  return { count: countries.length };
+  console.log(`✅ Seeded ${selectedCountries.length} destinations successfully`);
+  return { count: selectedCountries.length };
 }
