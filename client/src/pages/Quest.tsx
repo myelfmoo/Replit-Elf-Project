@@ -34,6 +34,7 @@ type Destination = {
   id: string;
   name: string;
   flag: string;
+  countryCode?: string;
 };
 
 type ProgressData = {
@@ -164,10 +165,24 @@ export default function Quest() {
         if (data.roundCompleted) {
           // Show flag reward for Round 1 (flag round) completion
           if (data.completedRound === 'flag' && destination) {
-            const countryCode = getCountryCodeFromFlag(destination.flag);
-            if (countryCode) {
-              setAwardedFlag({ countryCode, name: destination.name });
+            // Use country code directly from destination (reliable)
+            if (destination.countryCode) {
+              setAwardedFlag({ countryCode: destination.countryCode, name: destination.name });
               setShowFlagReward(true);
+            } else {
+              // Fallback to emoji lookup if country code missing
+              const countryCode = getCountryCodeFromFlag(destination.flag);
+              if (countryCode) {
+                setAwardedFlag({ countryCode, name: destination.name });
+                setShowFlagReward(true);
+              } else {
+                // Final fallback: show toast instead of modal
+                toast({
+                  title: `Round ${getRoundNumber(data.completedRound)} Complete! 🎉`,
+                  description: `Congratulations! You've learned all about ${destination.name}!`,
+                  variant: "default",
+                });
+              }
             }
           } else {
             toast({
