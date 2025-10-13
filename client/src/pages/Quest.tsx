@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Lightbulb, Lock, CheckCircle2, Target, Award, Sparkles } from "lucide-react";
+import { ArrowLeft, Lightbulb, Lock, CheckCircle2, Target, Award, Sparkles, Shuffle, ArrowUpDown } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -28,6 +29,8 @@ type Question = {
   hintText: string;
   round?: 'flag' | 'capital' | 'culture' | 'geography' | 'advanced';
   topic?: string;
+  matchingPairs?: { left: string; right: string }[];
+  orderItems?: string[];
 };
 
 type Destination = {
@@ -65,6 +68,16 @@ export default function Quest() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showFlagReward, setShowFlagReward] = useState(false);
   const [awardedFlag, setAwardedFlag] = useState<{ countryCode: string; name: string } | null>(null);
+  
+  // State for text input questions (fill_in_blank, word_scramble)
+  const [textAnswer, setTextAnswer] = useState<string>("");
+  
+  // State for matching questions
+  const [selectedLeftItem, setSelectedLeftItem] = useState<string | null>(null);
+  const [matchedPairs, setMatchedPairs] = useState<{ left: string; right: string }[]>([]);
+  
+  // State for ordering questions
+  const [orderedItems, setOrderedItems] = useState<string[]>([]);
 
   // Helper function to get country code from flag emoji
   const getCountryCodeFromFlag = (flagEmoji: string): string | null => {
@@ -74,6 +87,20 @@ export default function Quest() {
       }
     }
     return null;
+  };
+
+  // Helper function to get question type display info
+  const getQuestionTypeInfo = (questionType: string) => {
+    const typeMap: Record<string, { icon: string; label: string }> = {
+      'flag_recognition': { icon: '🏴', label: 'Flag Recognition' },
+      'fill_in_blank': { icon: '✏️', label: 'Fill in the Blank' },
+      'true_false': { icon: '✓✗', label: 'True or False' },
+      'word_scramble': { icon: '🔤', label: 'Word Scramble' },
+      'matching': { icon: '🔗', label: 'Match the Pairs' },
+      'ordering': { icon: '🔢', label: 'Put in Order' },
+      'multiple_choice': { icon: '🤔', label: 'Multiple Choice' }
+    };
+    return typeMap[questionType] || { icon: '❓', label: 'Question' };
   };
 
   // Helper functions for round information
@@ -269,17 +296,51 @@ export default function Quest() {
   // Total steps across all rounds (for button text)
   const totalSteps = questions.length;
 
+  // Initialize state when question changes
+  useEffect(() => {
+    if (currentQuestion) {
+      // Reset all state
+      setSelectedAnswer(null);
+      setTextAnswer("");
+      setSelectedLeftItem(null);
+      setMatchedPairs([]);
+      
+      // Initialize ordering items
+      if (currentQuestion.questionType === 'ordering' && currentQuestion.orderItems) {
+        setOrderedItems([...currentQuestion.orderItems]);
+      }
+    }
+  }, [currentQuestion?.id]);
+
   const handleAnswerSelect = (answer: string) => {
     setSelectedAnswer(answer);
   };
 
   const handleSubmitAnswer = () => {
-    if (!selectedAnswer || !currentQuestion || !destinationId) return;
+    if (!currentQuestion || !destinationId) return;
+
+    let answer = selectedAnswer;
+
+    // Handle different question types
+    if (currentQuestion.questionType === 'fill_in_blank' || currentQuestion.questionType === 'word_scramble') {
+      answer = textAnswer.trim();
+      if (!answer) return;
+    } else if (currentQuestion.questionType === 'matching') {
+      // Convert matched pairs to string format for submission
+      if (matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0)) return;
+      answer = JSON.stringify(matchedPairs);
+    } else if (currentQuestion.questionType === 'ordering') {
+      // Convert ordered items to string format for submission
+      if (orderedItems.length === 0) return;
+      answer = JSON.stringify(orderedItems);
+    } else if (!answer) {
+      return;
+    }
 
     submitAnswerMutation.mutate({
       destinationId,
       questionId: currentQuestion.id,
-      answer: selectedAnswer,
+      answer: answer!,
     });
   };
 
@@ -466,10 +527,8 @@ export default function Quest() {
         <div className="card-3d p-8 md:p-12 space-y-8 animate-in fade-in-50 duration-500">
           {/* Question Type Badge */}
           <div className="flex items-center gap-3 flex-wrap">
-            <Badge className="text-sm px-4 py-2 bg-blue-100 text-blue-700 font-bold">
-              {currentQuestion.questionType === 'multiple_choice' ? '🤔 Multiple Choice' : 
-               currentQuestion.questionType === 'math' ? '🔢 Math' : 
-               currentQuestion.questionType === 'image_id' ? '🖼️ Image ID' : 'Question'}
+            <Badge className="text-sm px-4 py-2 bg-blue-100 text-blue-700 font-bold" data-testid="badge-question-type">
+              {getQuestionTypeInfo(currentQuestion.questionType).icon} {getQuestionTypeInfo(currentQuestion.questionType).label}
             </Badge>
             {progress && progress.attemptsCount > 0 && (
               <Badge className="text-sm px-4 py-2 bg-yellow-100 text-yellow-700 font-bold">
@@ -494,25 +553,222 @@ export default function Quest() {
             </h2>
           </div>
 
-          {/* Answer Options */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
-            {currentQuestion.options.map((option, index) => (
-              <button
-                key={index}
-                onClick={() => handleAnswerSelect(option)}
-                disabled={submitAnswerMutation.isPending}
-                className={`p-6 rounded-2xl transition-all ${
-                  selectedAnswer === option
-                    ? 'bg-blue-500 text-white shadow-elevated scale-105'
-                    : 'bg-gray-50 hover:bg-gray-100'
-                } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
-                data-testid={`button-answer-${index}`}
-              >
-                {currentQuestion.round === 'flag' ? (
-                  /* Flag recognition: show flag image */
-                  (() => {
-                    const flagCode = getCountryCodeFromFlag(option);
-                    return (
+          {/* Answer Options - Different UI based on question type */}
+          <div className="max-w-2xl mx-auto">
+            {/* 1. Fill in the Blank - Text Input */}
+            {currentQuestion.questionType === 'fill_in_blank' && (
+              <div className="space-y-4">
+                <Input
+                  type="text"
+                  value={textAnswer}
+                  onChange={(e) => setTextAnswer(e.target.value)}
+                  placeholder="Type your answer here..."
+                  className="text-lg h-14 text-center"
+                  data-testid="input-fill-in-blank"
+                  disabled={submitAnswerMutation.isPending}
+                />
+              </div>
+            )}
+
+            {/* 2. True/False - Two Large Buttons */}
+            {currentQuestion.questionType === 'true_false' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button
+                  onClick={() => handleAnswerSelect('True')}
+                  disabled={submitAnswerMutation.isPending}
+                  className={`p-8 rounded-2xl transition-all text-xl font-bold ${
+                    selectedAnswer === 'True'
+                      ? 'bg-green-500 text-white shadow-elevated scale-105'
+                      : 'bg-gray-50 hover:bg-gray-100 text-gray-900'
+                  } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  data-testid="button-true"
+                >
+                  <div className="flex flex-col items-center gap-3">
+                    <span className="text-4xl">✓</span>
+                    <span>TRUE</span>
+                  </div>
+                </button>
+                <button
+                  onClick={() => handleAnswerSelect('False')}
+                  disabled={submitAnswerMutation.isPending}
+                  className={`p-8 rounded-2xl transition-all text-xl font-bold ${
+                    selectedAnswer === 'False'
+                      ? 'bg-red-500 text-white shadow-elevated scale-105'
+                      : 'bg-gray-50 hover:bg-gray-100 text-gray-900'
+                  } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  data-testid="button-false"
+                >
+                  <div className="flex flex-col items-center gap-3">
+                    <span className="text-4xl">✗</span>
+                    <span>FALSE</span>
+                  </div>
+                </button>
+              </div>
+            )}
+
+            {/* 3. Word Scramble - Show scrambled letters + Text Input */}
+            {currentQuestion.questionType === 'word_scramble' && (
+              <div className="space-y-6">
+                <div className="bg-blue-50 p-6 rounded-2xl">
+                  <p className="text-sm text-gray-600 mb-2 text-center">Unscramble these letters:</p>
+                  <p className="text-3xl font-bold text-center tracking-wider text-blue-700" data-testid="text-scrambled-word">
+                    {currentQuestion.options[0] || currentQuestion.correctAnswer.split('').sort(() => Math.random() - 0.5).join('')}
+                  </p>
+                </div>
+                <Input
+                  type="text"
+                  value={textAnswer}
+                  onChange={(e) => setTextAnswer(e.target.value)}
+                  placeholder="Type the unscrambled word..."
+                  className="text-lg h-14 text-center"
+                  data-testid="input-word-scramble"
+                  disabled={submitAnswerMutation.isPending}
+                />
+              </div>
+            )}
+
+            {/* 4. Matching - Click to Match Pairs */}
+            {currentQuestion.questionType === 'matching' && currentQuestion.matchingPairs && (
+              <div className="space-y-4">
+                <p className="text-sm text-gray-600 text-center mb-4">Click items to match them together</p>
+                <div className="grid grid-cols-2 gap-6">
+                  {/* Left Column */}
+                  <div className="space-y-3">
+                    <p className="text-xs font-semibold text-gray-500 text-center mb-2">Match From</p>
+                    {currentQuestion.matchingPairs.map((pair, index) => {
+                      const isMatched = matchedPairs.some(mp => mp.left === pair.left);
+                      const isSelected = selectedLeftItem === pair.left;
+                      return (
+                        <button
+                          key={index}
+                          onClick={() => {
+                            if (isMatched) return;
+                            setSelectedLeftItem(isSelected ? null : pair.left);
+                          }}
+                          disabled={isMatched || submitAnswerMutation.isPending}
+                          className={`w-full p-4 rounded-xl transition-all text-left ${
+                            isMatched ? 'bg-green-100 text-green-700 cursor-not-allowed' :
+                            isSelected ? 'bg-blue-500 text-white shadow-elevated scale-105' :
+                            'bg-gray-50 hover:bg-gray-100 text-gray-900'
+                          }`}
+                          data-testid={`button-match-left-${index}`}
+                        >
+                          <span className="font-semibold">{pair.left}</span>
+                          {isMatched && <span className="ml-2">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Right Column */}
+                  <div className="space-y-3">
+                    <p className="text-xs font-semibold text-gray-500 text-center mb-2">Match To</p>
+                    {currentQuestion.matchingPairs.map((pair, index) => {
+                      const isMatched = matchedPairs.some(mp => mp.right === pair.right);
+                      return (
+                        <button
+                          key={index}
+                          onClick={() => {
+                            if (!selectedLeftItem || isMatched) return;
+                            setMatchedPairs([...matchedPairs, { left: selectedLeftItem, right: pair.right }]);
+                            setSelectedLeftItem(null);
+                          }}
+                          disabled={!selectedLeftItem || isMatched || submitAnswerMutation.isPending}
+                          className={`w-full p-4 rounded-xl transition-all text-left ${
+                            isMatched ? 'bg-green-100 text-green-700 cursor-not-allowed' :
+                            selectedLeftItem && !isMatched ? 'bg-purple-50 hover:bg-purple-100 text-purple-900' :
+                            'bg-gray-100 text-gray-400 cursor-not-allowed'
+                          }`}
+                          data-testid={`button-match-right-${index}`}
+                        >
+                          <span className="font-semibold">{pair.right}</span>
+                          {isMatched && <span className="ml-2">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                {matchedPairs.length > 0 && (
+                  <button
+                    onClick={() => {
+                      setMatchedPairs([]);
+                      setSelectedLeftItem(null);
+                    }}
+                    className="btn-pill-white text-sm mt-4 mx-auto block"
+                    data-testid="button-reset-matches"
+                  >
+                    Reset Matches
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* 5. Ordering - Numbered Buttons to Reorder */}
+            {currentQuestion.questionType === 'ordering' && currentQuestion.orderItems && (
+              <div className="space-y-4">
+                <p className="text-sm text-gray-600 text-center mb-4">Click items to arrange them in the correct order</p>
+                <div className="space-y-3">
+                  {orderedItems.map((item, index) => (
+                    <div key={index} className="flex items-center gap-3">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => {
+                            if (index === 0) return;
+                            const newOrder = [...orderedItems];
+                            [newOrder[index], newOrder[index - 1]] = [newOrder[index - 1], newOrder[index]];
+                            setOrderedItems(newOrder);
+                          }}
+                          disabled={index === 0 || submitAnswerMutation.isPending}
+                          className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                          data-testid={`button-move-up-${index}`}
+                        >
+                          <ArrowUpDown className="w-4 h-4 rotate-180" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (index === orderedItems.length - 1) return;
+                            const newOrder = [...orderedItems];
+                            [newOrder[index], newOrder[index + 1]] = [newOrder[index + 1], newOrder[index]];
+                            setOrderedItems(newOrder);
+                          }}
+                          disabled={index === orderedItems.length - 1 || submitAnswerMutation.isPending}
+                          className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                          data-testid={`button-move-down-${index}`}
+                        >
+                          <ArrowUpDown className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <div className="flex-1 p-4 rounded-xl bg-blue-50 border-2 border-blue-200">
+                        <div className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-full bg-blue-500 text-white font-bold flex items-center justify-center">
+                            {index + 1}
+                          </span>
+                          <span className="font-semibold text-gray-900" data-testid={`text-order-item-${index}`}>{item}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 6. Flag Recognition - Flag Images */}
+            {currentQuestion.questionType === 'flag_recognition' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {currentQuestion.options.map((option, index) => {
+                  const flagCode = getCountryCodeFromFlag(option);
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => handleAnswerSelect(option)}
+                      disabled={submitAnswerMutation.isPending}
+                      className={`p-6 rounded-2xl transition-all ${
+                        selectedAnswer === option
+                          ? 'bg-blue-500 text-white shadow-elevated scale-105'
+                          : 'bg-gray-50 hover:bg-gray-100'
+                      } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+                      data-testid={`button-answer-${index}`}
+                    >
                       <div className="flex items-center justify-center gap-4">
                         <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
                           selectedAnswer === option
@@ -535,23 +791,41 @@ export default function Quest() {
                           </span>
                         )}
                       </div>
-                    );
-                  })()
-                ) : (
-                  /* Regular questions: show text */
-                  <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* 7. Multiple Choice - Regular Text Options */}
+            {currentQuestion.questionType === 'multiple_choice' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {currentQuestion.options.map((option, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleAnswerSelect(option)}
+                    disabled={submitAnswerMutation.isPending}
+                    className={`p-6 rounded-2xl transition-all ${
                       selectedAnswer === option
-                        ? 'bg-white text-blue-500'
-                        : 'bg-gray-200 text-gray-700'
-                    }`}>
-                      {String.fromCharCode(65 + index)}
+                        ? 'bg-blue-500 text-white shadow-elevated scale-105'
+                        : 'bg-gray-50 hover:bg-gray-100'
+                    } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    data-testid={`button-answer-${index}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
+                        selectedAnswer === option
+                          ? 'bg-white text-blue-500'
+                          : 'bg-gray-200 text-gray-700'
+                      }`}>
+                        {String.fromCharCode(65 + index)}
+                      </div>
+                      <span className={`font-bold text-lg ${selectedAnswer === option ? 'text-white' : 'text-gray-900'}`}>{option}</span>
                     </div>
-                    <span className={`font-bold text-lg ${selectedAnswer === option ? 'text-white' : 'text-gray-900'}`}>{option}</span>
-                  </div>
-                )}
-              </button>
-            ))}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Hint */}
@@ -570,7 +844,14 @@ export default function Quest() {
             <button
               className="btn-pill-action text-xl px-16"
               onClick={handleSubmitAnswer}
-              disabled={!selectedAnswer || submitAnswerMutation.isPending}
+              disabled={
+                submitAnswerMutation.isPending ||
+                (currentQuestion.questionType === 'fill_in_blank' && !textAnswer.trim()) ||
+                (currentQuestion.questionType === 'word_scramble' && !textAnswer.trim()) ||
+                (currentQuestion.questionType === 'matching' && matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0)) ||
+                (currentQuestion.questionType === 'ordering' && orderedItems.length === 0) ||
+                ((currentQuestion.questionType === 'multiple_choice' || currentQuestion.questionType === 'flag_recognition' || currentQuestion.questionType === 'true_false') && !selectedAnswer)
+              }
               data-testid="button-submit-answer"
             >
               {submitAnswerMutation.isPending ? "CHECKING..." : currentStep === totalSteps ? 'FINISH QUEST' : 'NEXT QUESTION'}
