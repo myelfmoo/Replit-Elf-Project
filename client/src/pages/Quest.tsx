@@ -79,10 +79,19 @@ export default function Quest() {
   // State for ordering questions
   const [orderedItems, setOrderedItems] = useState<string[]>([]);
 
-  // Helper function to get country code from flag emoji
-  const getCountryCodeFromFlag = (flagEmoji: string): string | null => {
+  // Helper function to get country code from flag emoji or direct country code
+  const getCountryCodeFromFlag = (option: string): string | null => {
+    // First check if the option is already a country code (e.g., "ae", "fr", "us")
+    const isCountryCode = Object.values(COUNTRIES_DATA).some(
+      country => country.countryCode === option.toLowerCase()
+    );
+    if (isCountryCode) {
+      return option.toLowerCase();
+    }
+    
+    // Otherwise, try to match it as an emoji flag
     for (const country of Object.values(COUNTRIES_DATA)) {
-      if (country.flag === flagEmoji) {
+      if (country.flag === option) {
         return country.countryCode;
       }
     }
