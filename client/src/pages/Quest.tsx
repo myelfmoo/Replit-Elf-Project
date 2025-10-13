@@ -450,27 +450,6 @@ export default function Quest() {
             <h2 className="text-2xl md:text-3xl font-character font-bold text-gray-900 leading-relaxed">
               {currentQuestion.questionText}
             </h2>
-            
-            {/* Show flag visually for flag recognition questions */}
-            {currentQuestion.round === 'flag' && destination?.flag && (() => {
-              const countryCode = getCountryCodeFromFlag(destination.flag);
-              return countryCode ? (
-                <div className="flex justify-center items-center py-4">
-                  <div className="text-center space-y-3">
-                    <div className="w-48 h-32 mx-auto rounded-2xl overflow-hidden shadow-elevated border-4 border-gray-200 animate-in zoom-in-50 duration-500">
-                      <img 
-                        src={getFlagUrl(countryCode, 'w320')} 
-                        alt={`Flag of ${destination.country}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <p className="text-sm font-semibold text-gray-600">
-                      Which flag is this?
-                    </p>
-                  </div>
-                </div>
-              ) : null;
-            })()}
           </div>
 
           {/* Answer Options */}
