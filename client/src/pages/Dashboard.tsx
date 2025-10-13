@@ -1,12 +1,20 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { Globe, Package, Store, Trophy, LogOut, User } from "lucide-react";
+import { Globe, Package, Store, Trophy, LogOut, User, MapPin } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
+
+const ROUND_LABELS: Record<string, string> = {
+  flag: 'Flag Recognition',
+  capital: 'Capital Cities',
+  culture: 'Culture & Customs',
+  geography: 'Geography Facts',
+  advanced: 'Advanced Topics',
+};
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
@@ -30,10 +38,23 @@ export default function Dashboard() {
     enabled: hasCharacter,
   });
 
+  const { data: destinations = [] } = useQuery({
+    queryKey: ["/api/destinations"],
+    enabled: hasCharacter,
+  });
+
   const { data: inventory = [] } = useQuery({
     queryKey: ["/api/inventory"],
     enabled: hasCharacter,
   });
+
+  const destinationMap = useMemo(() => {
+    const map = new Map();
+    destinations.forEach((dest: any) => {
+      map.set(dest.id, dest);
+    });
+    return map;
+  }, [destinations]);
 
   useEffect(() => {
     if (characterError && !is404 && isUnauthorizedError(characterError as Error)) {
@@ -197,29 +218,51 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Recent Progress */}
+        {/* Recent Adventures */}
         {progress.length > 0 && (
           <div className="space-y-6">
             <h2 className="text-3xl font-display font-bold text-white text-center">RECENT ADVENTURES</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {progress.slice(0, 4).map((p: any) => (
-                <div key={p.id} className="bg-white/90 backdrop-blur rounded-2xl p-4 flex items-center justify-between shadow-subtle">
-                  <div>
-                    <h4 className="font-bold text-gray-900">Destination {p.destinationId}</h4>
-                    <p className="text-sm text-gray-600">
-                      Step {p.currentStep} • {p.attemptsCount} attempts
-                    </p>
-                  </div>
-                  {p.completed ? (
-                    <Badge className="gap-1 bg-green-500 text-white font-bold">
-                      <Trophy className="w-3 h-3" />
-                      Done
-                    </Badge>
-                  ) : (
-                    <Badge className="bg-blue-100 text-blue-700 font-bold">In Progress</Badge>
-                  )}
-                </div>
-              ))}
+              {progress.slice(0, 4).map((p: any) => {
+                const destination = destinationMap.get(p.destinationId);
+                const roundLabel = ROUND_LABELS[p.round] || 'Adventure';
+                const roundsCompleted = p.roundsCompleted?.length || 0;
+                
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => setLocation('/globe')}
+                    className="card-3d p-5 flex items-start gap-4 hover:scale-[1.02] transition-transform text-left"
+                    data-testid={`card-recent-adventure-${p.destinationId}`}
+                  >
+                    <div className="flex-shrink-0">
+                      <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center shadow-subtle">
+                        <MapPin className="w-6 h-6 text-white" />
+                      </div>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-display font-bold text-gray-900 text-lg truncate">
+                        {destination ? `${destination.name}, ${destination.country}` : 'Mysterious Location'}
+                      </h4>
+                      <p className="text-sm text-blue-600 font-semibold mt-1">
+                        {roundLabel}
+                      </p>
+                      <div className="flex items-center gap-2 mt-2">
+                        {p.completed ? (
+                          <Badge className="gap-1 bg-green-500 text-white font-bold text-xs">
+                            <Trophy className="w-3 h-3" />
+                            Completed!
+                          </Badge>
+                        ) : (
+                          <Badge className="bg-blue-100 text-blue-700 font-bold text-xs">
+                            {roundsCompleted} of 5 Rounds Done
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
