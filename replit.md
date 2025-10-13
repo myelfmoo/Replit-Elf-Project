@@ -18,11 +18,14 @@ The frontend is built with React 18, TypeScript, Wouter for routing, Tailwind CS
 - **Authentication**: COPPA-compliant with multi-provider support (Apple, Google, Facebook, Email) and parental consent.
 - **Character Creation**: Customizable elf gender (3 options), 5 skin tones, 5 age ranges, 3 starter outfits with dynamic image selection, and live preview.
 - **Interactive Globe**: Allows destination selection, provides language hints, and manages locked/unlocked quest states.
-- **Age-Based Quest System**: Delivers 10 age-appropriate questions per destination per age group (5-6, 7-8, 9-10, 11-12, 12-13 years), with progressive difficulty and balanced topic distribution.
+- **Age-Based Quest System**: Delivers 30 age-appropriate questions per destination per age group (5-6, 7-8, 9-10, 11-12, 12-13 years), with progressive difficulty and balanced topic distribution.
+  - **Round 1**: 10 questions (1 flag question as map marker + 9 mixed questions about the country: capitals, culture, geography)
+  - **Rounds 2-5**: 5 questions each (Capital Cities, Culture, Geography, Advanced Topics)
 - **Educational API Integration**: Dynamic question generation from 8 free educational APIs covering geography, math, history, space, and general trivia.
+- **Flag Recognition**: Uses actual flag images from flagcdn.com instead of emojis for universal compatibility and clear visual presentation.
 - **Inventory Management**: Tabbed interface for outfits and accessories with visual grids, lock states, and equip/unequip functionality.
 - **Coin Economy System**: Users start with 1000 coins, earn through quests, and spend in a virtual store. Atomic transactions prevent concurrent purchase exploits and negative balances.
-- **Round-Based Quest System**: Implements a 5-round progressive quest structure (Flag Recognition, Capital Cities, Culture, Geography, Advanced Topics) where rounds unlock sequentially.
+- **Round-Based Quest System**: Implements a 5-round progressive quest structure where rounds unlock sequentially. Round 1 serves as the country introduction with flag identification followed by foundational knowledge.
 
 ### System Design Choices
 The system is mobile-first, child-safe, and accessible (WCAG AA compliant). It integrates learning objectives into quests, provides real-time API-generated facts, and ensures COPPA compliance with distinct parent/child interfaces. TanStack Query manages server data with robust error handling and optimistic updates.

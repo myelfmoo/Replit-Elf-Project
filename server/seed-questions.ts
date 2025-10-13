@@ -9,15 +9,22 @@ import { destinations, questions } from '@shared/schema';
 import type { AgeGroup, LearningRound, Destination, QuestionTopic } from '@shared/schema';
 import { eq, and } from 'drizzle-orm';
 
-// Round distribution: 5 questions per round = 25 total questions per age group
-// Each entry specifies a round and optional specific topic (for advanced rounds)
-const ROUND_DISTRIBUTION: Array<{round: LearningRound, topic?: QuestionTopic}> = [
-  // Round 1: Flag Recognition (5 questions)
-  { round: 'flag' },
-  { round: 'flag' },
-  { round: 'flag' },
-  { round: 'flag' },
-  { round: 'flag' },
+// Round distribution: 10 questions for round 1, 5 each for rounds 2-5 = 30 total questions per age group
+// Round 1: Flag question (map marker) + 9 country questions (all tagged as 'flag' round)
+// Each entry specifies a round and optional specific topic
+const ROUND_DISTRIBUTION: Array<{round: LearningRound, topic?: QuestionTopic, forceRound?: LearningRound}> = [
+  // Round 1: Flag + Country Knowledge (10 questions - all tagged as 'flag' round)
+  // First question is the flag/map marker, then 9 questions about the country
+  { round: 'flag' },                                    // Question 1: Flag (the map marker/award)
+  { round: 'capital', forceRound: 'flag' },             // Question 2-4: Capital questions (tagged as flag round)
+  { round: 'capital', forceRound: 'flag' },
+  { round: 'capital', forceRound: 'flag' },
+  { round: 'culture', forceRound: 'flag' },             // Question 5-7: Culture questions (tagged as flag round)
+  { round: 'culture', forceRound: 'flag' },
+  { round: 'culture', forceRound: 'flag' },
+  { round: 'geography', forceRound: 'flag' },           // Question 8-10: Geography questions (tagged as flag round)
+  { round: 'geography', forceRound: 'flag' },
+  { round: 'geography', forceRound: 'flag' },
   
   // Round 2: Capital Cities (5 questions)
   { round: 'capital' },
@@ -182,7 +189,7 @@ async function seedQuestionsForDestinationAgeGroup(
             ageGroup: question.ageGroup,
             topic: question.topic,
             difficulty: question.difficulty,
-            round: question.round,           // Round field
+            round: roundConfig.forceRound || question.round,  // Use forceRound if specified, otherwise use question's round
             topicTier: question.topicTier,   // Topic tier field
             mediaPath: question.mediaPath,   // Media path if present
           });
@@ -196,10 +203,10 @@ async function seedQuestionsForDestinationAgeGroup(
         }
       }
 
-      // Verify we have all 25 questions (5 per round) - if not, transaction will rollback
-      if (successfulInserts < 25) {
+      // Verify we have all 30 questions (10 for round 1, 5 each for rounds 2-5) - if not, transaction will rollback
+      if (successfulInserts < 30) {
         throw new Error(
-          `Only ${successfulInserts}/25 questions generated for ${destination.name} (${ageGroup}). ` +
+          `Only ${successfulInserts}/30 questions generated for ${destination.name} (${ageGroup}). ` +
           `Failed topics: ${failedTopics.join(', ')}`
         );
       }
@@ -337,12 +344,12 @@ async function seedAllQuestions(options: { forceReseed?: boolean } = {}): Promis
     console.log(`   - Failed seedings: ${failedResults.length}/${allResults.length}`);
     console.log(`   - Questions created: ${questionsCreated}`);
     console.log(`   - Total questions in DB: ${finalCount}`);
-    console.log(`   - Expected per destination: ${AGE_GROUPS.length * 25} (${AGE_GROUPS.length} age groups × 25 questions)`);
+    console.log(`   - Expected per destination: ${AGE_GROUPS.length * 30} (${AGE_GROUPS.length} age groups × 30 questions)`);
 
     if (failedDestinations.length > 0) {
       console.log('\n⚠️  Failed destinations:');
       failedDestinations.forEach(failure => {
-        console.log(`   - ${failure.destinationName} (${failure.ageGroup}): ${failure.questionsGenerated}/25 questions - ${failure.error}`);
+        console.log(`   - ${failure.destinationName} (${failure.ageGroup}): ${failure.questionsGenerated}/30 questions - ${failure.error}`);
       });
     }
 

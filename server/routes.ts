@@ -20,7 +20,7 @@ import {
   generateSpaceFact, 
   generateHistoryFact,
 } from "./api-utils";
-import { seedAllQuestions } from "./seed-questions";
+import { seedAllQuestions, seedQuestionsForDestination } from "./seed-questions";
 import { seedDestinations } from "./seed-destinations";
 
 // Helper function to determine the globally unlocked round
@@ -299,7 +299,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Get all questions for this destination
-      const allQuestions = await storage.getQuestionsByDestination(id, user.ageGroup as AgeGroup | undefined);
+      let allQuestions = await storage.getQuestionsByDestination(id, user.ageGroup as AgeGroup | undefined);
+      
+      // If no questions exist, auto-generate them
+      if (allQuestions.length === 0) {
+        console.log(`No questions found for destination ${id} and age group ${user.ageGroup}. Auto-generating...`);
+        const destination = await storage.getDestinationById(id);
+        if (destination) {
+          await seedQuestionsForDestination(destination, { forceReseed: false });
+          // Re-fetch questions after generation
+          allQuestions = await storage.getQuestionsByDestination(id, user.ageGroup as AgeGroup | undefined);
+        }
+      }
       
       // Filter questions to only include accessible rounds
       const filteredQuestions = allQuestions.filter(q => accessibleRounds.includes(q.round as LearningRound));
