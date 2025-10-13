@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { COUNTRIES_DATA, getFlagUrl } from "@shared/countries-data";
 
 type Question = {
   id: string;
@@ -54,6 +55,16 @@ export default function Quest() {
   const { toast } = useToast();
 
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+
+  // Helper function to get country code from flag emoji
+  const getCountryCodeFromFlag = (flagEmoji: string): string | null => {
+    for (const country of Object.values(COUNTRIES_DATA)) {
+      if (country.flag === flagEmoji) {
+        return country.countryCode;
+      }
+    }
+    return null;
+  };
 
   // Helper functions for round information
   const getRoundNumber = (round?: string) => {
@@ -441,18 +452,25 @@ export default function Quest() {
             </h2>
             
             {/* Show flag visually for flag recognition questions */}
-            {currentQuestion.round === 'flag' && destination?.flag && (
-              <div className="flex justify-center items-center py-4">
-                <div className="text-center space-y-3">
-                  <div className="text-[120px] leading-none animate-in zoom-in-50 duration-500" aria-hidden="true">
-                    {destination.flag}
+            {currentQuestion.round === 'flag' && destination?.flag && (() => {
+              const countryCode = getCountryCodeFromFlag(destination.flag);
+              return countryCode ? (
+                <div className="flex justify-center items-center py-4">
+                  <div className="text-center space-y-3">
+                    <div className="w-48 h-32 mx-auto rounded-2xl overflow-hidden shadow-elevated border-4 border-gray-200 animate-in zoom-in-50 duration-500">
+                      <img 
+                        src={getFlagUrl(countryCode, 'w320')} 
+                        alt={`Flag of ${destination.country}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <p className="text-sm font-semibold text-gray-600">
+                      Which flag is this?
+                    </p>
                   </div>
-                  <p className="text-sm font-semibold text-gray-600">
-                    Which flag is this?
-                  </p>
                 </div>
-              </div>
-            )}
+              ) : null;
+            })()}
           </div>
 
           {/* Answer Options */}
@@ -470,19 +488,34 @@ export default function Quest() {
                 data-testid={`button-answer-${index}`}
               >
                 {currentQuestion.round === 'flag' ? (
-                  /* Flag recognition: show large flag emoji */
-                  <div className="flex items-center justify-center gap-4">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
-                      selectedAnswer === option
-                        ? 'bg-white text-blue-500'
-                        : 'bg-gray-200 text-gray-700'
-                    }`}>
-                      {String.fromCharCode(65 + index)}
-                    </div>
-                    <span className="text-6xl" aria-label={`Flag option ${String.fromCharCode(65 + index)}`}>
-                      {option}
-                    </span>
-                  </div>
+                  /* Flag recognition: show flag image */
+                  (() => {
+                    const flagCode = getCountryCodeFromFlag(option);
+                    return (
+                      <div className="flex items-center justify-center gap-4">
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
+                          selectedAnswer === option
+                            ? 'bg-white text-blue-500'
+                            : 'bg-gray-200 text-gray-700'
+                        }`}>
+                          {String.fromCharCode(65 + index)}
+                        </div>
+                        {flagCode ? (
+                          <div className="w-32 h-20 rounded-lg overflow-hidden border-2 border-gray-300 shadow-sm">
+                            <img 
+                              src={getFlagUrl(flagCode, 'w160')} 
+                              alt={`Flag option ${String.fromCharCode(65 + index)}`}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        ) : (
+                          <span className="text-4xl" aria-label={`Flag option ${String.fromCharCode(65 + index)}`}>
+                            {option}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()
                 ) : (
                   /* Regular questions: show text */
                   <div className="flex items-center gap-3">
