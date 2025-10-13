@@ -137,10 +137,6 @@ export default function Quest() {
           });
         }
 
-        queryClient.invalidateQueries({ queryKey: ["/api/progress", destinationId] });
-        queryClient.invalidateQueries({ queryKey: ["/api/progress"] }); // Also invalidate global progress for Globe page
-        setSelectedAnswer(null);
-
         // Navigate to completion page only when ALL rounds complete
         if (data.completed) {
           setTimeout(() => {
@@ -155,10 +151,6 @@ export default function Quest() {
           description: data.hint || "That's not quite right.",
           variant: "destructive",
         });
-        
-        queryClient.invalidateQueries({ queryKey: ["/api/progress", destinationId] });
-        queryClient.invalidateQueries({ queryKey: ["/api/progress"] }); // Also invalidate global progress for Globe page
-        setSelectedAnswer(null);
       }
     },
     onError: (error: Error) => {
@@ -167,6 +159,13 @@ export default function Quest() {
         description: error.message || "Failed to submit answer.",
         variant: "destructive",
       });
+    },
+    onSettled: () => {
+      // Always cleanup after mutation completes (success or error)
+      // This runs AFTER isPending becomes false, preventing race conditions
+      queryClient.invalidateQueries({ queryKey: ["/api/progress", destinationId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
+      setSelectedAnswer(null);
     },
   });
 

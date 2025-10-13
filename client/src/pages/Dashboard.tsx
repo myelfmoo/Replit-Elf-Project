@@ -3,10 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { Globe, Package, Store, Trophy, LogOut, User, MapPin } from "lucide-react";
+import { Globe, Package, Store, Trophy, LogOut, User as UserIcon, MapPin } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import type { User, Character, UserProgress, Destination, Inventory } from "@shared/schema";
 
 const ROUND_LABELS: Record<string, string> = {
   flag: 'Flag Recognition',
@@ -23,7 +24,7 @@ export default function Dashboard() {
 
   const needsCoppaConsent = user && !user.parentEmail;
 
-  const { data: character, isLoading: characterLoading, error: characterError } = useQuery({
+  const { data: character, isLoading: characterLoading, error: characterError } = useQuery<Character>({
     queryKey: ["/api/characters/me"],
     retry: false,
     enabled: !!user && !needsCoppaConsent,
@@ -33,24 +34,24 @@ export default function Dashboard() {
   const hasCharacter = !!character;
   const needsCharacterCreation = !needsCoppaConsent && !characterLoading && !hasCharacter && (is404 || !characterError);
 
-  const { data: progress = [] } = useQuery({
+  const { data: progress = [] } = useQuery<UserProgress[]>({
     queryKey: ["/api/progress"],
     enabled: hasCharacter,
   });
 
-  const { data: destinations = [] } = useQuery({
+  const { data: destinations = [] } = useQuery<Destination[]>({
     queryKey: ["/api/destinations"],
     enabled: hasCharacter,
   });
 
-  const { data: inventory = [] } = useQuery({
+  const { data: inventory = [] } = useQuery<Inventory[]>({
     queryKey: ["/api/inventory"],
     enabled: hasCharacter,
   });
 
   const destinationMap = useMemo(() => {
-    const map = new Map();
-    destinations.forEach((dest: any) => {
+    const map = new Map<string, Destination>();
+    destinations.forEach((dest) => {
       map.set(dest.id, dest);
     });
     return map;
@@ -96,8 +97,8 @@ export default function Dashboard() {
     return null;
   }
 
-  const completedDestinations = progress.filter((p: any) => p.completed).length;
-  const ownedOutfits = inventory.filter((i: any) => i.itemType === 'outfit').length;
+  const completedDestinations = progress.filter((p) => p.completed).length;
+  const ownedOutfits = inventory.filter((i) => i.itemType === 'outfit').length;
 
   return (
     <div className="min-h-screen bg-gradient-sky">
@@ -107,7 +108,7 @@ export default function Dashboard() {
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-subtle">
-                <User className="w-5 h-5 text-blue-600" />
+                <UserIcon className="w-5 h-5 text-blue-600" />
               </div>
               <div>
                 <h2 className="font-display font-bold text-white">{character.name}</h2>
