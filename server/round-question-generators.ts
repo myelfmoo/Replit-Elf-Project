@@ -117,11 +117,12 @@ async function generateAdvancedQuestion(
   destinationData: Destination,
   specificTopic?: QuestionTopic  // NEW: Optional specific topic
 ): Promise<RoundQuestion> {
+  // For Round 1, use ONLY country-specific topics (no generic geography/world questions)
   const topicMap: Record<LearningRound, QuestionTopic[]> = {
     flag: [],
     capital: [],
     culture: ['culture', 'country_info', 'city_info'],
-    geography: ['geography'],
+    geography: ['country_info', 'city_info'],  // Changed from generic 'geography' to country-specific topics
     advanced: ['math', 'english', 'science', 'history']
   };
 

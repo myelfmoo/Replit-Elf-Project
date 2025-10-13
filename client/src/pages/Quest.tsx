@@ -169,12 +169,15 @@ export default function Quest() {
             if (destination.countryCode) {
               setAwardedFlag({ countryCode: destination.countryCode, name: destination.name });
               setShowFlagReward(true);
+              // Don't navigate or invalidate yet - let the modal handle it
+              return; // Exit early to prevent invalidation in onSettled
             } else {
               // Fallback to emoji lookup if country code missing
               const countryCode = getCountryCodeFromFlag(destination.flag);
               if (countryCode) {
                 setAwardedFlag({ countryCode, name: destination.name });
                 setShowFlagReward(true);
+                return; // Exit early to prevent invalidation in onSettled
               } else {
                 // Final fallback: show toast instead of modal
                 toast({
@@ -235,9 +238,14 @@ export default function Quest() {
         });
       }
     },
-    onSettled: () => {
+    onSettled: (data) => {
+      // Skip invalidation if showing flag reward modal (handled by modal close)
+      if (data?.roundCompleted && data?.completedRound === 'flag' && destination?.countryCode) {
+        setSelectedAnswer(null);
+        return; // Modal will handle navigation and invalidation
+      }
+      
       // Always cleanup after mutation completes (success or error)
-      // This runs AFTER isPending becomes false, preventing race conditions
       queryClient.invalidateQueries({ queryKey: ["/api/progress", destinationId] });
       queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
       setSelectedAnswer(null);
