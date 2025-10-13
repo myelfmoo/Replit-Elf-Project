@@ -612,7 +612,7 @@ export default function Quest() {
                 <div className="bg-blue-50 p-6 rounded-2xl">
                   <p className="text-sm text-gray-600 mb-2 text-center">Unscramble these letters:</p>
                   <p className="text-3xl font-bold text-center tracking-wider text-blue-700" data-testid="text-scrambled-word">
-                    {currentQuestion.options[0] || currentQuestion.correctAnswer.split('').sort(() => Math.random() - 0.5).join('')}
+                    {currentQuestion.options?.[0] || currentQuestion.correctAnswer.split('').sort(() => Math.random() - 0.5).join('')}
                   </p>
                 </div>
                 <Input
