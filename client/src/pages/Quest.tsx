@@ -326,13 +326,13 @@ export default function Quest() {
       answer = textAnswer.trim();
       if (!answer) return;
     } else if (currentQuestion.questionType === 'matching') {
-      // Convert matched pairs to string format for submission
+      // Convert matched pairs to pipe-delimited format: "left-right|left-right"
       if (matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0)) return;
-      answer = JSON.stringify(matchedPairs);
+      answer = matchedPairs.map(p => `${p.left}-${p.right}`).join("|");
     } else if (currentQuestion.questionType === 'ordering') {
-      // Convert ordered items to string format for submission
+      // Convert ordered items to comma-separated format: "item1,item2,item3"
       if (orderedItems.length === 0) return;
-      answer = JSON.stringify(orderedItems);
+      answer = orderedItems.join(",");
     } else if (!answer) {
       return;
     }
@@ -574,10 +574,10 @@ export default function Quest() {
             {currentQuestion.questionType === 'true_false' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button
-                  onClick={() => handleAnswerSelect('True')}
+                  onClick={() => handleAnswerSelect('true')}
                   disabled={submitAnswerMutation.isPending}
                   className={`p-8 rounded-2xl transition-all text-xl font-bold ${
-                    selectedAnswer === 'True'
+                    selectedAnswer === 'true'
                       ? 'bg-green-500 text-white shadow-elevated scale-105'
                       : 'bg-gray-50 hover:bg-gray-100 text-gray-900'
                   } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
@@ -589,10 +589,10 @@ export default function Quest() {
                   </div>
                 </button>
                 <button
-                  onClick={() => handleAnswerSelect('False')}
+                  onClick={() => handleAnswerSelect('false')}
                   disabled={submitAnswerMutation.isPending}
                   className={`p-8 rounded-2xl transition-all text-xl font-bold ${
-                    selectedAnswer === 'False'
+                    selectedAnswer === 'false'
                       ? 'bg-red-500 text-white shadow-elevated scale-105'
                       : 'bg-gray-50 hover:bg-gray-100 text-gray-900'
                   } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
