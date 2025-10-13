@@ -179,7 +179,7 @@ function DestinationPreviewCard({
   const progressPercentage = (roundsCompleted / 5) * 100;
   const statusIcon = point.completed ? <CheckCircle2 className="w-4 h-4 text-green-500" /> :
                      point.locked ? <Lock className="w-4 h-4 text-gray-400" /> :
-                     progressData?.roundStatus === 'in_progress' ? <Circle className="w-4 h-4 text-blue-500 fill-blue-500" /> :
+                     progressData?.roundStatus === 'in_progress' ? <Circle className="w-4 h-4" fill="currentColor" /> :
                      <Star className="w-4 h-4 text-purple-500" />;
 
   const statusText = point.completed ? 'Completed' :
@@ -225,7 +225,7 @@ function DestinationPreviewCard({
             
             <div className="mt-4 space-y-2">
               <div className="flex items-center justify-between text-sm">
-                <div className="flex items-center gap-1.5">
+                <div className={`flex items-center gap-1.5 ${progressData?.roundStatus === 'in_progress' ? 'text-blue-500' : ''}`}>
                   {statusIcon}
                   <span className="font-bold text-gray-800">{statusText}</span>
                 </div>
@@ -307,6 +307,18 @@ export default function Globe() {
       }, 300);
     }
   }, [selectedDestination]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (hoveredPoint || mousePosition) {
+        setHoveredPoint(null);
+        setMousePosition(null);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [hoveredPoint, mousePosition]);
 
   useEffect(() => {
     const canvas = document.createElement('canvas');
@@ -1139,7 +1151,7 @@ export default function Globe() {
                         {isComplete ? (
                           <CheckCircle2 className={isMobile ? 'w-6 h-6' : 'w-8 h-8'} />
                         ) : isCurrent ? (
-                          <Circle className={isMobile ? 'w-6 h-6' : 'w-8 h-8'} fill-current />
+                          <Circle className={isMobile ? 'w-6 h-6' : 'w-8 h-8'} fill="currentColor" />
                         ) : (
                           <span className={isMobile ? 'text-sm' : 'text-base'}>{index + 1}</span>
                         )}
@@ -1300,7 +1312,7 @@ export default function Globe() {
                       )}
                       {!isCompleted && isInProgress && (
                         <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold text-sm px-3 py-1.5 shadow-md border-2 border-blue-700">
-                          <Circle className="w-3.5 h-3.5 mr-1 fill-current" />
+                          <Circle className="w-3.5 h-3.5 mr-1" fill="currentColor" />
                           In Progress
                         </Badge>
                       )}
@@ -1357,7 +1369,7 @@ export default function Globe() {
                                       {isComplete ? (
                                         <CheckCircle2 className="w-4 h-4 text-green-400" />
                                       ) : isCurrent ? (
-                                        <Circle className="w-4 h-4 text-blue-400 fill-current" />
+                                        <Circle className="w-4 h-4 text-blue-400" fill="currentColor" />
                                       ) : (
                                         <Lock className="w-4 h-4 text-gray-400" />
                                       )}
