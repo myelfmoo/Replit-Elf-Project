@@ -2,12 +2,19 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Lightbulb, Lock, CheckCircle2, Target } from "lucide-react";
+import { ArrowLeft, Lightbulb, Lock, CheckCircle2, Target, Award, Sparkles } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { COUNTRIES_DATA, getFlagUrl } from "@shared/countries-data";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 type Question = {
   id: string;
@@ -55,6 +62,8 @@ export default function Quest() {
   const { toast } = useToast();
 
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [showFlagReward, setShowFlagReward] = useState(false);
+  const [awardedFlag, setAwardedFlag] = useState<{ countryCode: string; name: string } | null>(null);
 
   // Helper function to get country code from flag emoji
   const getCountryCodeFromFlag = (flagEmoji: string): string | null => {
@@ -153,13 +162,22 @@ export default function Quest() {
       if (data.correct) {
         // Check for round completion
         if (data.roundCompleted) {
-          toast({
-            title: `Round ${getRoundNumber(data.completedRound)} Complete! 🎉`,
-            description: data.nextRound 
-              ? `Great! Moving to ${getRoundLabel(data.nextRound)} round...`
-              : "Destination complete! Congratulations!",
-            variant: "default",
-          });
+          // Show flag reward for Round 1 (flag round) completion
+          if (data.completedRound === 'flag' && destination) {
+            const countryCode = getCountryCodeFromFlag(destination.flag);
+            if (countryCode) {
+              setAwardedFlag({ countryCode, name: destination.name });
+              setShowFlagReward(true);
+            }
+          } else {
+            toast({
+              title: `Round ${getRoundNumber(data.completedRound)} Complete! 🎉`,
+              description: data.nextRound 
+                ? `Great! Moving to ${getRoundLabel(data.nextRound)} round...`
+                : "Destination complete! Congratulations!",
+              variant: "default",
+            });
+          }
         } else {
           toast({
             title: "Correct! ✓",
@@ -272,7 +290,8 @@ export default function Quest() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-sky">
+    <>
+      <div className="min-h-screen bg-gradient-sky">
       {/* Header */}
       <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-4">
@@ -536,6 +555,71 @@ export default function Quest() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+
+      {/* Flag Reward Modal */}
+      <Dialog open={showFlagReward} onOpenChange={setShowFlagReward}>
+        <DialogContent 
+          className="max-w-2xl bg-gradient-ocean border-0 text-white"
+          data-testid="dialog-flag-reward"
+        >
+          <DialogHeader className="text-center space-y-4">
+            <div className="flex justify-center mb-4">
+              <div className="relative">
+                <Award className="w-20 h-20 text-yellow-300 animate-pulse" />
+                <Sparkles className="w-8 h-8 text-yellow-200 absolute -top-2 -right-2 animate-bounce" />
+                <Sparkles className="w-6 h-6 text-yellow-200 absolute -bottom-1 -left-1 animate-bounce delay-100" />
+              </div>
+            </div>
+            
+            <DialogTitle className="text-4xl font-bold gradient-text-gold animate-sparkle">
+              FLAG EARNED!
+            </DialogTitle>
+            
+            <DialogDescription className="text-white/90 text-lg">
+              You've successfully learned all about {awardedFlag?.name}!
+            </DialogDescription>
+          </DialogHeader>
+
+          {/* Flag Display */}
+          {awardedFlag && (
+            <div className="flex flex-col items-center gap-6 py-8">
+              <div className="card-3d bg-white/10 backdrop-blur-sm p-8 rounded-3xl border-4 border-yellow-300/50">
+                <img
+                  src={getFlagUrl(awardedFlag.countryCode, "w320")}
+                  alt={`${awardedFlag.name} flag`}
+                  className="w-64 h-auto rounded-lg shadow-2xl animate-bounce-slow"
+                  data-testid="img-awarded-flag"
+                />
+              </div>
+              
+              <div className="text-center">
+                <h3 className="text-2xl font-bold text-yellow-300 mb-2">
+                  {awardedFlag.name}
+                </h3>
+                <p className="text-white/80">
+                  This flag now marks your achievement on the globe!
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Close Button */}
+          <div className="flex justify-center pb-4">
+            <button
+              onClick={() => {
+                setShowFlagReward(false);
+                queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
+                setLocation("/globe");
+              }}
+              className="btn-pill-action text-xl px-12 bg-yellow-400 hover:bg-yellow-500 text-gray-900"
+              data-testid="button-continue-globe"
+            >
+              CONTINUE TO GLOBE
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
