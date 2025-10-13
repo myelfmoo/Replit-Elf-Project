@@ -23,6 +23,62 @@ import {
 import { seedAllQuestions } from "./seed-questions";
 import { seedDestinations } from "./seed-destinations";
 
+// Helper function to determine the globally unlocked round
+async function getGloballyUnlockedRound(userId: string): Promise<LearningRound> {
+  const ROUND_SEQUENCE: LearningRound[] = ['flag', 'capital', 'culture', 'geography', 'advanced'];
+  
+  // Get all progress records for this user
+  const allProgress = await storage.getUserProgress(userId);
+  
+  // If no progress, start with first round
+  if (allProgress.length === 0) {
+    return 'flag';
+  }
+  
+  // Get unique unlocked destination IDs (destinations with any progress)
+  const unlockedDestinations = Array.from(new Set(allProgress.map(p => p.destinationId)));
+  
+  // For each round in sequence, check if it's completed on ALL unlocked destinations
+  for (const round of ROUND_SEQUENCE) {
+    let completedOnAll = true;
+    
+    for (const destId of unlockedDestinations) {
+      const progress = allProgress.find(p => p.destinationId === destId);
+      if (!progress) continue;
+      
+      // Check if this round is in roundsCompleted
+      const roundsCompleted = Array.isArray(progress.roundsCompleted) ? progress.roundsCompleted : [];
+      const isCompleted = roundsCompleted.some((r: any) => r.round === round);
+      
+      if (!isCompleted) {
+        completedOnAll = false;
+        break;
+      }
+    }
+    
+    // If this round is NOT completed on all destinations, it's the current global round
+    if (!completedOnAll) {
+      return round;
+    }
+  }
+  
+  // All rounds completed on all destinations
+  return 'advanced';
+}
+
+// Helper function to get kid-friendly error message for locked rounds
+function getLockedRoundMessage(round: LearningRound): string {
+  const roundNames: Record<LearningRound, string> = {
+    'flag': 'Flag Recognition',
+    'capital': 'Capital Cities',
+    'culture': 'Culture & Traditions',
+    'geography': 'Geography Explorer',
+    'advanced': 'Advanced Explorer'
+  };
+  
+  return `Complete ${roundNames[round]} on all countries first!`;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   
   // Setup authentication
@@ -219,10 +275,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "User not found" });
       }
       
-      // Get questions filtered by user's age group
-      const questions = await storage.getQuestionsByDestination(id, user.ageGroup as AgeGroup | undefined);
+      // Get globally unlocked round
+      const globalRound = await getGloballyUnlockedRound(userId);
+      
+      // Get progress for this destination to check completed rounds
+      const progress = await storage.getDestinationProgress(userId, id);
+      
+      // Determine which rounds are accessible
+      const accessibleRounds: LearningRound[] = [];
+      
+      // Add completed rounds
+      if (progress && Array.isArray(progress.roundsCompleted)) {
+        progress.roundsCompleted.forEach((r: any) => {
+          if (r.round && !accessibleRounds.includes(r.round)) {
+            accessibleRounds.push(r.round);
+          }
+        });
+      }
+      
+      // Add global round if not already completed
+      if (!accessibleRounds.includes(globalRound)) {
+        accessibleRounds.push(globalRound);
+      }
+      
+      // Get all questions for this destination
+      const allQuestions = await storage.getQuestionsByDestination(id, user.ageGroup as AgeGroup | undefined);
+      
+      // Filter questions to only include accessible rounds
+      const filteredQuestions = allQuestions.filter(q => accessibleRounds.includes(q.round as LearningRound));
 
-      res.json(questions);
+      res.json(filteredQuestions);
     } catch (error) {
       console.error("Error fetching questions:", error);
       res.status(500).json({ error: "Internal server error" });
@@ -242,6 +324,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Internal server error" });
     }
   });
+
+  // Get global round status (must be before :destinationId route)
+  const handleGlobalStatus = async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const ROUND_SEQUENCE: LearningRound[] = ['flag', 'capital', 'culture', 'geography', 'advanced'];
+      
+      // Get current globally unlocked round
+      const currentGlobalRound = await getGloballyUnlockedRound(userId);
+      
+      // Determine locked rounds (all rounds after the current global round)
+      const currentIndex = ROUND_SEQUENCE.indexOf(currentGlobalRound);
+      const lockedRounds = currentIndex >= 0 ? ROUND_SEQUENCE.slice(currentIndex + 1) : [];
+      
+      // Get all progress to determine completed rounds globally
+      const allProgress = await storage.getUserProgress(userId);
+      const completedRoundsGlobally: LearningRound[] = [];
+      
+      // A round is globally completed if it's completed on ALL unlocked destinations
+      const unlockedDestinations = Array.from(new Set(allProgress.map(p => p.destinationId)));
+      
+      for (const round of ROUND_SEQUENCE) {
+        let completedOnAll = true;
+        
+        for (const destId of unlockedDestinations) {
+          const progress = allProgress.find(p => p.destinationId === destId);
+          if (!progress) continue;
+          
+          const roundsCompleted = Array.isArray(progress.roundsCompleted) ? progress.roundsCompleted : [];
+          const isCompleted = roundsCompleted.some((r: any) => r.round === round);
+          
+          if (!isCompleted) {
+            completedOnAll = false;
+            break;
+          }
+        }
+        
+        if (completedOnAll) {
+          completedRoundsGlobally.push(round);
+        }
+      }
+      
+      res.json({
+        currentGlobalRound,
+        lockedRounds,
+        completedRounds: completedRoundsGlobally,
+        unlockedDestinationsCount: unlockedDestinations.length,
+      });
+    } catch (error) {
+      console.error("Error fetching global round status:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
+
+  app.get("/api/progress/global-status", isAuthenticated, handleGlobalStatus);
+  app.get("/api/global-status", isAuthenticated, handleGlobalStatus);
 
   // Get progress for specific destination
   app.get("/api/progress/:destinationId", isAuthenticated, async (req: any, res: Response) => {
@@ -280,6 +418,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "User not found" });
       }
 
+      // Get globally unlocked round
+      const globalRound = await getGloballyUnlockedRound(userId);
+
       // Get or create progress record
       let progress = await storage.getDestinationProgress(userId, destinationId);
       
@@ -296,14 +437,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Get current round
-      const currentRound = progress.round as LearningRound;
+      // Check if this round is already completed on this destination (can't re-answer)
+      const roundsCompleted = Array.isArray(progress.roundsCompleted) ? progress.roundsCompleted : [];
+      const isGlobalRoundAlreadyCompleted = roundsCompleted.some((r: any) => r.round === globalRound);
+      
+      if (isGlobalRoundAlreadyCompleted) {
+        return res.status(400).json({ 
+          error: "Round already completed",
+          message: "You've already completed this round on this destination!",
+        });
+      }
 
-      // Get questions for CURRENT ROUND only (filtered by user's age group)
+      // Get questions for GLOBAL ROUND only (filtered by user's age group)
       const roundQuestions = await storage.getQuestionsByDestinationAndRound(
         destinationId, 
         user.ageGroup as AgeGroup | undefined, 
-        currentRound
+        globalRound
       );
 
       const question = roundQuestions.find(q => q.id === questionId);
@@ -312,11 +461,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Question not found" });
       }
 
-      // Verify question belongs to current round
-      if (question.round !== currentRound) {
+      // GLOBAL ROUND VALIDATION: Verify question's round is globally unlocked
+      if (question.round !== globalRound) {
         return res.status(400).json({ 
-          error: "Cannot answer questions from a different round",
-          currentRound: currentRound,
+          error: "Round locked",
+          message: getLockedRoundMessage(globalRound),
+          globalRound: globalRound,
           attemptedRound: question.round,
         });
       }
@@ -341,15 +491,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (isCorrect) {
         const newStep = progress.currentStep + 1;
         
-        // FIX: Check if we've completed all questions for the current round
+        // Check if we've completed all questions for the current global round
         // by checking if the last question in the round was just answered
         const lastQuestionInRound = roundQuestions[roundQuestions.length - 1];
         const roundCompleted = question.id === lastQuestionInRound.id;
         
-        // Determine next round
+        // Determine next round in sequence
         const ROUND_SEQUENCE: LearningRound[] = ['flag', 'capital', 'culture', 'geography', 'advanced'];
-        const currentRoundIndex = ROUND_SEQUENCE.indexOf(currentRound);
-        const nextRound = ROUND_SEQUENCE[currentRoundIndex + 1];
+        const globalRoundIndex = ROUND_SEQUENCE.indexOf(globalRound);
+        const nextRound = ROUND_SEQUENCE[globalRoundIndex + 1];
         
         // Check if ALL destination questions are complete (not just current round)
         const allDestinationQuestions = await storage.getQuestionsByDestination(
@@ -364,21 +514,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
           completed: allQuestionsComplete,
         };
         
-        // If round completed, update round fields
+        // If global round completed on this destination, update round fields
         if (roundCompleted) {
           const existingRounds = Array.isArray(progress.roundsCompleted) ? progress.roundsCompleted : [];
           const completedRounds: Array<{ round: string; completedAt: Date }> = [
             ...existingRounds,
             {
-              round: currentRound,
+              round: globalRound,
               completedAt: new Date()
             }
           ];
           
           updates.roundsCompleted = completedRounds as any;
           
+          // Update destination's round tracker (for reference, actual validation uses global round)
           if (nextRound) {
-            // Progress to next round
             updates.round = nextRound;
             updates.roundStatus = 'in_progress';
           } else {
@@ -410,8 +560,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           correct: true,
           completed: allQuestionsComplete,
           roundCompleted,
-          completedRound: roundCompleted ? currentRound : undefined,
-          nextRound: roundCompleted ? nextRound : currentRound,
+          completedRound: roundCompleted ? globalRound : undefined,
+          nextRound: roundCompleted ? nextRound : globalRound,
           progress: updatedProgress,
           hint: question.hintText,
         });

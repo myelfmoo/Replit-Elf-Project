@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Lightbulb } from "lucide-react";
+import { ArrowLeft, Lightbulb, Lock, CheckCircle2, Target } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -37,6 +38,13 @@ type ProgressData = {
   round?: 'flag' | 'capital' | 'culture' | 'geography' | 'advanced';
   roundStatus?: 'locked' | 'in_progress' | 'completed';
   roundsCompleted?: { round: string; completedAt: Date }[];
+};
+
+type GlobalRoundStatus = {
+  currentGlobalRound: 'flag' | 'capital' | 'culture' | 'geography' | 'advanced';
+  lockedRounds: ('flag' | 'capital' | 'culture' | 'geography' | 'advanced')[];
+  completedRounds: ('flag' | 'capital' | 'culture' | 'geography' | 'advanced')[];
+  unlockedDestinationsCount: number;
 };
 
 export default function Quest() {
@@ -113,6 +121,18 @@ export default function Quest() {
     enabled: !!destinationId,
   });
 
+  // Fetch global round status
+  const { data: globalStatus, isLoading: globalStatusLoading } = useQuery<GlobalRoundStatus>({
+    queryKey: ["/api/progress/global-status"],
+    queryFn: async () => {
+      const res = await fetch("/api/progress/global-status", {
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to fetch global status");
+      return res.json();
+    },
+  });
+
   const submitAnswerMutation = useMutation({
     mutationFn: async (data: { destinationId: string; questionId: string; answer: string }) => {
       const res = await apiRequest("POST", "/api/progress/answer", data);
@@ -153,12 +173,23 @@ export default function Quest() {
         });
       }
     },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to submit answer.",
-        variant: "destructive",
-      });
+    onError: async (error: any) => {
+      // Handle locked round error with kid-friendly message
+      if (error?.message && error.message.includes("Round locked")) {
+        const errorData = await error.response?.json();
+        const roundName = getRoundLabel(errorData?.globalRound || globalStatus?.currentGlobalRound);
+        toast({
+          title: "🔒 Round Locked!",
+          description: `Complete ${roundName} on all countries first!`,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Oops!",
+          description: error.message || "Something went wrong. Please try again!",
+          variant: "destructive",
+        });
+      }
     },
     onSettled: () => {
       // Always cleanup after mutation completes (success or error)
@@ -200,7 +231,7 @@ export default function Quest() {
     });
   };
 
-  if (questionsLoading || progressLoading || !destination) {
+  if (questionsLoading || progressLoading || globalStatusLoading || !destination) {
     return (
       <div className="min-h-screen bg-gradient-sky flex items-center justify-center">
         <div className="text-center space-y-4">
@@ -262,42 +293,106 @@ export default function Quest() {
       </header>
 
       <div className="max-w-4xl mx-auto p-4 md:p-8">
+        {/* Global Challenge Banner */}
+        {globalStatus && (
+          <div className="card-3d p-4 mb-6 animate-in fade-in-50 duration-200 bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-3">
+                <Target className="w-6 h-6" />
+                <div>
+                  <p className="text-sm font-semibold opacity-90">Current Global Challenge</p>
+                  <h3 className="font-display font-bold text-lg" data-testid="text-global-challenge">
+                    {getRoundLabel(globalStatus.currentGlobalRound)}
+                  </h3>
+                </div>
+              </div>
+              {globalStatus.unlockedDestinationsCount > 0 && (
+                <Badge className="bg-white/20 text-white border-white/30" data-testid="badge-destinations-progress">
+                  {globalStatus.unlockedDestinationsCount} {globalStatus.unlockedDestinationsCount === 1 ? 'Country' : 'Countries'} Started
+                </Badge>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Round Progress Indicator */}
         <div className="card-3d p-6 mb-6 animate-in fade-in-50 duration-300">
           <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
             <h3 className="font-display font-bold text-lg">Learning Rounds</h3>
             <Badge data-testid="badge-rounds-completed">
-              {progress?.roundsCompleted?.length || 0} of 5 Completed
+              {globalStatus?.completedRounds?.length || 0} of 5 Completed Globally
             </Badge>
           </div>
           
           <div className="flex gap-3 justify-center flex-wrap">
             {[
-              { round: 'flag', label: 'Flag', icon: '🏴' },
-              { round: 'capital', label: 'Capital', icon: '🏛️' },
-              { round: 'culture', label: 'Culture', icon: '🎨' },
-              { round: 'geography', label: 'Geography', icon: '🗺️' },
-              { round: 'advanced', label: 'Advanced', icon: '🎓' }
+              { round: 'flag' as const, label: 'Flag', icon: '🏴' },
+              { round: 'capital' as const, label: 'Capital', icon: '🏛️' },
+              { round: 'culture' as const, label: 'Culture', icon: '🎨' },
+              { round: 'geography' as const, label: 'Geography', icon: '🗺️' },
+              { round: 'advanced' as const, label: 'Advanced', icon: '🎓' }
             ].map(({ round, label, icon }) => {
-              const isComplete = progress?.roundsCompleted?.some(r => r.round === round);
-              const isCurrent = currentRound === round;
+              const isCompleteGlobally = globalStatus?.completedRounds?.includes(round);
+              const isCurrentGlobal = globalStatus?.currentGlobalRound === round;
+              const isLocked = globalStatus?.lockedRounds?.includes(round);
+              const isCompleteOnThisDestination = progress?.roundsCompleted?.some(r => r.round === round);
               
-              return (
+              const roundIndicator = (
                 <div
                   key={round}
-                  className={`flex flex-col items-center gap-1 p-3 rounded-lg ${
-                    isCurrent ? 'bg-blue-100 ring-2 ring-blue-500' : 
-                    isComplete ? 'bg-green-100' : 
+                  className={`flex flex-col items-center gap-1 p-3 rounded-lg transition-all ${
+                    isCompleteGlobally ? 'bg-green-100 ring-2 ring-green-500' : 
+                    isCurrentGlobal ? 'bg-blue-100 ring-2 ring-blue-500' : 
+                    isLocked ? 'bg-gray-100 opacity-60' :
                     'bg-gray-100'
                   }`}
                   data-testid={`round-indicator-${round}`}
                 >
                   <span className="text-2xl">{icon}</span>
                   <span className="text-xs font-semibold">{label}</span>
-                  {isComplete && <span className="text-green-600" data-testid={`round-complete-${round}`}>✓</span>}
-                  {isCurrent && <span className="text-blue-600 text-xs" data-testid={`round-current-${round}`}>Current</span>}
+                  
+                  {/* Status indicators */}
+                  {isCompleteGlobally && (
+                    <div className="flex items-center gap-1" data-testid={`round-complete-${round}`}>
+                      <CheckCircle2 className="w-4 h-4 text-green-600" />
+                      <span className="text-xs text-green-700 font-bold">Complete</span>
+                    </div>
+                  )}
+                  {isCurrentGlobal && !isCompleteGlobally && (
+                    <div className="flex items-center gap-1" data-testid={`round-current-${round}`}>
+                      <Target className="w-4 h-4 text-blue-600" />
+                      <span className="text-xs text-blue-700 font-bold">Current</span>
+                    </div>
+                  )}
+                  {isLocked && (
+                    <div className="flex items-center gap-1" data-testid={`round-locked-${round}`}>
+                      <Lock className="w-4 h-4 text-gray-500" />
+                      <span className="text-xs text-gray-600 font-bold">Locked</span>
+                    </div>
+                  )}
+                  
+                  {/* This destination completion */}
+                  {isCompleteOnThisDestination && !isCompleteGlobally && (
+                    <span className="text-xs text-gray-500">✓ Here</span>
+                  )}
                 </div>
               );
+
+              // Wrap with tooltip if locked
+              if (isLocked) {
+                return (
+                  <Tooltip key={round}>
+                    <TooltipTrigger asChild>
+                      {roundIndicator}
+                    </TooltipTrigger>
+                    <TooltipContent data-testid={`tooltip-locked-${round}`}>
+                      <p className="font-semibold">Complete {getRoundLabel(globalStatus?.currentGlobalRound || 'flag')} on all countries first!</p>
+                    </TooltipContent>
+                  </Tooltip>
+                );
+              }
+
+              return roundIndicator;
             })}
           </div>
         </div>
