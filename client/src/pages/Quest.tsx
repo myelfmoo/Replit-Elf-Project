@@ -439,6 +439,20 @@ export default function Quest() {
             <h2 className="text-2xl md:text-3xl font-character font-bold text-gray-900 leading-relaxed">
               {currentQuestion.questionText}
             </h2>
+            
+            {/* Show flag visually for flag recognition questions */}
+            {currentQuestion.round === 'flag' && destination?.flag && (
+              <div className="flex justify-center items-center py-4">
+                <div className="text-center space-y-3">
+                  <div className="text-[120px] leading-none animate-in zoom-in-50 duration-500" aria-hidden="true">
+                    {destination.flag}
+                  </div>
+                  <p className="text-sm font-semibold text-gray-600">
+                    Which flag is this?
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Answer Options */}
@@ -448,23 +462,40 @@ export default function Quest() {
                 key={index}
                 onClick={() => handleAnswerSelect(option)}
                 disabled={submitAnswerMutation.isPending}
-                className={`p-6 rounded-2xl transition-all text-left ${
+                className={`p-6 rounded-2xl transition-all ${
                   selectedAnswer === option
                     ? 'bg-blue-500 text-white shadow-elevated scale-105'
                     : 'bg-gray-50 hover:bg-gray-100'
                 } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
                 data-testid={`button-answer-${index}`}
               >
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
-                    selectedAnswer === option
-                      ? 'bg-white text-blue-500'
-                      : 'bg-gray-200 text-gray-700'
-                  }`}>
-                    {String.fromCharCode(65 + index)}
+                {currentQuestion.round === 'flag' ? (
+                  /* Flag recognition: show large flag emoji */
+                  <div className="flex items-center justify-center gap-4">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
+                      selectedAnswer === option
+                        ? 'bg-white text-blue-500'
+                        : 'bg-gray-200 text-gray-700'
+                    }`}>
+                      {String.fromCharCode(65 + index)}
+                    </div>
+                    <span className="text-6xl" aria-label={`Flag option ${String.fromCharCode(65 + index)}`}>
+                      {option}
+                    </span>
                   </div>
-                  <span className={`font-bold text-lg ${selectedAnswer === option ? 'text-white' : 'text-gray-900'}`}>{option}</span>
-                </div>
+                ) : (
+                  /* Regular questions: show text */
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
+                      selectedAnswer === option
+                        ? 'bg-white text-blue-500'
+                        : 'bg-gray-200 text-gray-700'
+                    }`}>
+                      {String.fromCharCode(65 + index)}
+                    </div>
+                    <span className={`font-bold text-lg ${selectedAnswer === option ? 'text-white' : 'text-gray-900'}`}>{option}</span>
+                  </div>
+                )}
               </button>
             ))}
           </div>
