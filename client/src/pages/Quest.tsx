@@ -894,25 +894,25 @@ export default function Quest() {
             </DialogDescription>
           </DialogHeader>
 
-          {/* Flag Display */}
+          {/* Flag Display - Match Globe Details Style */}
           {awardedFlag && (
             <div className="flex flex-col items-center gap-6 py-8">
-              <div className="card-3d bg-white/10 backdrop-blur-sm p-8 rounded-3xl border-4 border-yellow-300/50">
-                <img
-                  src={getFlagUrl(awardedFlag.countryCode, "w320")}
-                  alt={`${awardedFlag.name} flag`}
-                  className="w-64 h-auto rounded-lg shadow-2xl animate-bounce-slow"
-                  data-testid="img-awarded-flag"
-                />
-              </div>
-              
-              <div className="text-center">
-                <h3 className="text-2xl font-bold text-yellow-300 mb-2">
-                  {awardedFlag.name}
-                </h3>
-                <p className="text-white/80">
-                  This flag now marks your achievement on the globe!
-                </p>
+              <div className="text-center space-y-5">
+                <span className="inline-block animate-in zoom-in-50 duration-500 text-8xl drop-shadow-lg" aria-hidden="true">
+                  {(() => {
+                    // Get flag emoji from country code
+                    const country = Object.values(COUNTRIES_DATA).find(c => c.countryCode === awardedFlag.countryCode);
+                    return country?.flag || '🏴';
+                  })()}
+                </span>
+                <div>
+                  <h3 className="text-3xl font-bold text-yellow-300 mb-2">
+                    {awardedFlag.name}
+                  </h3>
+                  <p className="text-white/90 text-lg">
+                    This flag now marks your achievement on the globe!
+                  </p>
+                </div>
               </div>
             </div>
           )}
