@@ -337,12 +337,12 @@ async function seedAllQuestions(options: { forceReseed?: boolean } = {}): Promis
     console.log(`   - Failed seedings: ${failedResults.length}/${allResults.length}`);
     console.log(`   - Questions created: ${questionsCreated}`);
     console.log(`   - Total questions in DB: ${finalCount}`);
-    console.log(`   - Expected per destination: ${AGE_GROUPS.length * 10} (${AGE_GROUPS.length} age groups × 10 questions)`);
+    console.log(`   - Expected per destination: ${AGE_GROUPS.length * 25} (${AGE_GROUPS.length} age groups × 25 questions)`);
 
     if (failedDestinations.length > 0) {
       console.log('\n⚠️  Failed destinations:');
       failedDestinations.forEach(failure => {
-        console.log(`   - ${failure.destinationName} (${failure.ageGroup}): ${failure.questionsGenerated}/10 questions - ${failure.error}`);
+        console.log(`   - ${failure.destinationName} (${failure.ageGroup}): ${failure.questionsGenerated}/25 questions - ${failure.error}`);
       });
     }
 
