@@ -1,0 +1,175 @@
+{
+  "country": "United Arab Emirates",
+  "questions": [
+    {
+      "topic": "Capital City",
+      "questions": {
+        "ages_5_7": {
+          "question": "What is the capital city of the United Arab Emirates?",
+          "answer": "The capital is Abu Dhabi! It’s a bright city full of tall buildings and palm trees."
+        },
+        "ages_8_12": {
+          "question": "Which city is the capital of the UAE and also home to the President’s palace?",
+          "answer": "Abu Dhabi is the capital city and home to the Qasr Al Watan Presidential Palace."
+        },
+        "ages_13_17": {
+          "question": "Why is Abu Dhabi considered the political center of the UAE?",
+          "answer": "Abu Dhabi is where the federal government is located, including the Presidential Palace and the National Assembly, making it the political heart of the UAE."
+        }
+      }
+    },
+    {
+      "topic": "Famous City",
+      "questions": {
+        "ages_5_7": {
+          "question": "Which city in the UAE has the tallest building in the world?",
+          "answer": "That’s Dubai! It’s where the Burj Khalifa touches the sky!"
+        },
+        "ages_8_12": {
+          "question": "What is Dubai’s tallest building called?",
+          "answer": "It’s the Burj Khalifa — over 828 meters tall, with amazing lights and views!"
+        },
+        "ages_13_17": {
+          "question": "How did Dubai use architecture like the Burj Khalifa to boost tourism?",
+          "answer": "Dubai’s futuristic architecture symbolizes innovation, attracting millions of tourists and positioning it as a global luxury hub."
+        }
+      }
+    },
+    {
+      "topic": "Traditional Food",
+      "questions": {
+        "ages_5_7": {
+          "question": "What yummy food do people in the UAE like to eat?",
+          "answer": "They love sweet dates and rice with meat called machboos!"
+        },
+        "ages_8_12": {
+          "question": "What is a popular traditional Emirati dish made with rice and spices?",
+          "answer": "It’s called Machboos — rice with meat, onions, and saffron spices."
+        },
+        "ages_13_17": {
+          "question": "How do traditional Emirati dishes like Machboos reflect the UAE’s culture?",
+          "answer": "Machboos and dishes using dates, lamb, and spices show the UAE’s desert heritage and Bedouin traditions of sharing and hospitality."
+        }
+      }
+    },
+    {
+      "topic": "Currency",
+      "questions": {
+        "ages_5_7": {
+          "question": "What kind of money do people use in the UAE?",
+          "answer": "They use dirhams — colorful coins and notes!"
+        },
+        "ages_8_12": {
+          "question": "What is the name of the UAE’s currency?",
+          "answer": "It’s called the dirham, and it’s written as AED."
+        },
+        "ages_13_17": {
+          "question": "Why is the dirham important to the UAE’s economic stability?",
+          "answer": "The UAE dirham is pegged to the US dollar, helping stabilize trade and attract foreign investment."
+        }
+      }
+    },
+    {
+      "topic": "Language",
+      "questions": {
+        "ages_5_7": {
+          "question": "What language do people speak in the UAE?",
+          "answer": "They speak Arabic — and say ‘Marhaba’ to say hello!"
+        },
+        "ages_8_12": {
+          "question": "What is the main language spoken in the UAE?",
+          "answer": "Arabic is the main language, but many people also speak English."
+        },
+        "ages_13_17": {
+          "question": "How has the UAE’s multicultural society affected its language use?",
+          "answer": "While Arabic is official, the UAE’s global population means English, Hindi, Urdu, and Tagalog are widely spoken, reflecting its diversity."
+        }
+      }
+    },
+    {
+      "topic": "Clothing",
+      "questions": {
+        "ages_5_7": {
+          "question": "What do men and women wear in the UAE?",
+          "answer": "Men wear long white robes called kanduras, and women wear black dresses called abayas!"
+        },
+        "ages_8_12": {
+          "question": "What are traditional clothes called in the UAE?",
+          "answer": "Men wear a kandura, and women wear an abaya — both are light and cool for desert weather."
+        },
+        "ages_13_17": {
+          "question": "How do Emirati traditional clothes suit the desert climate?",
+          "answer": "Light, loose fabrics like cotton reflect heat and provide ventilation, making them practical and culturally respectful."
+        }
+      }
+    },
+    {
+      "topic": "Animals",
+      "questions": {
+        "ages_5_7": {
+          "question": "What animal is famous in the UAE?",
+          "answer": "Camels! They help people travel in the desert and are called the ‘ships of the desert.’"
+        },
+        "ages_8_12": {
+          "question": "Why are camels important in UAE history?",
+          "answer": "Camels carried people and goods across the desert long before cars, helping families survive."
+        },
+        "ages_13_17": {
+          "question": "How have camels influenced Emirati heritage?",
+          "answer": "Camels symbolize endurance and are celebrated in races and festivals as part of Emirati identity."
+        }
+      }
+    },
+    {
+      "topic": "Weather",
+      "questions": {
+        "ages_5_7": {
+          "question": "Is the UAE hot or cold?",
+          "answer": "It’s very hot and sunny — perfect for the beach!"
+        },
+        "ages_8_12": {
+          "question": "What kind of weather does the UAE have?",
+          "answer": "It’s mostly hot and dry, especially in summer, with mild winters."
+        },
+        "ages_13_17": {
+          "question": "How does the UAE manage its extreme desert climate?",
+          "answer": "Through advanced air-conditioning, desalination plants, and green architecture that reduces heat impact."
+        }
+      }
+    },
+    {
+      "topic": "Culture & Festivals",
+      "questions": {
+        "ages_5_7": {
+          "question": "What do people in the UAE celebrate?",
+          "answer": "They celebrate National Day with flags, fireworks, and fun parades!"
+        },
+        "ages_8_12": {
+          "question": "When is UAE National Day celebrated?",
+          "answer": "On December 2nd — it marks the uniting of the seven Emirates in 1971."
+        },
+        "ages_13_17": {
+          "question": "What is the significance of UAE National Day?",
+          "answer": "It commemorates the 1971 federation of seven emirates into one nation, symbolizing unity and progress."
+        }
+      }
+    },
+    {
+      "topic": "Landmarks",
+      "questions": {
+        "ages_5_7": {
+          "question": "What’s something cool to see in the UAE?",
+          "answer": "The Palm Island — it looks like a giant palm tree in the sea!"
+        },
+        "ages_8_12": {
+          "question": "What man-made island in Dubai is shaped like a palm tree?",
+          "answer": "Palm Jumeirah — one of the most famous landmarks built on the water."
+        },
+        "ages_13_17": {
+          "question": "How did engineering make Palm Jumeirah possible?",
+          "answer": "Engineers used land reclamation and GPS-guided dredgers to create the palm-shaped island visible from space."
+        }
+      }
+    }
+  ]
+}
