@@ -284,6 +284,9 @@ export default function Quest() {
       // Always cleanup after mutation completes (success or error)
       queryClient.invalidateQueries({ queryKey: ["/api/progress", destinationId] });
       queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
+      // Invalidate questions to fetch newly accessible rounds
+      queryClient.invalidateQueries({ queryKey: ["/api/destinations", destinationId, "questions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/progress/global-status"] });
       setSelectedAnswer(null);
     },
   });
