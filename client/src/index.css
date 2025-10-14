@@ -526,7 +526,7 @@
   }
 
   .card-selection-active {
-    @apply aspect-square rounded-2xl border-4 border-[#10B981] ring-4 ring-[#10B981]/30 shadow-lg scale-105;
+    @apply aspect-square rounded-2xl border-4 border-[#10B981] ring-2 ring-[#10B981]/30 shadow-lg scale-105;
     @apply transition-all duration-200;
   }
 

@@ -89,9 +89,9 @@ export default function CharacterCreate() {
   };
 
   return (
-    <div className="min-h-screen bg-elf-green flex flex-col p-4">
+    <div className="min-h-screen bg-elf-green flex flex-col p-4 overflow-x-hidden">
       {/* Header: Home and Settings Buttons */}
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex justify-between items-center mb-8 max-w-md mx-auto w-full">
         <button
           onClick={() => setLocation('/dashboard')}
           className="btn-icon-circle"
