@@ -13,11 +13,13 @@ export default function Awards() {
   const { toast } = useToast();
 
   const { data: destination, isLoading: destLoading } = useQuery<Destination>({
-    queryKey: ["/api/destinations", destinationId],
+    queryKey: [`/api/destinations/${destinationId}`],
+    enabled: !!destinationId,
   });
 
   const { data: progress, isLoading: progressLoading } = useQuery<UserProgress>({
-    queryKey: ["/api/progress", destinationId],
+    queryKey: [`/api/progress/${destinationId}`],
+    enabled: !!destinationId,
   });
 
   const retakeQuestMutation = useMutation({
@@ -30,7 +32,7 @@ export default function Awards() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/progress", destinationId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/progress/${destinationId}`] });
       
       toast({
         title: "Quest Reset!",

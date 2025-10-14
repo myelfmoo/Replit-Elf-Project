@@ -1392,12 +1392,13 @@ export default function Globe() {
                   onClick={() => {
                     if (!dest.locked) {
                       if (isCompleted) {
-                        // Navigate to collection page for completed destinations
-                        setLocation('/inventory');
-                        announceToScreenReader(`Viewing your collection and achievements for ${dest.name}, ${dest.country}`);
+                        // Navigate to awards page for completed destinations
+                        setLocation(`/awards/${dest.id}`);
+                        announceToScreenReader(`Viewing your awards and scores for ${dest.name}, ${dest.country}`);
                       } else {
-                        setSelectedDestination(dest.id);
-                        announceToScreenReader(`Selected ${dest.name}, ${dest.country}. Status: ${status}. ${roundsCompleted} of 5 rounds completed.`);
+                        // Start quest for incomplete destinations
+                        setLocation(`/quest/${dest.id}`);
+                        announceToScreenReader(`Starting quest for ${dest.name}, ${dest.country}`);
                       }
                     }
                   }}
@@ -1412,12 +1413,13 @@ export default function Globe() {
                       case ' ':
                         e.preventDefault();
                         if (isCompleted) {
-                          // Navigate to collection page for completed destinations
-                          setLocation('/inventory');
-                          announceToScreenReader(`Viewing your collection and achievements for ${dest.name}, ${dest.country}`);
+                          // Navigate to awards page for completed destinations
+                          setLocation(`/awards/${dest.id}`);
+                          announceToScreenReader(`Viewing your awards and scores for ${dest.name}, ${dest.country}`);
                         } else {
-                          setSelectedDestination(dest.id);
-                          announceToScreenReader(`Selected ${dest.name}, ${dest.country}. Status: ${status}. ${roundsCompleted} of 5 rounds completed.`);
+                          // Start quest for incomplete destinations
+                          setLocation(`/quest/${dest.id}`);
+                          announceToScreenReader(`Starting quest for ${dest.name}, ${dest.country}`);
                         }
                         break;
                       case 'ArrowRight':
