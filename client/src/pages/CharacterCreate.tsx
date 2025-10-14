@@ -6,6 +6,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { getStarterOutfits, getElfImage } from "@/lib/outfits";
 import { getSkinColorByTone, getGenderByValue, getOutfitByName } from "@shared/customization-data";
+import ElfieAnimation from "@/components/ElfieAnimation";
 
 const GENDER_OPTIONS = [
   { id: 'male', label: 'Boy', icon: User },
@@ -25,6 +26,26 @@ const SKIN_TONES = [
 const OUTFITS = getStarterOutfits();
 
 type ViewMode = 'hair' | 'gender' | 'outfit';
+
+// Helper functions to map state to animation props
+const getSkinToneHex = (toneId: string): string => {
+  const tone = SKIN_TONES.find(t => t.id === toneId);
+  return tone?.color || '#D19F7C'; // Default to tone3
+};
+
+const getGenderNumber = (genderValue: string): number => {
+  if (genderValue === 'neutral') return 0;
+  if (genderValue === 'female') return 1;
+  if (genderValue === 'male') return 2;
+  return 0;
+};
+
+const getOutfitNumber = (outfitName: string): number => {
+  if (outfitName === 'default1') return 0;
+  if (outfitName === 'default2') return 1;
+  if (outfitName === 'default3') return 2;
+  return 0;
+};
 
 export default function CharacterCreate() {
   const [, setLocation] = useLocation();
@@ -114,15 +135,17 @@ export default function CharacterCreate() {
           {/* Circular Platform */}
           <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-56 h-12 bg-gradient-to-b from-green-600/30 to-green-800/50 rounded-full blur-md"></div>
           
-          {/* Elf Image */}
+          {/* Elf Animation */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <img 
-              src={getElfImage(outfit)} 
-              alt="Elf" 
-              className="w-full h-full object-contain drop-shadow-2xl"
-              style={{ 
-                filter: `brightness(${skinTone === 'tone1' ? '1.2' : skinTone === 'tone2' ? '1.1' : skinTone === 'tone3' ? '1' : skinTone === 'tone4' ? '0.9' : skinTone === 'tone5' ? '0.8' : '0.7'})`
-              }}
+            <ElfieAnimation
+              skinTone={getSkinToneHex(skinTone)}
+              hairStyle={0}
+              outfit={getOutfitNumber(outfit)}
+              gender={getGenderNumber(gender)}
+              animationType="pose"
+              loop={true}
+              size={256}
+              className="drop-shadow-2xl"
             />
           </div>
         </div>
