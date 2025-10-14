@@ -427,7 +427,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const resetProgress = await storage.updateProgress(progress.id, {
         currentStep: 0,
         completed: false,
-        completedAt: null,
         attemptsCount: 0,
         round: 'flag',
         roundStatus: 'in_progress',

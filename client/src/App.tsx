@@ -14,6 +14,7 @@ import Quest from "@/pages/Quest";
 import QuestComplete from "@/pages/QuestComplete";
 import Inventory from "@/pages/Inventory";
 import Store from "@/pages/Store";
+import Awards from "@/pages/Awards";
 import Loading from "@/pages/Loading";
 
 function Router() {
@@ -43,6 +44,7 @@ function Router() {
           <Route path="/store" component={Store} />
           <Route path="/profile" component={Inventory} />
           <Route path="/profile/:id" component={Inventory} />
+          <Route path="/awards/:id" component={Awards} />
         </>
       )}
       
