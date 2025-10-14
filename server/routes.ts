@@ -489,14 +489,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Get questions for GLOBAL ROUND only (filtered by user's age group)
-      const roundQuestions = await storage.getQuestionsByDestinationAndRound(
+      // Determine accessible rounds (same logic as questions endpoint)
+      const accessibleRounds: LearningRound[] = [];
+      
+      // Add completed rounds
+      if (progress && Array.isArray(progress.roundsCompleted)) {
+        progress.roundsCompleted.forEach((r: any) => {
+          if (r.round && !accessibleRounds.includes(r.round)) {
+            accessibleRounds.push(r.round);
+          }
+        });
+      }
+      
+      // Add global round if not already completed
+      if (!accessibleRounds.includes(globalRound)) {
+        accessibleRounds.push(globalRound);
+      }
+
+      // Get ALL questions for this destination (filtered by accessible rounds)
+      const allQuestions = await storage.getQuestionsByDestination(
         destinationId, 
-        user.ageGroup as AgeGroup | undefined, 
-        globalRound
+        user.ageGroup as AgeGroup | undefined
+      );
+      
+      // Filter by accessible rounds
+      const accessibleQuestions = allQuestions.filter(q => 
+        accessibleRounds.includes(q.round as LearningRound)
       );
 
-      const question = roundQuestions.find(q => q.id === questionId);
+      const question = accessibleQuestions.find(q => q.id === questionId);
 
       if (!question) {
         return res.status(404).json({ error: "Question not found" });
@@ -534,7 +555,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Check if we've completed all questions for the current global round
         // by checking if the last question in the round was just answered
-        const lastQuestionInRound = roundQuestions[roundQuestions.length - 1];
+        const globalRoundQuestions = accessibleQuestions.filter(q => q.round === globalRound);
+        const lastQuestionInRound = globalRoundQuestions[globalRoundQuestions.length - 1];
         const roundCompleted = question.id === lastQuestionInRound.id;
         
         // Determine next round in sequence
