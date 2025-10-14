@@ -61,7 +61,21 @@ The system is mobile-first, child-safe, and accessible (WCAG AA compliant). It i
 - **NASA APOD**: Space-related content.
 - **Open Trivia DB**: General knowledge trivia questions.
 
-## Recent Bug Fixes (Completed)
+## Recent Updates & Bug Fixes (Completed)
+
+### Mobile App Visual Design Implementation (Latest)
+- **Complete Emoji Removal**: Eliminated ALL emojis from entire codebase (10 files total)
+  - UI Components: Replaced ALL emojis with Lucide React icons in CharacterCreate, Quest, Globe, Store, Inventory, Awards, QuestComplete, CoppaConsent
+  - Data Sources: Removed ALL flag emojis from shared/countries-data.ts and ALL outfit emojis from shared/outfits.ts
+  - Icon System: Exclusively uses Lucide icons (User, Users, CircleUser, Palette, Shirt, Check, X, Lock, ShoppingBag, Sparkles, etc.)
+  - Verification: Comprehensive Unicode emoji scan confirms ZERO emojis in codebase
+- **Mobile Responsive Layout Fix**: Fixed horizontal overflow on CharacterCreate page at 375px viewport
+  - Added `overflow-x-hidden` to root container
+  - Reduced active card ring size from `ring-4` to `ring-2` to prevent layout expansion
+  - Added max-w-md constraint to header for consistency
+  - Verified NO horizontal scroll on mobile: scrollWidth ≤ clientWidth
+- **Visual Design Compliance**: Fully matches uploaded mobile app screenshots with vibrant solid backgrounds, pill-shaped buttons, rounded cards, and WCAG AA accessibility
+
 ### Quest Progression & Cache Management
 - **Fixed 404 Errors**: Answer endpoint now validates questions across ALL accessible rounds (completed + global), eliminating "Question not found" errors during gameplay
 - **Fixed Round Transitions**: Questions cache properly invalidates when rounds complete, ensuring new round questions appear immediately:
@@ -71,6 +85,7 @@ The system is mobile-first, child-safe, and accessible (WCAG AA compliant). It i
 - **Completed Profile Personalization**: Quest pages display "WHERE'S MY ELF?" branding with user-specific headers ("[Name]'s ADVENTURE") and safe fallbacks for missing data
 
 ### Technical Implementation Notes
+- **Emoji-Free Architecture**: All visual indicators use Lucide React SVG icons; NO emoji characters anywhere in UI or data
 - **Accessible Rounds Calculation**: Questions endpoint filters by both `roundsCompleted` AND `currentGlobalRound` to ensure all answerable questions are returned
 - **Cache Invalidation Strategy**: Both mutation completion AND flag modal closure trigger invalidation of questions, progress, and global-status queries
 - **Answer Normalization**: Text-based question types (word_scramble, fill_in_blank) use case-insensitive comparison on both user input and stored correct answers
