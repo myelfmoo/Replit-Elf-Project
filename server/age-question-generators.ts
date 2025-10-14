@@ -14,6 +14,9 @@ import {
 
 export interface AgeAppropriateQuestion {
   questionText: string;
+  questionType?: string;
+  cryptogramLetters?: string;
+  matchingPairs?: {left: string, right: string}[];
   options: string[];
   correctAnswer: string;
   hintText: string;
@@ -43,6 +46,45 @@ function getDifficultyForAge(ageGroup: AgeGroup): QuestionDifficulty {
   } else {
     return random < 0.3 ? 'medium' : 'hard';
   }
+}
+
+/**
+ * CRYPTOGRAM QUESTION GENERATOR
+ */
+function generateCryptogramQuestion(word: string, hint: string, ageGroup: AgeGroup, topic: QuestionTopic): AgeAppropriateQuestion {
+  const letters = word.toUpperCase().split('');
+  const scrambled = shuffleArray([...letters]);
+  
+  return {
+    questionText: `Decode this word: ${scrambled.join(', ')}`,
+    questionType: 'cryptogram',
+    cryptogramLetters: scrambled.join(','),
+    options: [scrambled.join(',')],
+    correctAnswer: word.toUpperCase(),
+    hintText: hint,
+    topic,
+    ageGroup,
+    difficulty: getDifficultyForAge(ageGroup),
+  };
+}
+
+/**
+ * MATCH QUESTION GENERATOR
+ */
+function generateMatchQuestion(pairs: {left: string, right: string}[], questionText: string, hint: string, ageGroup: AgeGroup, topic: QuestionTopic): AgeAppropriateQuestion {
+  const shuffledRightItems = shuffleArray(pairs.map(p => p.right));
+  
+  return {
+    questionText,
+    questionType: 'match',
+    matchingPairs: pairs,
+    options: [],
+    correctAnswer: JSON.stringify(pairs),
+    hintText: hint,
+    topic,
+    ageGroup,
+    difficulty: getDifficultyForAge(ageGroup),
+  };
 }
 
 /**
@@ -85,6 +127,20 @@ export async function generateAgeAppropriateQuestion(
  */
 async function generateMathQuestion(ageGroup: AgeGroup): Promise<AgeAppropriateQuestion> {
   const difficulty = getDifficultyForAge(ageGroup);
+  
+  // 20% chance for cryptogram on ages 7-8+
+  if ((ageGroup === '7-8' || ageGroup === '9-10' || ageGroup === '11-12' || ageGroup === '12-13') && Math.random() < 0.2) {
+    const mathTerms = [
+      { word: 'SUM', hint: 'The result of adding numbers together' },
+      { word: 'MULTIPLY', hint: 'Repeated addition of the same number' },
+      { word: 'DIVIDE', hint: 'Splitting a number into equal parts' },
+      { word: 'SUBTRACT', hint: 'Taking one number away from another' },
+      { word: 'EQUAL', hint: 'Having the same value' },
+      { word: 'FRACTION', hint: 'A part of a whole number' },
+    ];
+    const term = mathTerms[Math.floor(Math.random() * mathTerms.length)];
+    return generateCryptogramQuestion(term.word, term.hint, ageGroup, 'math');
+  }
   
   switch (ageGroup) {
     case '5-6':
@@ -480,6 +536,38 @@ async function generateGeographyQuestion(ageGroup: AgeGroup, destinationData?: D
   try {
     const countries = await getCountryData();
     
+    // 20% chance for cryptogram/match on ages 7-8+
+    if ((ageGroup === '7-8' || ageGroup === '9-10' || ageGroup === '11-12' || ageGroup === '12-13') && Math.random() < 0.2) {
+      const variant = Math.random() < 0.5 ? 'cryptogram' : 'match';
+      
+      if (variant === 'cryptogram') {
+        // Cryptogram: Scramble country or city names
+        const country = countries[Math.floor(Math.random() * Math.min(30, countries.length))];
+        return generateCryptogramQuestion(
+          country.name.common,
+          `This is a country in ${country.region}`,
+          ageGroup,
+          'geography'
+        );
+      } else {
+        // Match: Pair countries with capitals
+        const selectedCountries = countries
+          .filter(c => c.capital && c.capital[0])
+          .slice(0, 4);
+        const pairs = selectedCountries.map(c => ({
+          left: c.name.common,
+          right: c.capital![0]
+        }));
+        return generateMatchQuestion(
+          pairs,
+          'Match each country with its capital city',
+          'Think about what you know about these countries!',
+          ageGroup,
+          'geography'
+        );
+      }
+    }
+    
     switch (ageGroup) {
       case '5-6':
         return generate5to6GeographyQuestion(difficulty, countries);
@@ -845,18 +933,54 @@ async function generateCultureQuestion(ageGroup: AgeGroup, destinationData: Dest
   const difficulty = getDifficultyForAge(ageGroup);
   
   const culturalElements = {
-    'France': { food: 'croissants', festival: 'Bastille Day', art: 'Impressionism' },
-    'Japan': { food: 'sushi', festival: 'Cherry Blossom Festival', art: 'origami' },
-    'Mexico': { food: 'tacos', festival: 'Day of the Dead', art: 'folk art' },
-    'India': { food: 'curry', festival: 'Diwali', art: 'rangoli' },
-    'Italy': { food: 'pizza', festival: 'Carnival', art: 'Renaissance art' },
+    'France': { food: 'croissants', festival: 'Bastille Day', art: 'Impressionism', clothing: 'Beret' },
+    'Japan': { food: 'sushi', festival: 'Cherry Blossom Festival', art: 'origami', clothing: 'Kimono' },
+    'Mexico': { food: 'tacos', festival: 'Day of the Dead', art: 'folk art', clothing: 'Sombrero' },
+    'India': { food: 'curry', festival: 'Diwali', art: 'rangoli', clothing: 'Sari' },
+    'Italy': { food: 'pizza', festival: 'Carnival', art: 'Renaissance art', clothing: 'Fashion' },
   };
   
   const culture = culturalElements[destinationData.country as keyof typeof culturalElements] || {
     food: 'local cuisine',
     festival: 'traditional festival',
-    art: 'folk art'
+    art: 'folk art',
+    clothing: 'traditional attire'
   };
+  
+  // 20% chance for cryptogram/match on ages 7-8+
+  if ((ageGroup === '7-8' || ageGroup === '9-10' || ageGroup === '11-12' || ageGroup === '12-13') && Math.random() < 0.2) {
+    const variant = Math.random() < 0.5 ? 'cryptogram' : 'match';
+    
+    if (variant === 'cryptogram') {
+      // Cryptogram: Scramble cultural terms
+      const terms = [
+        { word: culture.festival, hint: `A traditional celebration in ${destinationData.country}` },
+        { word: culture.food, hint: `A famous food from ${destinationData.country}` },
+        { word: culture.art, hint: `An art form from ${destinationData.country}` },
+      ];
+      const term = terms[Math.floor(Math.random() * terms.length)];
+      return generateCryptogramQuestion(term.word, term.hint, ageGroup, 'culture');
+    } else {
+      // Match: Pair cultural items with countries
+      const allCultures = [
+        { country: 'France', item: 'Beret' },
+        { country: 'Japan', item: 'Kimono' },
+        { country: 'Mexico', item: 'Sombrero' },
+        { country: 'India', item: 'Sari' },
+      ];
+      const pairs = allCultures.slice(0, 4).map(c => ({
+        left: c.country,
+        right: c.item
+      }));
+      return generateMatchQuestion(
+        pairs,
+        'Match each country with its traditional clothing',
+        'Think about what people wear in different parts of the world!',
+        ageGroup,
+        'culture'
+      );
+    }
+  }
   
   switch (ageGroup) {
     case '5-6':
@@ -1312,6 +1436,87 @@ function generateFallbackQuestion(ageGroup: AgeGroup, topic: QuestionTopic): Age
       correctAnswer: 'Tomorrow',
       hintText: 'It\'s the next day!',
       topic: 'history',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    capital_city: {
+      questionText: 'What is a capital city?',
+      options: ['The main city of a country', 'A big building', 'A type of letter', 'A mountain'],
+      correctAnswer: 'The main city of a country',
+      hintText: 'It\'s where the government is!',
+      topic: 'capital_city',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    famous_city: {
+      questionText: 'What makes a city famous?',
+      options: ['Special landmarks or history', 'It\'s very small', 'It has no people', 'It\'s new'],
+      correctAnswer: 'Special landmarks or history',
+      hintText: 'Think about what makes cities interesting!',
+      topic: 'famous_city',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    food: {
+      questionText: 'What is traditional food?',
+      options: ['Food from a specific culture', 'Any food', 'Only vegetables', 'Only meat'],
+      correctAnswer: 'Food from a specific culture',
+      hintText: 'Different places have special dishes!',
+      topic: 'food',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    currency: {
+      questionText: 'What is currency?',
+      options: ['Money used in a country', 'A type of food', 'A language', 'A building'],
+      correctAnswer: 'Money used in a country',
+      hintText: 'It\'s what people use to buy things!',
+      topic: 'currency',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    language: {
+      questionText: 'What is a language?',
+      options: ['How people communicate', 'A type of food', 'A building', 'A sport'],
+      correctAnswer: 'How people communicate',
+      hintText: 'People use it to talk to each other!',
+      topic: 'language',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    clothing: {
+      questionText: 'What is traditional clothing?',
+      options: ['Special clothes from a culture', 'Any clothes', 'Only shoes', 'Only hats'],
+      correctAnswer: 'Special clothes from a culture',
+      hintText: 'Different cultures wear special outfits!',
+      topic: 'clothing',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    animals: {
+      questionText: 'What are animals?',
+      options: ['Living creatures', 'Plants', 'Buildings', 'Rocks'],
+      correctAnswer: 'Living creatures',
+      hintText: 'They move and breathe!',
+      topic: 'animals',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    weather: {
+      questionText: 'What is weather?',
+      options: ['Conditions outside', 'A type of food', 'A building', 'A sport'],
+      correctAnswer: 'Conditions outside',
+      hintText: 'It can be sunny, rainy, or cloudy!',
+      topic: 'weather',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    landmarks: {
+      questionText: 'What is a landmark?',
+      options: ['A famous place or building', 'A type of food', 'An animal', 'A sport'],
+      correctAnswer: 'A famous place or building',
+      hintText: 'People visit them to see something special!',
+      topic: 'landmarks',
       ageGroup,
       difficulty: 'easy',
     },
