@@ -926,6 +926,8 @@ export default function Quest() {
               onClick={() => {
                 setShowFlagReward(false);
                 queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
+                queryClient.invalidateQueries({ queryKey: ["/api/destinations", destinationId, "questions"] });
+                queryClient.invalidateQueries({ queryKey: ["/api/progress/global-status"] });
                 setLocation("/globe");
               }}
               className="btn-pill-action text-xl px-12 bg-yellow-400 hover:bg-yellow-500 text-gray-900"
