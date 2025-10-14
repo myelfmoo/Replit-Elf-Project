@@ -79,10 +79,9 @@ export default function Welcome() {
                   <img 
                     src={elfLogo} 
                     alt="Where's My Elf Logo" 
-                    className="w-full h-auto relative z-10 animate-bounce"
+                    className="w-full h-auto relative z-10"
                     style={{
-                      filter: 'drop-shadow(0 20px 40px rgba(0,0,0,0.4)) drop-shadow(0 0 60px rgba(255,255,255,0.6))',
-                      animationDuration: '3s'
+                      filter: 'drop-shadow(0 20px 40px rgba(0,0,0,0.4)) drop-shadow(0 0 60px rgba(255,255,255,0.6))'
                     }}
                     data-testid="img-elfie-logo"
                   />
