@@ -66,48 +66,31 @@ export default function Welcome() {
               </div>
             </div>
             
-            {/* Right: Animated Elf with Spinning Globe */}
+            {/* Right: Logo */}
             <div className="flex justify-center md:justify-end">
-              <div className="relative w-full max-w-[320px] sm:max-w-[380px] md:max-w-[450px] aspect-square">
+              <div className="relative w-full max-w-[400px] sm:max-w-[500px] md:max-w-[600px]">
                 {/* Background glow effects */}
-                <div className="absolute inset-0 bg-gradient-to-br from-green-400/40 via-blue-400/30 to-yellow-300/20 rounded-full blur-[100px] scale-125 animate-pulse" style={{ animationDuration: '4s' }}></div>
-                <div className="absolute top-10 right-10 w-40 h-40 bg-blue-300/30 rounded-full blur-3xl"></div>
+                <div className="absolute inset-0 bg-gradient-to-br from-green-400/40 via-yellow-300/30 to-blue-400/20 rounded-full blur-[100px] scale-125 animate-pulse" style={{ animationDuration: '4s' }}></div>
+                <div className="absolute top-10 right-10 w-40 h-40 bg-yellow-300/30 rounded-full blur-3xl"></div>
                 <div className="absolute bottom-16 left-16 w-32 h-32 bg-green-300/30 rounded-full blur-2xl"></div>
                 
-                {/* Elf Container */}
-                <div className="relative w-full h-full flex items-center justify-center">
-                  {/* Static Elf Image */}
+                {/* Logo Container */}
+                <div className="relative flex items-center justify-center p-8">
                   <img 
-                    src={elfMascot} 
-                    alt="Friendly Elf with Spinning Earth" 
-                    className="w-full h-full object-contain relative z-10"
+                    src={elfLogo} 
+                    alt="Where's My Elf Logo" 
+                    className="w-full h-auto relative z-10 animate-bounce"
                     style={{
-                      filter: 'drop-shadow(0 20px 40px rgba(0,0,0,0.3))'
+                      filter: 'drop-shadow(0 20px 40px rgba(0,0,0,0.4)) drop-shadow(0 0 60px rgba(255,255,255,0.6))',
+                      animationDuration: '3s'
                     }}
-                    data-testid="img-elf-mascot"
+                    data-testid="img-elfie-logo"
                   />
-                  
-                  {/* Spinning Globe Overlay - positioned on elf's finger */}
-                  <div className="absolute top-[18%] left-[52%] transform -translate-x-1/2 w-[32%] aspect-square">
-                    <div 
-                      className="w-full h-full rounded-full bg-gradient-to-br from-blue-400 via-green-400 to-blue-500 shadow-2xl"
-                      style={{
-                        animation: 'spin 4s linear infinite',
-                        background: 'radial-gradient(circle at 30% 30%, #60a5fa 0%, #34d399 40%, #3b82f6 100%)',
-                        boxShadow: '0 10px 30px rgba(59, 130, 246, 0.5), inset -10px -10px 30px rgba(0,0,0,0.3), inset 10px 10px 20px rgba(255,255,255,0.4)'
-                      }}
-                    >
-                      {/* Continent-like patterns */}
-                      <div className="absolute top-[25%] left-[20%] w-[30%] h-[25%] bg-green-600/40 rounded-full blur-sm"></div>
-                      <div className="absolute top-[50%] right-[15%] w-[35%] h-[30%] bg-green-500/40 rounded-full blur-sm"></div>
-                      <div className="absolute bottom-[20%] left-[30%] w-[25%] h-[20%] bg-green-600/40 rounded-full blur-sm"></div>
-                    </div>
-                  </div>
                   
                   {/* Decorative sparkles */}
                   <div className="absolute top-8 right-8 w-4 h-4 bg-yellow-400 rounded-full shadow-xl animate-ping" style={{ animationDuration: '2s' }}></div>
-                  <div className="absolute top-20 left-10 w-3 h-3 bg-blue-400 rounded-full shadow-lg animate-ping" style={{ animationDuration: '3s', animationDelay: '1s' }}></div>
-                  <div className="absolute bottom-20 right-12 w-3 h-3 bg-green-400 rounded-full shadow-md animate-ping" style={{ animationDuration: '2.5s', animationDelay: '0.5s' }}></div>
+                  <div className="absolute top-24 left-12 w-3 h-3 bg-blue-400 rounded-full shadow-lg animate-ping" style={{ animationDuration: '3s', animationDelay: '1s' }}></div>
+                  <div className="absolute bottom-24 right-16 w-3 h-3 bg-green-400 rounded-full shadow-md animate-ping" style={{ animationDuration: '2.5s', animationDelay: '0.5s' }}></div>
                 </div>
               </div>
             </div>
