@@ -410,6 +410,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reset progress for a destination (for retaking quest)
+  app.post("/api/progress/:destinationId/reset", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { destinationId } = req.params;
+      
+      // Get current progress
+      const progress = await storage.getDestinationProgress(userId, destinationId);
+      
+      if (!progress) {
+        return res.status(404).json({ error: "Progress not found" });
+      }
+
+      // Reset progress to start over
+      const resetProgress = await storage.updateProgress(progress.id, {
+        currentStep: 0,
+        completed: false,
+        completedAt: null,
+        attemptsCount: 0,
+        round: 'flag',
+        roundStatus: 'in_progress',
+        roundsCompleted: [] as Array<{ round: string; completedAt: Date }>,
+      });
+
+      res.json(resetProgress);
+    } catch (error) {
+      console.error("Error resetting progress:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Submit answer and update progress
   app.post("/api/progress/answer", isAuthenticated, async (req: any, res: Response) => {
     try {
