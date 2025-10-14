@@ -1100,20 +1100,32 @@ export default function Globe() {
         </section>
 
         {selected && !selected.locked && (
-          <div 
-            ref={detailsModalRef}
-            role="dialog"
-            aria-labelledby="destination-title"
-            aria-describedby="destination-description"
-            aria-modal="true"
-            className={`
-              bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] space-y-8 relative border-4 border-blue-200
-              ${isMobile 
-                ? 'fixed bottom-0 left-0 right-0 p-8 rounded-t-3xl rounded-b-none animate-in slide-in-from-bottom-full duration-500 z-30 max-h-[75vh] overflow-y-auto' 
-                : 'p-10 animate-in fade-in-0 slide-in-from-bottom-4 duration-500'
-              }
-            `}
-            data-testid="card-destination-details"
+          <>
+            {/* Backdrop overlay */}
+            <div 
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 animate-in fade-in duration-300"
+              onClick={() => {
+                setSelectedDestination(null);
+                announceToScreenReader(`Closed details for ${selected.name}`);
+              }}
+              aria-hidden="true"
+            />
+            
+            {/* Modal dialog */}
+            <div 
+              ref={detailsModalRef}
+              role="dialog"
+              aria-labelledby="destination-title"
+              aria-describedby="destination-description"
+              aria-modal="true"
+              className={`
+                bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] space-y-8 relative border-4 border-blue-200
+                ${isMobile 
+                  ? 'fixed bottom-0 left-0 right-0 p-8 rounded-t-3xl rounded-b-none animate-in slide-in-from-bottom-full duration-500 z-50 max-h-[75vh] overflow-y-auto' 
+                  : 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-10 animate-in fade-in-0 zoom-in-95 duration-500 z-50 max-w-2xl w-full mx-4'
+                }
+              `}
+              data-testid="card-destination-details"
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
                 e.preventDefault();
@@ -1332,6 +1344,7 @@ export default function Globe() {
               );
             })()}
           </div>
+          </>
         )}
 
         <div className="flex items-center justify-center gap-4 py-4" aria-hidden="true">
