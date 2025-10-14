@@ -39,3 +39,17 @@ The system is mobile-first, child-safe, and accessible (WCAG AA compliant). It i
 - **Today in History API**: Historical questions and facts.
 - **NASA APOD**: Space-related content.
 - **Open Trivia DB**: General knowledge trivia questions.
+
+## Recent Bug Fixes (Completed)
+### Quest Progression & Cache Management
+- **Fixed 404 Errors**: Answer endpoint now validates questions across ALL accessible rounds (completed + global), eliminating "Question not found" errors during gameplay
+- **Fixed Round Transitions**: Questions cache properly invalidates when rounds complete, ensuring new round questions appear immediately:
+  - Mutation `onSettled` handler invalidates questions for non-flag round completions
+  - Flag reward modal close handler invalidates questions and global status when users return to globe
+- **Fixed Case-Insensitive Validation**: word_scramble and fill_in_blank questions accept answers in any case using `.toUpperCase().trim()` normalization
+- **Completed Profile Personalization**: Quest pages display "WHERE'S MY ELF?" branding with user-specific headers ("[Name]'s ADVENTURE") and safe fallbacks for missing data
+
+### Technical Implementation Notes
+- **Accessible Rounds Calculation**: Questions endpoint filters by both `roundsCompleted` AND `currentGlobalRound` to ensure all answerable questions are returned
+- **Cache Invalidation Strategy**: Both mutation completion AND flag modal closure trigger invalidation of questions, progress, and global-status queries
+- **Answer Normalization**: Text-based question types (word_scramble, fill_in_blank) use case-insensitive comparison on both user input and stored correct answers
