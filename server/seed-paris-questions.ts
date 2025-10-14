@@ -29,7 +29,7 @@ export const parisQuestions: Omit<InsertQuestion, 'id' | 'destinationId'>[] = [
     ageGroup: "7-8",
     topic: "capital_city",
     difficulty: "easy",
-    round: "capital",
+    round: "flag",
     topicTier: "beginner"
   },
   {
@@ -41,7 +41,7 @@ export const parisQuestions: Omit<InsertQuestion, 'id' | 'destinationId'>[] = [
     ageGroup: "7-8",
     topic: "capital_city",
     difficulty: "easy",
-    round: "capital",
+    round: "flag",
     topicTier: "beginner"
   },
   {
@@ -54,7 +54,7 @@ export const parisQuestions: Omit<InsertQuestion, 'id' | 'destinationId'>[] = [
     ageGroup: "7-8",
     topic: "capital_city",
     difficulty: "easy",
-    round: "capital",
+    round: "flag",
     topicTier: "beginner"
   },
 
@@ -69,7 +69,7 @@ export const parisQuestions: Omit<InsertQuestion, 'id' | 'destinationId'>[] = [
     ageGroup: "7-8",
     topic: "food",
     difficulty: "easy",
-    round: "culture",
+    round: "flag",
     topicTier: "beginner"
   },
   {
@@ -81,7 +81,7 @@ export const parisQuestions: Omit<InsertQuestion, 'id' | 'destinationId'>[] = [
     ageGroup: "7-8",
     topic: "food",
     difficulty: "medium",
-    round: "culture",
+    round: "flag",
     topicTier: "beginner"
   },
   {
@@ -94,7 +94,7 @@ export const parisQuestions: Omit<InsertQuestion, 'id' | 'destinationId'>[] = [
     ageGroup: "7-8",
     topic: "language",
     difficulty: "easy",
-    round: "culture",
+    round: "flag",
     topicTier: "beginner"
   },
 
@@ -109,7 +109,7 @@ export const parisQuestions: Omit<InsertQuestion, 'id' | 'destinationId'>[] = [
     ageGroup: "7-8",
     topic: "landmarks",
     difficulty: "easy",
-    round: "geography",
+    round: "flag",
     topicTier: "beginner"
   },
   {
@@ -122,7 +122,7 @@ export const parisQuestions: Omit<InsertQuestion, 'id' | 'destinationId'>[] = [
     ageGroup: "7-8",
     topic: "weather",
     difficulty: "easy",
-    round: "geography",
+    round: "flag",
     topicTier: "beginner"
   },
   {
@@ -135,7 +135,7 @@ export const parisQuestions: Omit<InsertQuestion, 'id' | 'destinationId'>[] = [
     ageGroup: "7-8",
     topic: "landmarks",
     difficulty: "easy",
-    round: "geography",
+    round: "flag",
     topicTier: "beginner"
   },
 
