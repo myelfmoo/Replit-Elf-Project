@@ -14,98 +14,83 @@ export default function Welcome() {
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-blue-400/20 via-transparent to-transparent"></div>
         
-        <div className="relative max-w-7xl mx-auto px-4 pt-12 pb-20 md:pt-20 md:pb-32">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+        <div className="relative max-w-7xl mx-auto px-4 pt-16 pb-24 md:pt-24 md:pb-32">
+          <div className="grid md:grid-cols-2 gap-16 items-center">
             {/* Left: Content */}
-            <div className="space-y-6 text-white">
+            <div className="space-y-8 text-white">
               <div className="inline-block">
-                <div className="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 text-sm font-semibold flex items-center gap-2">
+                <div className="bg-white/20 backdrop-blur-sm rounded-full px-5 py-2.5 text-sm font-bold flex items-center gap-2">
                   <Globe className="w-4 h-4" />
-                  Educational Adventure Platform
+                  EDUCATIONAL ADVENTURE PLATFORM
                 </div>
               </div>
               
-              <div className="flex justify-center md:justify-start mb-4">
-                <img 
-                  src={elfLogo} 
-                  alt="Where's My Elf Logo" 
-                  className="w-24 sm:w-28 md:w-32 lg:w-36 h-auto animate-bounce"
-                  style={{
-                    filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.3)) drop-shadow(0 0 20px rgba(255,255,255,0.4))',
-                    animationDuration: '3s'
-                  }}
-                  data-testid="img-elfie-logo"
-                />
-              </div>
-              
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-extrabold leading-tight">
-                WHERE'S MY ELF?
+              <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-extrabold leading-[0.9] tracking-tight">
+                WHERE'S<br />MY ELF?
               </h1>
               
-              <p className="text-lg sm:text-xl md:text-2xl text-white/95 leading-relaxed font-medium">
-                An interactive learning journey where kids explore the world, solve real educational challenges, and discover fascinating facts—all while finding their magical elf companion!
+              <p className="text-xl sm:text-2xl md:text-3xl text-white/95 leading-relaxed font-semibold max-w-lg">
+                An interactive learning journey where kids explore the world and discover their magical elf companion!
               </p>
               
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4">
+              <div className="flex flex-col sm:flex-row gap-4 pt-6">
                 <a 
                   href="/api/login"
-                  className="btn-pill-white text-base sm:text-lg px-8 sm:px-10 py-4 sm:py-5 shadow-ultra hover:shadow-elevated transition-all w-full sm:w-auto min-h-[48px] flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="btn-pill-white text-lg sm:text-xl px-10 sm:px-12 py-5 sm:py-6 shadow-ultra hover:shadow-elevated transition-all w-full sm:w-auto min-h-[56px] flex items-center justify-center font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   data-testid="button-get-started"
                 >
-                  START YOUR ADVENTURE
+                  START ADVENTURE
                 </a>
                 <button
                   onClick={() => {
                     const featuresSection = document.getElementById('features');
                     featuresSection?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="btn-pill-action bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 text-base sm:text-lg px-8 sm:px-10 py-4 sm:py-5 transition-all w-full sm:w-auto backdrop-blur-sm min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="btn-pill-action bg-white/10 border-2 border-white/40 text-white hover:bg-white/20 text-lg sm:text-xl px-10 sm:px-12 py-5 sm:py-6 transition-all w-full sm:w-auto backdrop-blur-sm min-h-[56px] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   data-testid="button-learn-more"
                 >
                   LEARN MORE
                 </button>
               </div>
               
-              <div className="flex items-center gap-6 pt-4">
-                <div className="flex -space-x-2">
+              <div className="flex items-center gap-6 pt-6">
+                <div className="flex -space-x-3">
                   {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="w-10 h-10 rounded-full bg-gradient-green border-2 border-white"></div>
+                    <div key={i} className="w-12 h-12 rounded-full bg-gradient-green border-3 border-white shadow-lg"></div>
                   ))}
                 </div>
-                <div className="text-sm">
-                  <p className="font-bold">Join 1,000+ young explorers</p>
-                  <p className="text-white/80">learning every day!</p>
+                <div className="text-base">
+                  <p className="font-bold text-lg">1,000+ Young Explorers</p>
+                  <p className="text-white/90">Learning Every Day!</p>
                 </div>
               </div>
             </div>
             
-            {/* Right: Elf Character */}
+            {/* Right: Logo */}
             <div className="flex justify-center md:justify-end">
-              <div className="relative w-full max-w-[320px] sm:max-w-[380px] md:max-w-[420px] aspect-square">
-                {/* Background aurora/glow accents (static) */}
-                <div className="absolute inset-0 bg-gradient-to-br from-green-400/30 via-blue-400/20 to-yellow-300/30 rounded-full blur-3xl scale-110"></div>
-                <div className="absolute top-8 right-8 w-32 h-32 bg-yellow-300/20 rounded-full blur-2xl"></div>
-                <div className="absolute bottom-12 left-12 w-24 h-24 bg-blue-300/20 rounded-full blur-xl"></div>
+              <div className="relative w-full max-w-[400px] sm:max-w-[500px] md:max-w-[600px]">
+                {/* Background glow effects */}
+                <div className="absolute inset-0 bg-gradient-to-br from-green-400/40 via-yellow-300/30 to-blue-400/20 rounded-full blur-[100px] scale-125 animate-pulse" style={{ animationDuration: '4s' }}></div>
+                <div className="absolute top-10 right-10 w-40 h-40 bg-yellow-300/30 rounded-full blur-3xl"></div>
+                <div className="absolute bottom-16 left-16 w-32 h-32 bg-green-300/30 rounded-full blur-2xl"></div>
                 
-                {/* Glassmorphism container */}
-                <div className="relative backdrop-blur-sm bg-white/40 rounded-[2.5rem] p-6 sm:p-8 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] border border-white/50">
-                  {/* Ground shadow (static anchor) */}
-                  <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-3/4 h-8 bg-gradient-to-b from-gray-400/40 to-transparent rounded-full blur-xl"></div>
-                  
-                  {/* Elf image */}
+                {/* Logo Container */}
+                <div className="relative flex items-center justify-center p-8">
                   <img 
-                    src={elfMascot} 
-                    alt="Friendly Elf Mascot Holding Earth" 
-                    className="w-full h-full object-contain relative z-10"
+                    src={elfLogo} 
+                    alt="Where's My Elf Logo" 
+                    className="w-full h-auto relative z-10 animate-bounce"
                     style={{
-                      filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.15))'
+                      filter: 'drop-shadow(0 20px 40px rgba(0,0,0,0.4)) drop-shadow(0 0 60px rgba(255,255,255,0.6))',
+                      animationDuration: '3s'
                     }}
+                    data-testid="img-elfie-logo"
                   />
                   
-                  {/* Static decorative sparkles */}
-                  <div className="absolute top-6 right-6 w-3 h-3 bg-yellow-400 rounded-full shadow-lg"></div>
-                  <div className="absolute top-16 left-8 w-2 h-2 bg-blue-400 rounded-full shadow-md"></div>
-                  <div className="absolute bottom-20 right-10 w-2 h-2 bg-green-400 rounded-full shadow-sm"></div>
+                  {/* Decorative sparkles */}
+                  <div className="absolute top-8 right-8 w-4 h-4 bg-yellow-400 rounded-full shadow-xl animate-ping" style={{ animationDuration: '2s' }}></div>
+                  <div className="absolute top-24 left-12 w-3 h-3 bg-blue-400 rounded-full shadow-lg animate-ping" style={{ animationDuration: '3s', animationDelay: '1s' }}></div>
+                  <div className="absolute bottom-24 right-16 w-3 h-3 bg-green-400 rounded-full shadow-md animate-ping" style={{ animationDuration: '2.5s', animationDelay: '0.5s' }}></div>
                 </div>
               </div>
             </div>
