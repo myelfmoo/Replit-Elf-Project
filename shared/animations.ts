@@ -66,22 +66,26 @@ function getAnimationPath(animationType: AnimationType, fileName: string): strin
  * Load base body animations for a specific skin tone
  */
 async function loadBaseBodyLayers(animationType: AnimationType, skinTone: SkinTone): Promise<AnimationLayer[]> {
-  const hex = skinToneToHex[skinTone];
-  const dir = animationTypeToDir[animationType];
-  
-  const [makeup, ears, mouth, baseBody] = await Promise.all([
-    import(`../client/src/assets/animations/${dir}/elfie_makeup_${hex}.json`),
-    import(`../client/src/assets/animations/${dir}/elfie_ears_${hex}.json`),
-    import(`../client/src/assets/animations/${dir}/elfie_mouth_${hex}.json`),
-    import(`../client/src/assets/animations/${dir}/elfie_body_${hex}.json`),
-  ]);
+  try {
+    const hex = skinToneToHex[skinTone];
+    const dir = animationTypeToDir[animationType];
+    
+    const [makeup, ears, mouth, baseBody] = await Promise.all([
+      import(`../client/src/assets/animations/${dir}/elfie_makeup_${hex}.json`),
+      import(`../client/src/assets/animations/${dir}/elfie_ears_${hex}.json`),
+      import(`../client/src/assets/animations/${dir}/elfie_mouth_${hex}.json`),
+      import(`../client/src/assets/animations/${dir}/elfie_body_${hex}.json`),
+    ]);
 
-  return [
-    { id: 0, json: makeup.default, zIndex: 2 },
-    { id: 1, json: ears.default, zIndex: 1 },
-    { id: 2, json: mouth.default, zIndex: 2 },
-    { id: 3, json: baseBody.default, zIndex: 1 },
-  ];
+    return [
+      { id: 0, json: makeup.default, zIndex: 2 },
+      { id: 1, json: ears.default, zIndex: 1 },
+      { id: 2, json: mouth.default, zIndex: 2 },
+      { id: 3, json: baseBody.default, zIndex: 1 },
+    ];
+  } catch (error) {
+    throw new Error(`Failed to load base body layers for ${animationType} with skin tone ${skinTone}: ${error}`);
+  }
 }
 
 /**
@@ -92,52 +96,60 @@ async function loadHairLayers(
   hairStyle: HairStyle,
   hairColor: HairColor
 ): Promise<AnimationLayer[]> {
-  const dir = animationTypeToDir[animationType];
-  const colorSuffix = hairColorToFileSuffix[hairColor];
-  const colorIndex = hairColorToIndex[hairColor];
-  
-  const [hair, bangs] = await Promise.all([
-    import(`../client/src/assets/animations/${dir}/elfie_hair_${hairStyle}_${colorSuffix}.json`),
-    import(`../client/src/assets/animations/${dir}/elfie_bangs_${hairStyle}_${colorSuffix}.json`),
-  ]);
+  try {
+    const dir = animationTypeToDir[animationType];
+    const colorSuffix = hairColorToFileSuffix[hairColor];
+    const colorIndex = hairColorToIndex[hairColor];
+    
+    const [hair, bangs] = await Promise.all([
+      import(`../client/src/assets/animations/${dir}/elfie_hair_${hairStyle}_${colorSuffix}.json`),
+      import(`../client/src/assets/animations/${dir}/elfie_bangs_${hairStyle}_${colorSuffix}.json`),
+    ]);
 
-  return [
-    { id: 0, json: hair.default, zIndex: 0, colorIndex },
-    { id: 1, json: bangs.default, zIndex: 3, colorIndex },
-  ];
+    return [
+      { id: 0, json: hair.default, zIndex: 0, colorIndex },
+      { id: 1, json: bangs.default, zIndex: 3, colorIndex },
+    ];
+  } catch (error) {
+    throw new Error(`Failed to load hair layers for ${animationType} style ${hairStyle} color ${hairColor}: ${error}`);
+  }
 }
 
 /**
  * Load outfit animations
  */
 async function loadOutfitLayers(animationType: AnimationType, outfit: OutfitNumber): Promise<AnimationLayer[]> {
-  const dir = animationTypeToDir[animationType];
-  
-  const [bottom, shoes, tops, hat] = await Promise.all([
-    import(`../client/src/assets/animations/${dir}/elfie_bottom_${outfit}.json`),
-    import(`../client/src/assets/animations/${dir}/elfie_shoes_${outfit}.json`),
-    import(`../client/src/assets/animations/${dir}/elfie_tops_${outfit}.json`),
-    import(`../client/src/assets/animations/${dir}/elfie_hat_${outfit}.json`),
-  ]);
+  try {
+    const dir = animationTypeToDir[animationType];
+    
+    const [bottom, shoes, tops, hat] = await Promise.all([
+      import(`../client/src/assets/animations/${dir}/elfie_bottom_${outfit}.json`),
+      import(`../client/src/assets/animations/${dir}/elfie_shoes_${outfit}.json`),
+      import(`../client/src/assets/animations/${dir}/elfie_tops_${outfit}.json`),
+      import(`../client/src/assets/animations/${dir}/elfie_hat_${outfit}.json`),
+    ]);
 
-  const layers: AnimationLayer[] = [
-    { id: 0, json: bottom.default, zIndex: 3 },
-    { id: 1, json: shoes.default, zIndex: 2 },
-    { id: 2, json: tops.default, zIndex: 3 },
-    { id: 3, json: hat.default, zIndex: 3 },
-  ];
+    const layers: AnimationLayer[] = [
+      { id: 0, json: bottom.default, zIndex: 3 },
+      { id: 1, json: shoes.default, zIndex: 2 },
+      { id: 2, json: tops.default, zIndex: 3 },
+      { id: 3, json: hat.default, zIndex: 3 },
+    ];
 
-  // Special case: flyingUp outfit1 has two hat files
-  if (animationType === 'flyingUp' && outfit === 1) {
-    try {
-      const hat2 = await import(`../client/src/assets/animations/${dir}/elfie_hat_1_2.json`);
-      layers.push({ id: 4, json: hat2.default, zIndex: 2 });
-    } catch (e) {
-      // If hat_1_2 doesn't exist, just use the regular hat
+    // Special case: flyingUp outfit1 has two hat files
+    if (animationType === 'flyingUp' && outfit === 1) {
+      try {
+        const hat2 = await import(`../client/src/assets/animations/${dir}/elfie_hat_1_2.json`);
+        layers.push({ id: 4, json: hat2.default, zIndex: 2 });
+      } catch (e) {
+        // If hat_1_2 doesn't exist, just use the regular hat
+      }
     }
-  }
 
-  return layers;
+    return layers;
+  } catch (error) {
+    throw new Error(`Failed to load outfit layers for ${animationType} outfit ${outfit}: ${error}`);
+  }
 }
 
 /**
@@ -148,23 +160,27 @@ async function loadGenderLayers(
   gender: GenderNumber,
   hairColor: HairColor
 ): Promise<AnimationLayer[]> {
-  const dir = animationTypeToDir[animationType];
-  const colorSuffix = hairColorToFileSuffix[hairColor];
-  const colorIndex = hairColorToIndex[hairColor];
-  
-  // Gender determines eyebrow style and whether eyes have lashes
-  const eyebrowStyle = gender === 1 ? '4' : gender === 2 ? '2' : '1';
-  const eyeFile = gender === 1 ? 'elfie_eyes_2' : 'elfie_eyes_1'; // 2 = no lash, 1 = with lash
-  
-  const [eyebrows, eyes] = await Promise.all([
-    import(`../client/src/assets/animations/${dir}/elfie_eyebrows_${eyebrowStyle}_${colorSuffix}.json`),
-    import(`../client/src/assets/animations/${dir}/${eyeFile}.json`),
-  ]);
+  try {
+    const dir = animationTypeToDir[animationType];
+    const colorSuffix = hairColorToFileSuffix[hairColor];
+    const colorIndex = hairColorToIndex[hairColor];
+    
+    // Gender determines eyebrow style and whether eyes have lashes
+    const eyebrowStyle = gender === 1 ? '4' : gender === 2 ? '2' : '1';
+    const eyeFile = gender === 1 ? 'elfie_eyes_2' : 'elfie_eyes_1'; // 2 = no lash, 1 = with lash
+    
+    const [eyebrows, eyes] = await Promise.all([
+      import(`../client/src/assets/animations/${dir}/elfie_eyebrows_${eyebrowStyle}_${colorSuffix}.json`),
+      import(`../client/src/assets/animations/${dir}/${eyeFile}.json`),
+    ]);
 
-  return [
-    { id: 0, json: eyebrows.default, zIndex: 2, colorIndex },
-    { id: 1, json: eyes.default, zIndex: 2 },
-  ];
+    return [
+      { id: 0, json: eyebrows.default, zIndex: 2, colorIndex },
+      { id: 1, json: eyes.default, zIndex: 2 },
+    ];
+  } catch (error) {
+    throw new Error(`Failed to load gender layers for ${animationType} gender ${gender} hairColor ${hairColor}: ${error}`);
+  }
 }
 
 /**

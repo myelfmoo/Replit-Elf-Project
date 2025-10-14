@@ -25,19 +25,25 @@ const SKIN_TONES = [
 
 const OUTFITS = getStarterOutfits();
 
+// Hair options for selection
+const HAIR_OPTIONS = [
+  { id: 6, label: 'Short Blonde', style: 1, color: 'blonde' },
+  { id: 7, label: 'Short Brown', style: 1, color: 'brown' },
+  { id: 8, label: 'Short Black', style: 1, color: 'black' },
+  { id: 3, label: 'Medium Blonde', style: 2, color: 'blonde' },
+  { id: 4, label: 'Medium Brown', style: 2, color: 'brown' },
+  { id: 5, label: 'Medium Black', style: 2, color: 'black' },
+  { id: 0, label: 'Long Blonde', style: 3, color: 'blonde' },
+  { id: 1, label: 'Long Brown', style: 3, color: 'brown' },
+  { id: 2, label: 'Long Black', style: 3, color: 'black' },
+];
+
 type ViewMode = 'hair' | 'gender' | 'outfit';
 
 // Helper functions to map state to animation props
 const getSkinToneHex = (toneId: string): string => {
   const tone = SKIN_TONES.find(t => t.id === toneId);
   return tone?.color || '#D19F7C'; // Default to tone3
-};
-
-const getGenderNumber = (genderValue: string): number => {
-  if (genderValue === 'neutral') return 0;
-  if (genderValue === 'female') return 1;
-  if (genderValue === 'male') return 2;
-  return 0;
 };
 
 const getOutfitNumber = (outfitName: string): number => {
@@ -51,10 +57,11 @@ export default function CharacterCreate() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [name, setName] = useState("");
-  const [gender, setGender] = useState("neutral");
+  const [gender, setGender] = useState<'male' | 'female' | 'neutral'>("neutral");
   const [skinTone, setSkinTone] = useState("tone3");
   const [ageGroup] = useState<string>("7-8");
   const [outfit, setOutfit] = useState("default1");
+  const [hairStyle, setHairStyle] = useState(6); // Default: short blonde
   const [viewMode, setViewMode] = useState<ViewMode>('gender');
 
   // Check if character already exists
@@ -139,9 +146,9 @@ export default function CharacterCreate() {
           <div className="absolute inset-0 flex items-center justify-center">
             <ElfieAnimation
               skinTone={getSkinToneHex(skinTone)}
-              hairStyle={0}
+              hairStyle={hairStyle}
               outfit={getOutfitNumber(outfit)}
-              gender={getGenderNumber(gender)}
+              gender={gender}
               animationType="pose"
               loop={true}
               size={256}
@@ -201,22 +208,52 @@ export default function CharacterCreate() {
         <div className="w-full mb-6">
           {/* Hair/Skin Tone Grid (when viewMode is 'hair') */}
           {viewMode === 'hair' && (
-            <div className="grid grid-cols-3 gap-4">
-              {SKIN_TONES.map((tone) => (
-                <button
-                  key={tone.id}
-                  onClick={() => setSkinTone(tone.id)}
-                  className={skinTone === tone.id ? 'card-selection-active' : 'card-selection'}
-                  style={{ backgroundColor: tone.color }}
-                  data-testid={`button-skin-${tone.id}`}
-                >
-                  {skinTone === tone.id && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Check className="w-8 h-8 text-white drop-shadow-lg" />
-                    </div>
-                  )}
-                </button>
-              ))}
+            <div className="space-y-4">
+              {/* Skin Tone Selection */}
+              <div>
+                <h3 className="text-sm font-bold text-white mb-2">SKIN TONE</h3>
+                <div className="grid grid-cols-3 gap-4">
+                  {SKIN_TONES.map((tone) => (
+                    <button
+                      key={tone.id}
+                      onClick={() => setSkinTone(tone.id)}
+                      className={skinTone === tone.id ? 'card-selection-active' : 'card-selection'}
+                      style={{ backgroundColor: tone.color }}
+                      data-testid={`button-skin-${tone.id}`}
+                    >
+                      {skinTone === tone.id && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Check className="w-8 h-8 text-white drop-shadow-lg" />
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              
+              {/* Hair Selection */}
+              <div>
+                <h3 className="text-sm font-bold text-white mb-2">HAIR STYLE</h3>
+                <div className="grid grid-cols-3 gap-2">
+                  {HAIR_OPTIONS.map((hair) => (
+                    <button
+                      key={hair.id}
+                      onClick={() => setHairStyle(hair.id)}
+                      className={hairStyle === hair.id ? 'card-selection-active bg-white/90 flex items-center justify-center relative' : 'card-selection bg-white/90 flex items-center justify-center relative'}
+                      data-testid={`button-hair-${hair.id}`}
+                    >
+                      <span className="text-xs font-bold text-center px-1">
+                        {hair.label}
+                      </span>
+                      {hairStyle === hair.id && (
+                        <div className="absolute top-1 right-1">
+                          <Check className="w-4 h-4 text-[#10B981]" />
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 

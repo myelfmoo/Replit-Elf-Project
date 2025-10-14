@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Globe, Sparkles, Trophy, Book, MapPin, Gift, Shield, Heart, Star } from "lucide-react";
 import { useLocation } from "wouter";
 import elfMascot from "@assets/GPT_Image_1__a_chrismass_elf_holding_the_earth_1 (1)_1759894191796.png";
+import elfLogo from "@/assets/icons/elfie_logo.png";
 
 export default function Welcome() {
   const [, setLocation] = useLocation();
@@ -22,6 +23,19 @@ export default function Welcome() {
                   <Globe className="w-4 h-4" />
                   Educational Adventure Platform
                 </div>
+              </div>
+              
+              <div className="flex justify-center md:justify-start mb-4">
+                <img 
+                  src={elfLogo} 
+                  alt="Where's My Elf Logo" 
+                  className="w-24 sm:w-28 md:w-32 lg:w-36 h-auto animate-bounce"
+                  style={{
+                    filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.3)) drop-shadow(0 0 20px rgba(255,255,255,0.4))',
+                    animationDuration: '3s'
+                  }}
+                  data-testid="img-elfie-logo"
+                />
               </div>
               
               <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-extrabold leading-tight">
