@@ -703,7 +703,15 @@ export default function Globe() {
 
   const handleStartQuest = () => {
     if (selectedDestination) {
-      setLocation(`/quest/${selectedDestination}`);
+      const destProgress = progressMap[selectedDestination];
+      
+      // If destination is completed, go to awards page to view stats and retake option
+      if (destProgress?.completed) {
+        setLocation(`/awards/${selectedDestination}`);
+      } else {
+        // Otherwise, start or continue the quest
+        setLocation(`/quest/${selectedDestination}`);
+      }
     }
   };
 
