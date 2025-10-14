@@ -544,7 +544,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const isCorrect = answer === question.correctAnswer;
+      // Normalize answers for case-insensitive comparison on text-based questions
+      let isCorrect = false;
+      if (question.questionType === 'word_scramble' || question.questionType === 'fill_in_blank') {
+        // Case-insensitive comparison for text input questions
+        isCorrect = answer.trim().toUpperCase() === question.correctAnswer.trim().toUpperCase();
+      } else {
+        // Exact match for other question types (multiple choice, true/false, etc.)
+        isCorrect = answer === question.correctAnswer;
+      }
 
       // Increment attempts
       const newAttemptsCount = progress.attemptsCount + 1;
