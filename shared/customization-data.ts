@@ -36,7 +36,7 @@ export const skinColorOptions: SkinColorOption[] = [
 export const genderOptions: GenderOption[] = [
   { id: 0, uuid: "e5834f3c-3d8e-5d7c-d672-71c928f9d612", value: "neutral", label: "Short" },
   { id: 1, uuid: "f5834c3b-4d7b-5f8e-d672-71c928e5d621", value: "female", label: "Medium" },
-  { id: 2, uuid: "g5723d2b-3d8b-5f7e-b672-72c928f6d832", value: "male", label: "Long" },
+  { id: 2, uuid: "a5723d2b-3d8b-5f7e-b672-72c928f6d832", value: "male", label: "Long" },
 ];
 
 // Outfit options with mobile app UUIDs

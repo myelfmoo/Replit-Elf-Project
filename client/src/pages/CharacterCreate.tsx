@@ -5,7 +5,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { getStarterOutfits, getElfImage } from "@/lib/outfits";
-import { getSkinColorByTone, getGenderByValue, getOutfitByName } from "@shared/customization-data";
+import { getSkinColorByTone, getGenderByValue, getOutfitByName, hairOptions } from "@shared/customization-data";
 import ElfieAnimation from "@/components/ElfieAnimation";
 
 const GENDER_OPTIONS = [
@@ -81,6 +81,7 @@ export default function CharacterCreate() {
       const skinColorData = getSkinColorByTone(skinTone);
       const genderData = getGenderByValue(gender);
       const outfitData = getOutfitByName(outfit);
+      const hairData = hairOptions.find(h => h.id === hairStyle);
       
       const response = await apiRequest("POST", "/api/characters", {
         name,
@@ -91,6 +92,7 @@ export default function CharacterCreate() {
         skinToneUuid: skinColorData?.uuid,
         genderUuid: genderData?.uuid,
         outfitUuid: outfitData?.uuid,
+        hairStyleUuid: hairData?.uuid,
       });
       return response;
     },
