@@ -1391,8 +1391,14 @@ export default function Globe() {
                   style={{ touchAction: isMobile ? 'manipulation' : 'auto' }}
                   onClick={() => {
                     if (!dest.locked) {
-                      setSelectedDestination(dest.id);
-                      announceToScreenReader(`Selected ${dest.name}, ${dest.country}. Status: ${status}. ${roundsCompleted} of 5 rounds completed.`);
+                      if (isCompleted) {
+                        // Navigate to profile page for completed destinations
+                        setLocation(`/profile/${dest.id}`);
+                        announceToScreenReader(`Viewing achievements for ${dest.name}, ${dest.country}`);
+                      } else {
+                        setSelectedDestination(dest.id);
+                        announceToScreenReader(`Selected ${dest.name}, ${dest.country}. Status: ${status}. ${roundsCompleted} of 5 rounds completed.`);
+                      }
                     }
                   }}
                   onKeyDown={(e) => {
@@ -1405,8 +1411,14 @@ export default function Globe() {
                       case 'Enter':
                       case ' ':
                         e.preventDefault();
-                        setSelectedDestination(dest.id);
-                        announceToScreenReader(`Selected ${dest.name}, ${dest.country}. Status: ${status}. ${roundsCompleted} of 5 rounds completed.`);
+                        if (isCompleted) {
+                          // Navigate to profile page for completed destinations
+                          setLocation(`/profile/${dest.id}`);
+                          announceToScreenReader(`Viewing achievements for ${dest.name}, ${dest.country}`);
+                        } else {
+                          setSelectedDestination(dest.id);
+                          announceToScreenReader(`Selected ${dest.name}, ${dest.country}. Status: ${status}. ${roundsCompleted} of 5 rounds completed.`);
+                        }
                         break;
                       case 'ArrowRight':
                       case 'ArrowDown':
