@@ -1392,9 +1392,9 @@ export default function Globe() {
                   onClick={() => {
                     if (!dest.locked) {
                       if (isCompleted) {
-                        // Navigate to profile page for completed destinations
-                        setLocation(`/profile/${dest.id}`);
-                        announceToScreenReader(`Viewing achievements for ${dest.name}, ${dest.country}`);
+                        // Navigate to collection page for completed destinations
+                        setLocation('/inventory');
+                        announceToScreenReader(`Viewing your collection and achievements for ${dest.name}, ${dest.country}`);
                       } else {
                         setSelectedDestination(dest.id);
                         announceToScreenReader(`Selected ${dest.name}, ${dest.country}. Status: ${status}. ${roundsCompleted} of 5 rounds completed.`);
@@ -1412,9 +1412,9 @@ export default function Globe() {
                       case ' ':
                         e.preventDefault();
                         if (isCompleted) {
-                          // Navigate to profile page for completed destinations
-                          setLocation(`/profile/${dest.id}`);
-                          announceToScreenReader(`Viewing achievements for ${dest.name}, ${dest.country}`);
+                          // Navigate to collection page for completed destinations
+                          setLocation('/inventory');
+                          announceToScreenReader(`Viewing your collection and achievements for ${dest.name}, ${dest.country}`);
                         } else {
                           setSelectedDestination(dest.id);
                           announceToScreenReader(`Selected ${dest.name}, ${dest.country}. Status: ${status}. ${roundsCompleted} of 5 rounds completed.`);
