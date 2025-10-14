@@ -130,7 +130,11 @@ export default function Inventory() {
             <ArrowLeft className="w-5 h-5" />
             Back
           </button>
-          <h1 className="font-display font-extrabold text-xl text-white">MY COLLECTION</h1>
+          <div className="text-center">
+            <h1 className="font-display font-extrabold text-xl text-white">
+              {user?.firstName ? `${user.firstName.toUpperCase()}'S ADVENTURE` : 'MY ADVENTURE'}
+            </h1>
+          </div>
           <div className="w-24" />
         </div>
       </header>
@@ -140,7 +144,10 @@ export default function Inventory() {
         <div className="grid md:grid-cols-2 gap-6 mb-8">
           {/* Character Preview */}
           <div className="card-3d p-6">
-            <h3 className="font-display font-extrabold text-xl text-gray-900 mb-4 text-center">Your Elf</h3>
+            <div className="text-center mb-4">
+              <h3 className="font-display font-extrabold text-2xl gradient-text mb-1">WHERE'S MY ELF?</h3>
+              <p className="text-sm text-gray-600 font-semibold">Meet {character?.name || 'Your Elf'}</p>
+            </div>
             <div className="relative">
               {/* Glow effect */}
               <div className="absolute inset-0 bg-gradient-to-br from-blue-200/30 via-purple-200/30 to-pink-200/30 rounded-full blur-2xl"></div>
@@ -194,7 +201,9 @@ export default function Inventory() {
 
           {/* Stats */}
           <div className="card-3d p-6 space-y-6">
-            <h3 className="font-display font-extrabold text-xl text-gray-900">Collection Stats</h3>
+            <h3 className="font-display font-extrabold text-xl text-gray-900">
+              {user?.firstName ? `${user.firstName}'s Stats` : 'My Stats'}
+            </h3>
             
             {/* Coins */}
             <div className="flex items-center justify-between p-4 bg-gradient-to-r from-yellow-100 to-yellow-200 rounded-2xl border-2 border-yellow-300">
