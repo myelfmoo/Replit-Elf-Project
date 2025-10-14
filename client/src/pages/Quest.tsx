@@ -3,12 +3,13 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Lightbulb, Lock, CheckCircle2, Target, Award, Sparkles, Shuffle, ArrowUpDown } from "lucide-react";
+import { ArrowLeft, Lightbulb, Lock, CheckCircle2, Target, Award, Sparkles, Shuffle, ArrowUpDown, Check, X } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { COUNTRIES_DATA, getFlagUrl } from "@shared/countries-data";
+import { getElfImage } from "@/lib/outfits";
 import {
   Dialog,
   DialogContent,
@@ -101,17 +102,17 @@ export default function Quest() {
   // Helper function to get question type display info
   const getQuestionTypeInfo = (questionType: string) => {
     const typeMap: Record<string, { icon: string; label: string }> = {
-      'flag_recognition': { icon: '🏴', label: 'Flag Recognition' },
-      'fill_in_blank': { icon: '✏️', label: 'Fill in the Blank' },
-      'true_false': { icon: '✓✗', label: 'True or False' },
-      'word_scramble': { icon: '🔤', label: 'Word Scramble' },
-      'cryptogram': { icon: '🔐', label: 'Decode the Word' },
-      'matching': { icon: '🔗', label: 'Match the Pairs' },
-      'match': { icon: '🎯', label: 'Match the Items' },
-      'ordering': { icon: '🔢', label: 'Put in Order' },
-      'multiple_choice': { icon: '🤔', label: 'Multiple Choice' }
+      'flag_recognition': { icon: 'FLAG', label: 'Flag Recognition' },
+      'fill_in_blank': { icon: 'TEXT', label: 'Fill in the Blank' },
+      'true_false': { icon: 'T/F', label: 'True or False' },
+      'word_scramble': { icon: 'WORD', label: 'Word Scramble' },
+      'cryptogram': { icon: 'CODE', label: 'Decode the Word' },
+      'matching': { icon: 'MATCH', label: 'Match the Pairs' },
+      'match': { icon: 'PAIR', label: 'Match the Items' },
+      'ordering': { icon: 'ORDER', label: 'Put in Order' },
+      'multiple_choice': { icon: 'CHOICE', label: 'Multiple Choice' }
     };
-    return typeMap[questionType] || { icon: '❓', label: 'Question' };
+    return typeMap[questionType] || { icon: 'Q', label: 'Question' };
   };
 
   // Helper functions for round information
@@ -219,7 +220,7 @@ export default function Quest() {
               } else {
                 // Final fallback: show toast instead of modal
                 toast({
-                  title: `Round ${getRoundNumber(data.completedRound)} Complete! 🎉`,
+                  title: `Round ${getRoundNumber(data.completedRound)} Complete!`,
                   description: `Congratulations! You've learned all about ${destination.name}!`,
                   variant: "default",
                 });
@@ -227,7 +228,7 @@ export default function Quest() {
             }
           } else {
             toast({
-              title: `Round ${getRoundNumber(data.completedRound)} Complete! 🎉`,
+              title: `Round ${getRoundNumber(data.completedRound)} Complete!`,
               description: data.nextRound 
                 ? `Great! Moving to ${getRoundLabel(data.nextRound)} round...`
                 : "Destination complete! Congratulations!",
@@ -236,7 +237,7 @@ export default function Quest() {
           }
         } else {
           toast({
-            title: "Correct! ✓",
+            title: "Correct!",
             description: "Well done! Next question...",
             variant: "default",
           });
@@ -264,7 +265,7 @@ export default function Quest() {
         const errorData = await error.response?.json();
         const roundName = getRoundLabel(errorData?.globalRound || globalStatus?.currentGlobalRound);
         toast({
-          title: "🔒 Round Locked!",
+          title: "Round Locked!",
           description: `Complete ${roundName} on all countries first!`,
           variant: "destructive",
         });
@@ -389,36 +390,31 @@ export default function Quest() {
 
   return (
     <>
-      <div className="min-h-screen bg-gradient-sky">
-      {/* Header */}
-      <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between mb-4">
-            <button
-              className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-full font-semibold transition-all flex items-center gap-2"
-              onClick={() => setLocation('/globe')}
-              data-testid="button-back-to-globe"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back
-            </button>
-            <div className="flex items-center gap-2">
-              <span className="text-3xl">{destination.flag}</span>
-              <h1 className="font-display font-bold text-white">{destination.name}</h1>
-            </div>
-            <div className="w-20" />
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-white/80 font-semibold">Round Progress</span>
-              <Badge className="bg-white/90 text-gray-900 font-bold" data-testid="badge-round-progress">
-                Question {currentRoundStep} of {totalRoundQuestions}
-              </Badge>
-            </div>
-            <Progress value={(currentRoundStep / totalRoundQuestions) * 100} className="h-3 bg-white/30" />
+      <div className="min-h-screen bg-game-blue relative">
+        {/* Elf Mascot - Bottom Left */}
+        <div className="elf-mascot">
+          <img 
+            src={getElfImage('default1')} 
+            alt="Elf Guide" 
+            className="w-full h-full object-contain drop-shadow-2xl"
+          />
+        </div>
+
+        {/* FACT Badge - Top Right */}
+        <div className="absolute top-4 right-4 z-20">
+          <div className="badge-fact" data-testid="badge-fact-number">
+            FACT #{currentRoundStep}
           </div>
         </div>
-      </header>
+
+        {/* Back Button - Top Left */}
+        <button
+          className="absolute top-4 left-4 z-20 btn-icon-circle"
+          onClick={() => setLocation('/globe')}
+          data-testid="button-back-to-globe"
+        >
+          <ArrowLeft className="w-6 h-6 text-black" />
+        </button>
 
       <div className="max-w-4xl mx-auto p-4 md:p-8">
         {/* Global Challenge Banner */}
@@ -454,11 +450,11 @@ export default function Quest() {
           
           <div className="flex gap-3 justify-center flex-wrap">
             {[
-              { round: 'flag' as const, label: 'Flag', icon: '🏴' },
-              { round: 'capital' as const, label: 'Capital', icon: '🏛️' },
-              { round: 'culture' as const, label: 'Culture', icon: '🎨' },
-              { round: 'geography' as const, label: 'Geography', icon: '🗺️' },
-              { round: 'advanced' as const, label: 'Advanced', icon: '🎓' }
+              { round: 'flag' as const, label: 'Flag', icon: 'FLAG' },
+              { round: 'capital' as const, label: 'Capital', icon: 'CAP' },
+              { round: 'culture' as const, label: 'Culture', icon: 'CUL' },
+              { round: 'geography' as const, label: 'Geography', icon: 'GEO' },
+              { round: 'advanced' as const, label: 'Advanced', icon: 'ADV' }
             ].map(({ round, label, icon }) => {
               const isCompleteGlobally = globalStatus?.completedRounds?.includes(round);
               const isCurrentGlobal = globalStatus?.currentGlobalRound === round;
@@ -501,7 +497,7 @@ export default function Quest() {
                   
                   {/* This destination completion */}
                   {isCompleteOnThisDestination && !isCompleteGlobally && (
-                    <span className="text-xs text-gray-500">✓ Here</span>
+                    <span className="text-xs text-gray-500">Current</span>
                   )}
                 </div>
               );
@@ -537,35 +533,25 @@ export default function Quest() {
           </div>
         )}
 
-        {/* Question Card */}
-        <div className="card-3d p-8 md:p-12 space-y-8 animate-in fade-in-50 duration-500">
-          {/* Question Type Badge */}
-          <div className="flex items-center gap-3 flex-wrap">
-            <Badge className="text-sm px-4 py-2 bg-blue-100 text-blue-700 font-bold" data-testid="badge-question-type">
-              {getQuestionTypeInfo(currentQuestion.questionType).icon} {getQuestionTypeInfo(currentQuestion.questionType).label}
-            </Badge>
-            {progress && progress.attemptsCount > 0 && (
-              <Badge className="text-sm px-4 py-2 bg-yellow-100 text-yellow-700 font-bold">
-                Attempts: {progress.attemptsCount}
-              </Badge>
-            )}
-          </div>
+        {/* Question Card - Mobile App Style */}
+        <div className="card-mobile overflow-hidden max-w-md mx-auto">
+          {/* Image Section (if media exists) */}
+          {currentQuestion.mediaPath && (
+            <div className="w-full aspect-[4/3]">
+              <img 
+                src={currentQuestion.mediaPath} 
+                alt="Question media" 
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
 
-          {/* Question Text */}
-          <div className="text-center space-y-6">
-            {currentQuestion.mediaPath && (
-              <div className="w-full max-w-md mx-auto aspect-video bg-gray-100 rounded-3xl overflow-hidden shadow-subtle">
-                <img 
-                  src={currentQuestion.mediaPath} 
-                  alt="Question media" 
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
-            <h2 className="text-2xl md:text-3xl font-character font-bold text-gray-900 leading-relaxed">
+          {/* Light Cyan Section with Question */}
+          <div className="bg-card-cyan p-8 space-y-6">
+            {/* Question Text */}
+            <h2 className="text-lg font-bold text-black text-center leading-relaxed" data-testid="text-question">
               {currentQuestion.questionText}
             </h2>
-          </div>
 
           {/* Answer Options - Different UI based on question type */}
           <div className="max-w-2xl mx-auto">
@@ -598,7 +584,7 @@ export default function Quest() {
                   data-testid="button-true"
                 >
                   <div className="flex flex-col items-center gap-3">
-                    <span className="text-4xl">✓</span>
+                    <Check className="w-12 h-12" />
                     <span>TRUE</span>
                   </div>
                 </button>
@@ -613,7 +599,7 @@ export default function Quest() {
                   data-testid="button-false"
                 >
                   <div className="flex flex-col items-center gap-3">
-                    <span className="text-4xl">✗</span>
+                    <X className="w-12 h-12" />
                     <span>FALSE</span>
                   </div>
                 </button>
@@ -693,7 +679,7 @@ export default function Quest() {
                           data-testid={`button-match-left-${index}`}
                         >
                           <span className="font-semibold">{pair.left}</span>
-                          {isMatched && <span className="ml-2">✓</span>}
+                          {isMatched && <Check className="ml-2 w-4 h-4 inline" />}
                         </button>
                       );
                     })}
@@ -721,7 +707,7 @@ export default function Quest() {
                           data-testid={`button-match-right-${index}`}
                         >
                           <span className="font-semibold">{pair.right}</span>
-                          {isMatched && <span className="ml-2">✓</span>}
+                          {isMatched && <Check className="ml-2 w-4 h-4 inline" />}
                         </button>
                       );
                     })}
@@ -769,7 +755,7 @@ export default function Quest() {
                           data-testid={`button-match-left-${index}`}
                         >
                           <span className="font-semibold">{pair.left}</span>
-                          {isMatched && <span className="ml-2">✓</span>}
+                          {isMatched && <Check className="ml-2 w-4 h-4 inline" />}
                         </button>
                       );
                     })}
@@ -797,7 +783,7 @@ export default function Quest() {
                           data-testid={`button-match-right-${index}`}
                         >
                           <span className="font-semibold">{pair.right}</span>
-                          {isMatched && <span className="ml-2">✓</span>}
+                          {isMatched && <Check className="ml-2 w-4 h-4 inline" />}
                         </button>
                       );
                     })}
@@ -943,21 +929,20 @@ export default function Quest() {
             )}
           </div>
 
-          {/* Hint */}
-          <div className="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-2xl max-w-2xl mx-auto">
-            <div className="flex items-start gap-3">
-              <Lightbulb className="w-6 h-6 text-yellow-600 mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="text-sm font-bold text-yellow-800 uppercase">Hint</p>
-                <p className="text-sm text-gray-700 mt-1">{currentQuestion.hintText}</p>
+            {/* Hint */}
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-2xl">
+              <div className="flex items-start gap-3">
+                <Lightbulb className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="text-xs font-bold text-yellow-800 uppercase">Hint</p>
+                  <p className="text-sm text-gray-700 mt-1">{currentQuestion.hintText}</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Submit Button */}
-          <div className="flex justify-center pt-4">
+            {/* Submit Button */}
             <button
-              className="btn-pill-action text-xl px-16"
+              className="btn-pill-white w-full"
               onClick={handleSubmitAnswer}
               disabled={
                 submitAnswerMutation.isPending ||
@@ -1010,7 +995,7 @@ export default function Quest() {
                   {(() => {
                     // Get flag emoji from country code
                     const country = Object.values(COUNTRIES_DATA).find(c => c.countryCode === awardedFlag.countryCode);
-                    return country?.flag || '🏴';
+                    return country?.flag || '';
                   })()}
                 </span>
                 <div>

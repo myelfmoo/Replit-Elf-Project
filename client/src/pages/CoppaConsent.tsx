@@ -45,7 +45,7 @@ export default function CoppaConsent() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       toast({
-        title: "Consent Recorded ✓",
+        title: "Consent Recorded",
         description: "Thank you! Now let's create your elf character.",
       });
       setLocation('/character-create');

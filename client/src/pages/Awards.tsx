@@ -162,7 +162,7 @@ export default function Awards() {
                 data-testid="img-destination-flag"
               />
             ) : (
-              <span className="text-6xl" aria-hidden="true">{countryData?.flag || '🏴'}</span>
+              <span className="text-6xl" aria-hidden="true">{countryData?.flag || ''}</span>
             )}
           </div>
           <h2 className="font-display font-extrabold text-4xl text-gray-900" data-testid="text-destination-name">

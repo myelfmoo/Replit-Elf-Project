@@ -114,10 +114,10 @@ export default function QuestComplete() {
     ? inventory.find(item => item.itemId === destination.unlocksOutfit && item.source === 'destination')
     : null;
 
-  const outfitNames: Record<string, { name: string; emoji: string }> = {
-    'dubai_traditional': { name: 'Traditional UAE Outfit', emoji: '👘' },
-    'paris_beret': { name: 'Parisian Style', emoji: '🎨' },
-    'tokyo_kimono': { name: 'Japanese Kimono', emoji: '🎎' },
+  const outfitNames: Record<string, { name: string }> = {
+    'dubai_traditional': { name: 'Traditional UAE Outfit' },
+    'paris_beret': { name: 'Parisian Style' },
+    'tokyo_kimono': { name: 'Japanese Kimono' },
   };
 
   const outfitInfo = destination.unlocksOutfit ? outfitNames[destination.unlocksOutfit] : null;
@@ -165,12 +165,9 @@ export default function QuestComplete() {
           {/* Unlocked Outfit */}
           {unlockedOutfit && outfitInfo && (
             <div className="bg-yellow-50 rounded-3xl p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 px-4 py-2 bg-yellow-400 text-yellow-900 rounded-full font-bold">
-                  <Star className="w-4 h-4" />
-                  NEW OUTFIT UNLOCKED!
-                </div>
-                <span className="text-5xl">{outfitInfo.emoji}</span>
+              <div className="flex items-center gap-2 px-4 py-2 bg-yellow-400 text-yellow-900 rounded-full font-bold">
+                <Star className="w-4 h-4" />
+                NEW OUTFIT UNLOCKED!
               </div>
               <div>
                 <h3 className="font-display font-extrabold text-2xl text-gray-900">

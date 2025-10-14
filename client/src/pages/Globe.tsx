@@ -756,8 +756,8 @@ export default function Globe() {
 
   if (destinationsLoading || progressLoading || globalStatusLoading || imagesLoadingState === 'loading') {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[hsl(195,85%,75%)] to-[hsl(200,80%,85%)]" role="main" aria-live="polite" aria-busy="true">
-        <header className="bg-white/30 backdrop-blur-lg border-b-4 border-white/40 sticky top-0 z-10 shadow-lg">
+      <div className="min-h-screen bg-game-blue" role="main" aria-live="polite" aria-busy="true">
+        <header className="bg-white/20 backdrop-blur-lg border-b-2 border-white/30 sticky top-0 z-10">
           <nav className="max-w-7xl mx-auto px-4 py-4 md:py-6 flex items-center justify-between">
             <div className="bg-white/40 rounded-full px-4 py-2 w-24 h-10" />
             <h1 className="font-display font-extrabold text-white text-2xl md:text-3xl tracking-wide drop-shadow-lg">
@@ -808,8 +808,8 @@ export default function Globe() {
 
   if (!destinationsLoading && !progressLoading && destinations.length === 0) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[hsl(195,85%,75%)] to-[hsl(200,80%,85%)]" role="main">
-        <header className="bg-white/30 backdrop-blur-lg border-b-4 border-white/40 sticky top-0 z-10 shadow-lg">
+      <div className="min-h-screen bg-game-blue" role="main">
+        <header className="bg-white/20 backdrop-blur-lg border-b-2 border-white/30 sticky top-0 z-10">
           <nav className="max-w-7xl mx-auto px-4 py-4 md:py-6 flex items-center justify-between">
             <button
               onClick={() => setLocation('/dashboard')}
@@ -1012,7 +1012,7 @@ export default function Globe() {
                         justify-content: center;
                         pointer-events: none;
                       `;
-                      lockOverlay.innerHTML = `<span style="font-size: ${isMobile ? '16px' : '20px'};">🔒</span>`;
+                      lockOverlay.innerHTML = `<span style="font-size: ${isMobile ? '12px' : '14px'}; font-weight: bold; color: white;">LOCKED</span>`;
                       flagContainer.appendChild(lockOverlay);
                     }
                     
@@ -1306,7 +1306,7 @@ export default function Globe() {
               const RoundIcon = nextRound && !nextRound.isComplete ? ROUND_ICONS[nextRound.round] : null;
               const roundColors = nextRound && !nextRound.isComplete ? ROUND_COLORS[nextRound.round] : null;
               const buttonText = nextRound?.isComplete 
-                ? 'ALL ROUNDS COMPLETE ✓'
+                ? 'ALL ROUNDS COMPLETE'
                 : nextRound?.isGloballyLocked
                 ? `${ROUND_LABELS[nextRound.round]} - LOCKED`
                 : nextRound

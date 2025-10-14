@@ -9,7 +9,28 @@ I want iterative development. Ask before making major changes. I prefer detailed
 ## System Architecture
 
 ### UI/UX Decisions
-The application utilizes a mobile-first, 3D card-based UI with a playful, child-friendly aesthetic. Key design elements include specific typography (Fredoka, Inter, Comic Neue), thematic gradient backgrounds (Ocean, Sky, Green), a `card-3d` system for visual depth, and pill-shaped buttons with interactive states. Character customization features interactive hover previews, enhanced visual feedback, and multi-layered glow effects for elf visuals.
+The application follows a **mobile-first design** matching the approved mobile app visual style with vibrant solid backgrounds, bold typography, and playful interactions. Key design elements include:
+
+**Color System:**
+- Character screens: Solid green background (#00A651)
+- Game/Quest screens: Blue gradient (#0D4DA1 to #1E5BA8)  
+- Cards: White with light cyan (#B3E5FC) content sections
+- Interactive states: Green (#10B981) for active, Red (#EF4444) for inactive
+
+**Components:**
+- Pill-shaped buttons (rounded-full) with bold uppercase text
+- Toggle systems with red/green active states using Lucide icons
+- Grid layouts for selections with white/green borders
+- FACT badges in dark blue (#0A3D7A)
+- Elf mascot positioned bottom-left during gameplay
+- Typography: Fredoka Bold 700+ for all UI text, all caps for buttons/labels
+
+**Design Principles:**
+- Large touch targets (44px minimum, prefer 56-64px)
+- High contrast text (black on white, white on dark blue)
+- No emojis - only Lucide React icons
+- Smooth scale animations (hover:scale-105, active:scale-95)
+- Deep card shadows for elevation effect
 
 ### Technical Implementations
 The frontend is built with React 18, TypeScript, Wouter for routing, Tailwind CSS, Shadcn UI for styling, TanStack Query for state management, and React Hook Form with Zod for validation. The backend uses Express.js, PostgreSQL (Neon), Drizzle ORM, Replit Auth, and Replit Object Storage, with Express sessions for user management. A centralized outfit system employs a two-layer metadata architecture ensuring a single source of truth for all outfit data.

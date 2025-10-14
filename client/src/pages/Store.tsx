@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocation } from "wouter";
-import { ArrowLeft, ShoppingCart, Star, Sparkles } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Star, Sparkles, ShoppingBag } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -47,7 +47,7 @@ export default function Store() {
       const item = storeItems.find(i => i.itemId === itemId);
       queryClient.invalidateQueries({ queryKey: ["/api/inventory"] });
       toast({
-        title: "Purchase Successful! 🎉",
+        title: "Purchase Successful!",
         description: `${item?.name} has been added to your inventory.`,
       });
     },
@@ -71,15 +71,6 @@ export default function Store() {
   const outfits = storeItems.filter(item => item.itemType === 'outfit');
   const accessories = storeItems.filter(item => item.itemType === 'accessory');
 
-  const itemEmojis: Record<string, string> = {
-    'premium1': '🌌',
-    'premium2': '🌊',
-    'premium3': '⛰️',
-    'premium4': '🚀',
-    'acc1': '🪄',
-    'acc2': '👑',
-    'acc3': '🦋',
-  };
 
   if (isLoading) {
     return (
@@ -161,7 +152,7 @@ export default function Store() {
                       )}
                       
                       <div className="aspect-square bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl flex items-center justify-center">
-                        <span className="text-8xl">{itemEmojis[outfit.itemId] || '🎁'}</span>
+                        <ShoppingBag className="w-24 h-24 text-blue-400" />
                       </div>
                       
                       <div className="space-y-4">
@@ -219,7 +210,7 @@ export default function Store() {
                       data-testid={`card-store-accessory-${accessory.itemId}`}
                     >
                       <div className="aspect-square bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl flex items-center justify-center">
-                        <span className="text-8xl">{itemEmojis[accessory.itemId] || '🎁'}</span>
+                        <Sparkles className="w-24 h-24 text-purple-400" />
                       </div>
                       
                       <div className="space-y-4">

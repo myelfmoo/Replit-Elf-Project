@@ -45,7 +45,7 @@ export default function Inventory() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/characters/me"] });
       toast({
-        title: "Outfit Equipped! 👗",
+        title: "Outfit Equipped!",
         description: "Your elf is looking fabulous!",
       });
     },
@@ -337,7 +337,7 @@ export default function Inventory() {
                     data-testid={`card-accessory-${accessory.itemId}`}
                   >
                     <div className="aspect-square bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl flex items-center justify-center">
-                      <span className="text-6xl">🎁</span>
+                      <Sparkles className="w-16 h-16 text-purple-400" />
                     </div>
                     <div className="space-y-2">
                       <h3 className="font-bold text-sm line-clamp-1 text-gray-900">{accessory.itemId}</h3>
@@ -372,7 +372,7 @@ export default function Inventory() {
                     data-testid={`card-achievement-${completed.destinationId}`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-4xl" aria-hidden="true">{completed.countryData?.flag || '🏴'}</span>
+                      <span className="text-4xl" aria-hidden="true">{completed.countryData?.flag || ''}</span>
                       <div className="bg-green-500 rounded-full p-2">
                         <Trophy className="w-5 h-5 text-white" />
                       </div>
