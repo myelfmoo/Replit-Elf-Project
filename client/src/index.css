@@ -383,9 +383,67 @@
     background-clip: text;
   }
 
-  /* 3D Card Design System - Gradient Backgrounds */
+  /* MOBILE APP COLOR SYSTEM - Exact Match */
+  
+  /* Character/Elf Screens - Solid Green */
+  .bg-elf-green {
+    background: #00A651;
+  }
+
+  /* Game/Quest Screens - Blue Gradient */
+  .bg-game-blue {
+    background: linear-gradient(to bottom, #0D4DA1, #1E5BA8);
+  }
+
+  /* Light Card Sections - Sky Cyan */
+  .bg-card-cyan {
+    background: #B3E5FC;
+  }
+
+  /* Badge/Label Blue */
+  .bg-badge-blue {
+    background: #0A3D7A;
+  }
+
+  /* Interactive Colors */
+  .bg-active-green {
+    background: #10B981;
+  }
+
+  .bg-inactive-red {
+    background: #EF4444;
+  }
+
+  /* Text Colors */
+  .text-active-green {
+    color: #10B981;
+  }
+
+  .text-inactive-red {
+    color: #EF4444;
+  }
+
+  /* Border Colors */
+  .border-active-green {
+    border-color: #10B981;
+  }
+
+  .border-inactive-red {
+    border-color: #EF4444;
+  }
+
+  .border-white-90 {
+    border-color: rgba(255, 255, 255, 0.9);
+  }
+
+  /* Ring Colors for Selection */
+  .ring-active-green {
+    --tw-ring-color: rgba(16, 185, 129, 0.3);
+  }
+
+  /* Legacy gradients for backward compatibility */
   .bg-gradient-ocean {
-    background: linear-gradient(to bottom, hsl(210, 90%, 35%), hsl(205, 80%, 60%));
+    background: linear-gradient(to bottom, #0D4DA1, #1E5BA8);
   }
 
   .bg-gradient-sky {
@@ -393,10 +451,22 @@
   }
 
   .bg-gradient-green {
-    background: linear-gradient(to bottom, hsl(145, 70%, 45%), hsl(150, 65%, 55%));
+    background: #00A651;
   }
 
-  /* 3D Shadow System */
+  /* Shadow System - Mobile App Style */
+  .shadow-card {
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  }
+
+  .shadow-button {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .shadow-hover {
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+  }
+
   .shadow-ultra {
     box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.3);
   }
@@ -413,35 +483,88 @@
     box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
   }
 
-  /* Card with border glow effect */
-  .card-3d {
-    @apply rounded-3xl bg-white shadow-ultra;
-    border: 3px solid rgba(255, 255, 255, 0.2);
+  /* Mobile App Card Style */
+  .card-mobile {
+    @apply rounded-3xl bg-white shadow-card;
   }
 
-  /* Pill-style input */
-  .input-pill {
-    @apply rounded-full px-6 py-4 bg-blue-50 border-2 border-blue-200;
-    @apply font-bold placeholder:text-gray-500 placeholder:uppercase;
-  }
-
-  /* Pill-style button */
-  .btn-pill {
-    @apply rounded-full px-12 py-5 font-bold uppercase shadow-elevated;
-    @apply transition-transform hover:scale-105 active:scale-95;
-  }
-
+  /* White Pill Button - Mobile App Style */
   .btn-pill-white {
-    @apply btn-pill bg-white text-gray-900;
+    @apply rounded-full bg-white text-black font-bold text-xl uppercase px-12 py-5 shadow-button;
+    @apply transition-transform hover:scale-105 active:scale-95 duration-200;
   }
 
-  .btn-pill-action {
-    @apply btn-pill bg-green-500 text-white;
+  /* Green Pill Button - Active State */
+  .btn-pill-green {
+    @apply rounded-full bg-[#10B981] text-white font-bold uppercase px-8 py-3;
+    @apply transition-transform hover:scale-105 active:scale-95 duration-200;
+  }
+
+  /* Red Pill Button - Inactive State */
+  .btn-pill-red {
+    @apply rounded-full bg-[#EF4444] text-white font-bold uppercase px-8 py-3;
+    @apply transition-transform hover:scale-105 active:scale-95 duration-200;
+  }
+
+  /* Circular Icon Button - Mobile App Style */
+  .btn-icon-circle {
+    @apply w-16 h-16 rounded-full bg-white shadow-lg flex items-center justify-center;
+    @apply transition-transform hover:scale-110 active:scale-95 duration-200;
+  }
+
+  /* Name Input with Edit - Mobile App Style */
+  .input-name {
+    @apply w-full rounded-full bg-white text-black font-bold text-2xl uppercase text-center;
+    @apply px-16 py-4 border-4 border-white shadow-lg;
+    @apply placeholder:text-gray-400 placeholder:font-bold;
+  }
+
+  /* Selection Card - Mobile App Grid Style */
+  .card-selection {
+    @apply aspect-square rounded-2xl border-4 border-white shadow-md;
+    @apply transition-all duration-200 hover:scale-105;
+  }
+
+  .card-selection-active {
+    @apply aspect-square rounded-2xl border-4 border-[#10B981] ring-4 ring-[#10B981]/30 shadow-lg scale-105;
+    @apply transition-all duration-200;
+  }
+
+  /* Fact Badge - Mobile App Style */
+  .badge-fact {
+    @apply bg-[#0A3D7A] text-white font-bold uppercase px-6 py-2 rounded-full text-sm shadow-lg;
+  }
+
+  /* Elf Mascot Position */
+  .elf-mascot {
+    @apply absolute bottom-4 left-4 w-20 h-20 z-10;
   }
 
   /* Circular platform for character */
   .character-platform {
     background: radial-gradient(circle at center, rgba(0, 0, 0, 0.1) 0%, transparent 70%);
+  }
+
+  /* Answer Feedback States */
+  .answer-correct {
+    @apply border-4 border-[#10B981] rounded-3xl relative;
+  }
+
+  .answer-incorrect {
+    @apply border-4 border-[#EF4444] rounded-3xl relative;
+  }
+
+  /* Feedback Icon */
+  .feedback-icon {
+    @apply absolute -top-4 -right-4 w-12 h-12 rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-lg;
+  }
+
+  .feedback-icon-correct {
+    @apply feedback-icon bg-[#10B981];
+  }
+
+  .feedback-icon-incorrect {
+    @apply feedback-icon bg-[#EF4444];
   }
 
   /* ========================================

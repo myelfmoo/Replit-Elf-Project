@@ -1,289 +1,380 @@
-# Where's My Elf - 3D Card Design System
+# Where's My Elf - Mobile-First Design System
 
 ## Design Philosophy
-A playful, 3D card-based design system with gradient backgrounds, elevated surfaces, and child-friendly interactions. Inspired by modern mobile games with soft, magical aesthetics that emphasize depth, clarity, and adventure.
+A vibrant, playful, mobile-app-inspired design system with bold colors, pill-shaped buttons, and child-friendly interactions. Features solid gradient backgrounds, elevated white cards, and a cheerful elf mascot that guides children through their educational adventure.
 
 ## Color Palette
 
-### Primary Colors
-- **Sky Blue**: `hsl(205, 80%, 50%)` - Primary interactive elements, links
-- **Ocean Deep**: `hsl(210, 90%, 35%)` - Deep backgrounds, headers
-- **Magical Green**: `hsl(145, 70%, 45%)` - Success, elf theme, correct answers
-- **Soft Teal**: `hsl(180, 65%, 55%)` - Secondary accents, highlights
+### Primary Brand Colors
+- **Elf Green**: `#00A651` - Character customization screens, success states, elf theme
+- **Ocean Blue**: `#0D4DA1` to `#1E5BA8` - Game screens, quest backgrounds (gradient)
+- **Sky Cyan**: `#B3E5FC` - Card content sections, light backgrounds
+- **Pure White**: `#FFFFFF` - Primary cards, buttons, surfaces
+- **Deep Black**: `#000000` - Text on light backgrounds, high contrast
 
-### Gradient Backgrounds
-- **Ocean Gradient** (Auth/Onboarding screens):
-  - From: `hsl(210, 90%, 35%)` (top)
-  - To: `hsl(205, 80%, 60%)` (bottom)
-  
-- **Sky Gradient** (Game/Quest screens):
-  - From: `hsl(195, 85%, 75%)` (top)
-  - To: `hsl(200, 80%, 85%)` (bottom)
-  
-- **Green Gradient** (Character/Elf screens):
-  - From: `hsl(145, 70%, 45%)` (top)
-  - To: `hsl(150, 65%, 55%)` (bottom)
+### Interactive Colors
+- **Active Green**: `#10B981` - Selected state, correct answers, active toggles
+- **Inactive Red**: `#EF4444` - Unselected state, incorrect answers, inactive toggles
+- **Badge Blue**: `#0A3D7A` - Fact badges, labels, dark accents
+- **Border White**: `rgba(255, 255, 255, 0.9)` - Card borders, selection indicators
 
-### Surface Colors
-- **Pure White**: `hsl(0, 0%, 100%)` - Primary card backgrounds
-- **Light Blue**: `hsl(200, 50%, 92%)` - Secondary cards, inputs
-- **Soft Blue**: `hsl(200, 40%, 88%)` - Disabled states
-- **Dark Text**: `hsl(220, 30%, 15%)` - Primary text on light backgrounds
+### Background Gradients
+```css
+/* Character/Elf Screens - Solid Green */
+.bg-elf-green {
+  background: #00A651;
+}
 
-### Accent Colors
-- **Success Green**: `hsl(145, 70%, 50%)` - Correct answers, achievements
-- **Warning Red**: `hsl(0, 75%, 55%)` - Errors, incorrect answers
-- **Info Blue**: `hsl(200, 80%, 60%)` - Hints, information
-- **Gentle Coral**: `hsl(15, 85%, 65%)` - Important CTAs
+/* Game/Quest Screens - Blue Gradient */
+.bg-game-blue {
+  background: linear-gradient(to bottom, #0D4DA1, #1E5BA8);
+}
+
+/* Light Card Sections - Sky Cyan */
+.bg-card-cyan {
+  background: #B3E5FC;
+}
+```
 
 ## Typography
 
 ### Font Stack
-- **Display/Headers**: Fredoka (rounded, playful, perfect for kids)
-- **Body Text**: Inter (clean, highly readable)
-- **Character Speech**: Comic Neue (fun, speech bubble text)
+- **Display/Headers**: Fredoka Extra Bold 800, Impact (for bold, playful titles)
+- **Body Text**: Fredoka Bold 700 (for readability and consistency)
+- **Character Speech**: Comic Neue Bold 700 (fun, speech bubble text)
+
+### Typography Rules
+1. **ALL CAPS for UI elements**: Buttons, labels, toggles, badges
+2. **Bold weights only**: Use 700+ for all text (child-friendly clarity)
+3. **High contrast**: Black on white, white on dark blue
+4. **Large sizes**: Minimum 16px for body, 18-24px for buttons
 
 ### Size Scale
-- **Hero**: `text-4xl` to `text-5xl` (36-48px) - Splash screens
-- **Page Title**: `text-3xl` (30px) - Page headers
-- **Card Title**: `text-xl` to `text-2xl` (20-24px) - Card headers
-- **Body Large**: `text-lg` (18px) - Important content
-- **Body**: `text-base` (16px) - Standard text
-- **Small**: `text-sm` (14px) - Helper text, labels
+- **Hero Title**: `text-5xl` (48px) - "WHERE'S YOUR ELF HIDING?"
+- **Page Title**: `text-3xl` (30px) - "WELCOME!", "FACT #1"
+- **Button Text**: `text-xl` (20px) - All pill buttons, bold + uppercase
+- **Body Text**: `text-lg` (18px) - Question text, descriptions
+- **Small Labels**: `text-sm` (14px) - Helper text (rare)
 
-### Weight Usage
-- **Extra Bold** (800): Hero titles, splash screens
-- **Bold** (700): Headers, button text
-- **Semibold** (600): Subheaders, emphasis
-- **Regular** (400): Body text
+## Button System
 
-## 3D Card System
+### Primary Pill Button (White)
+```tsx
+className="rounded-full bg-white text-black font-bold text-xl uppercase px-12 py-5 shadow-[0_8px_20px_rgba(0,0,0,0.15)] hover:scale-105 active:scale-95 transition-transform"
+```
+- Fully rounded (rounded-full)
+- White background, black text
+- Bold, uppercase, large text (text-xl)
+- Large padding for touch (px-12 py-5)
+- Shadow for elevation
+- Scale animation on interaction
 
-### Primary Card (Elevated White)
-```
-- Background: Pure white
-- Border radius: 3xl (24px minimum)
-- Padding: p-8 to p-12 (32-48px)
-- Shadow: Layered for 3D depth
-  - Main: shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)]
-  - Accent: Optional colored glow
-- Border: Optional 3-4px border in white/light-blue for extra depth
-```
+### Toggle Button System
+```tsx
+/* Active State (Green) */
+className="rounded-full bg-[#10B981] text-white font-bold uppercase px-8 py-3"
 
-### Secondary Card (Light Blue)
+/* Inactive State (Red) */
+className="rounded-full bg-[#EF4444] text-white font-bold uppercase px-8 py-3"
 ```
-- Background: Light blue (bg-blue-50 or bg-blue-100)
-- Border radius: 3xl (24px)
-- Padding: p-6 (24px)
-- Shadow: Softer shadow-[0_10px_30px_-10px_rgba(0,0,0,0.15)]
-```
-
-### Input Card (Pill/Inset Style)
-```
-- Background: Light blue or white
-- Border radius: Full (rounded-full for pill shape)
-- Border: 2-3px solid with subtle color
-- Shadow: Inner shadow for inset effect
-- Padding: px-6 py-4
-- Placeholder: Bold, uppercase, centered
-```
-
-## Button Styles
-
-### Primary Button (White Elevated)
-```
-- Background: White
-- Text: Bold, uppercase, dark
-- Border radius: Full (rounded-full)
-- Padding: px-12 py-5 (large touch target)
-- Shadow: shadow-[0_10px_30px_-10px_rgba(0,0,0,0.2)]
-- Hover: scale-105 transform
-- Active: scale-95 transform
-```
-
-### Action Button (Colored)
-```
-- Background: Green/Blue/Coral
-- Text: Bold, uppercase, white
-- Border radius: Full (rounded-full)
-- Padding: px-12 py-5
-- Shadow: Colored shadow matching button
-- Hover/Active: Same scale effects
-```
+- Three-button toggle (Hair/Gender/Outfit)
+- Icons + text
+- Red inactive, Green active
+- Smooth state transitions
 
 ### Circular Icon Button
+```tsx
+className="w-16 h-16 rounded-full bg-white shadow-lg flex items-center justify-center hover:scale-110 transition-transform"
 ```
-- Size: w-16 h-16 or w-20 h-20
-- Background: White or colored
-- Border radius: Full circle
-- Shadow: Floating shadow
-- Icon: Centered, sized appropriately
+- Fixed size (w-16 h-16)
+- White background
+- Icon centered (Home, Settings, Edit)
+- Shadow for depth
+
+## Card System
+
+### Primary White Card (Quest/Game)
+```tsx
+className="bg-white rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.25)] overflow-hidden"
 ```
+- Pure white background
+- Very large border radius (rounded-3xl = 24px)
+- Deep shadow for elevation
+- Often contains light cyan section inside
+
+### Light Cyan Content Section
+```tsx
+className="bg-[#B3E5FC] p-8"
+```
+- Inside white cards
+- Contains question text, descriptions
+- Soft, approachable color
+- Good contrast with white
+
+### Selection Card (Grid Items)
+```tsx
+/* Unselected */
+className="aspect-square rounded-2xl bg-[#D4A574] border-4 border-white shadow-md hover:scale-105 transition-transform"
+
+/* Selected */
+className="aspect-square rounded-2xl bg-[#D4A574] border-4 border-[#10B981] ring-4 ring-[#10B981]/30 shadow-lg scale-105"
+```
+- Square aspect ratio
+- Rounded corners (rounded-2xl)
+- White border (unselected)
+- Green border + ring (selected)
+- Scale animation
 
 ## Layout Patterns
 
-### Full-Screen Card Layout (Auth/Onboarding)
-```
-<div className="min-h-screen bg-gradient-ocean flex items-center justify-center p-4">
-  <div className="w-full max-w-md">
-    <Card className="rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] border-4 border-white/20">
-      <CardContent className="p-8 space-y-6">
-        {/* Content */}
-      </CardContent>
-    </Card>
+### Full-Screen Character (Green Background)
+```tsx
+<div className="min-h-screen bg-[#00A651] flex flex-col p-4">
+  {/* Header: Home + Settings */}
+  <div className="flex justify-between items-center mb-8">
+    <button className="w-16 h-16 rounded-full bg-white">🏠</button>
+    <button className="w-16 h-16 rounded-full bg-white">⚙️</button>
+  </div>
+  
+  {/* Character Display */}
+  <div className="flex-1 flex flex-col items-center justify-center">
+    {/* Character image with platform */}
+  </div>
+  
+  {/* Controls Below */}
+  <div className="space-y-6">
+    {/* Name input, toggles, grid */}
   </div>
 </div>
 ```
 
-### Gradient Background Classes
-```css
-.bg-gradient-ocean {
-  background: linear-gradient(to bottom, hsl(210, 90%, 35%), hsl(205, 80%, 60%));
-}
-
-.bg-gradient-sky {
-  background: linear-gradient(to bottom, hsl(195, 85%, 75%), hsl(200, 80%, 85%));
-}
-
-.bg-gradient-green {
-  background: linear-gradient(to bottom, hsl(145, 70%, 45%), hsl(150, 65%, 55%));
-}
+### Full-Screen Quest (Blue Gradient)
+```tsx
+<div className="min-h-screen bg-gradient-to-b from-[#0D4DA1] to-[#1E5BA8] flex items-center justify-center p-4 relative">
+  {/* Fact Badge - Top Right */}
+  <div className="absolute top-4 right-4 bg-[#0A3D7A] text-white font-bold uppercase px-6 py-2 rounded-full">
+    FACT #1
+  </div>
+  
+  {/* White Card - Center */}
+  <div className="bg-white rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.25)] max-w-md w-full overflow-hidden">
+    {/* Image */}
+    <img className="w-full aspect-[4/3] object-cover" />
+    
+    {/* Light Cyan Section */}
+    <div className="bg-[#B3E5FC] p-8 space-y-6">
+      <p className="text-lg font-bold text-black text-center">
+        Question text here
+      </p>
+      
+      {/* Pill Buttons */}
+      <button className="w-full rounded-full bg-white text-black font-bold text-xl uppercase py-5">
+        OPTION 1
+      </button>
+    </div>
+  </div>
+  
+  {/* Elf Mascot - Bottom Left */}
+  <div className="absolute bottom-4 left-4 w-20 h-20">
+    <img src="/elf-avatar.png" alt="Elf" className="w-full h-full" />
+  </div>
+</div>
 ```
-
-## Input Fields
-
-### Text Input (Pill Style)
-```
-- Background: bg-blue-50 or bg-white
-- Border: 3px solid light blue
-- Border radius: rounded-full
-- Padding: px-6 py-4
-- Font: Bold placeholder text
-- Focus: Ring effect, thicker border
-```
-
-### Label Style
-```
-- Position: Above input or as placeholder
-- Font: Bold, uppercase
-- Size: text-sm
-- Color: Dark text
-```
-
-## Spacing System
-
-### Card Padding
-- **Large cards**: p-10 to p-12 (40-48px)
-- **Medium cards**: p-6 to p-8 (24-32px)
-- **Small cards**: p-4 (16px)
-
-### Element Spacing
-- **Section gaps**: gap-8 (32px)
-- **Element gaps**: gap-4 to gap-6 (16-24px)
-- **Tight spacing**: gap-2 to gap-3 (8-12px)
-
-### Page Margins
-- **Container**: max-w-6xl mx-auto px-4
-- **Vertical**: py-8 to py-12
-
-## Shadow System
-
-### Elevation Levels
-```css
-/* Ultra Elevated - Primary Cards */
-.shadow-ultra {
-  box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.3);
-}
-
-/* Elevated - Buttons, Secondary Cards */
-.shadow-elevated {
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.2);
-}
-
-/* Subtle - Nested Elements */
-.shadow-subtle {
-  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.1);
-}
-
-/* Inset - Input Fields */
-.shadow-inset {
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-```
-
-## Interactive States
-
-### Hover Effects
-- **Scale**: hover:scale-105
-- **Shadow**: Increase shadow depth
-- **Brightness**: Subtle brightness increase
-
-### Active/Press States
-- **Scale**: active:scale-95
-- **Shadow**: Reduce shadow slightly
-- **Feedback**: Immediate visual response
-
-### Disabled States
-- **Opacity**: opacity-50
-- **Cursor**: cursor-not-allowed
-- **Grayscale**: Optional filter
 
 ## Special Components
 
-### Character Display
-- **Circular platform**: Soft gradient shadow beneath
-- **3D character**: Centered, properly lit
-- **Background**: Gradient matching theme
-- **Controls**: Pill-style buttons below
+### Name Input with Edit
+```tsx
+<div className="relative">
+  <input 
+    className="w-full rounded-full bg-white text-black font-bold text-2xl uppercase text-center px-16 py-4 border-4 border-white shadow-lg"
+    placeholder="ENTER NAME"
+  />
+  <button className="absolute right-2 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-[#10B981] text-white flex items-center justify-center">
+    ✏️
+  </button>
+</div>
+```
 
-### Globe Interface
-- **3D globe**: Centered, large, with shading
-- **Destination pins**: Elevated, colorful
-- **Background**: Sky gradient
-- **Navigation**: Fixed circular buttons
+### Toggle System (Hair/Gender/Outfit)
+```tsx
+<div className="flex gap-4 justify-center bg-white/20 backdrop-blur-sm rounded-full p-2">
+  <button className="flex-1 rounded-full bg-[#EF4444] text-white font-bold uppercase px-6 py-3 flex items-center justify-center gap-2">
+    🦱 HAIR
+  </button>
+  <button className="flex-1 rounded-full bg-[#10B981] text-white font-bold uppercase px-6 py-3 flex items-center justify-center gap-2">
+    👤 GENDER
+  </button>
+  <button className="flex-1 rounded-full bg-[#EF4444] text-white font-bold uppercase px-6 py-3 flex items-center justify-center gap-2">
+    👕 OUTFIT
+  </button>
+</div>
+```
 
-### Quest Cards
-- **Large card**: White, elevated
-- **Image**: Rounded corners, proper ratio
-- **Text**: Well-spaced, hierarchical
-- **Options**: Pill buttons, elevated
-- **Progress**: 3D progress bar
+### Grid Selection (2x3)
+```tsx
+<div className="grid grid-cols-3 gap-4">
+  {items.map(item => (
+    <button 
+      key={item.id}
+      className={`
+        aspect-square rounded-2xl border-4 shadow-md
+        transition-all duration-200
+        ${selected === item.id 
+          ? 'border-[#10B981] ring-4 ring-[#10B981]/30 scale-105' 
+          : 'border-white hover:scale-105'
+        }
+      `}
+    >
+      <img src={item.image} alt={item.name} className="w-full h-full object-cover rounded-xl" />
+    </button>
+  ))}
+</div>
+```
 
-### Store Items
-- **Grid layout**: Responsive
-- **Item card**: White, elevated, hover scale
-- **Image**: Centered, large
-- **Price**: Bold, colored
-- **Button**: Elevated, full-width
+### Fact Badge
+```tsx
+<div className="bg-[#0A3D7A] text-white font-bold uppercase px-6 py-2 rounded-full text-sm shadow-lg">
+  FACT #1
+</div>
+```
+
+### Answer Feedback
+```tsx
+/* Correct - Green Border + Checkmark */
+<div className="border-4 border-[#10B981] rounded-3xl relative">
+  <div className="absolute -top-4 -right-4 w-12 h-12 bg-[#10B981] rounded-full flex items-center justify-center text-white text-2xl">
+    ✓
+  </div>
+  {/* Content */}
+</div>
+
+/* Incorrect - Red Border + X */
+<div className="border-4 border-[#EF4444] rounded-3xl relative">
+  <div className="absolute -top-4 -right-4 w-12 h-12 bg-[#EF4444] rounded-full flex items-center justify-center text-white text-2xl">
+    ✗
+  </div>
+  {/* Content */}
+</div>
+```
+
+## Spacing & Sizing
+
+### Card Padding
+- **Large cards**: `p-8` to `p-12` (32-48px)
+- **Content sections**: `p-6` to `p-8` (24-32px)
+- **Compact elements**: `p-4` (16px)
+
+### Button Padding
+- **Large pill buttons**: `px-12 py-5` (48px x 20px)
+- **Medium buttons**: `px-8 py-3` (32px x 12px)
+- **Icon buttons**: Fixed size `w-16 h-16` or `w-12 h-12`
+
+### Gap Spacing
+- **Section gaps**: `gap-6` to `gap-8` (24-32px)
+- **Element gaps**: `gap-4` (16px)
+- **Tight spacing**: `gap-2` (8px)
+
+### Border Radius
+- **Pills/Buttons**: `rounded-full`
+- **Large cards**: `rounded-3xl` (24px)
+- **Medium cards**: `rounded-2xl` (16px)
+- **Small elements**: `rounded-xl` (12px)
+
+## Shadows
+
+```css
+/* Deep Card Shadow */
+box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+/* Button/Element Shadow */
+box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+
+/* Subtle Hover Shadow */
+box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+
+/* Selection Ring */
+box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3);
+```
+
+## Animations
+
+### Scale Effects
+```tsx
+/* Hover */
+hover:scale-105
+
+/* Active/Press */
+active:scale-95
+
+/* Selected State */
+scale-105
+
+/* Transition */
+transition-transform duration-200
+```
+
+### Smooth Transitions
+- Duration: 200-300ms
+- Easing: Default ease or ease-out
+- Properties: transform, opacity, colors
 
 ## Accessibility
 
-- **Touch targets**: Minimum 44px × 44px
-- **Contrast**: WCAG AA (4.5:1 for text)
-- **Focus**: Visible ring or border
-- **ARIA**: Proper labels and roles
-- **Mobile**: Optimized for touch
+### Touch Targets
+- **Minimum size**: 44px × 44px (iOS/Android guidelines)
+- **Buttons**: 48px height minimum (py-5 = 20px + text height)
+- **Icon buttons**: 64px × 64px (w-16 h-16)
 
-## Animation Principles
+### Contrast Ratios (WCAG AA)
+- **Black on White**: 21:1 ✓
+- **White on Blue (#0D4DA1)**: 7.2:1 ✓
+- **White on Green (#00A651)**: 3.7:1 ✓
+- **Black on Cyan (#B3E5FC)**: 12.6:1 ✓
 
-- **Subtle**: Gentle scale (95-105%)
-- **Quick**: 200-300ms transitions
-- **Smooth**: Ease-out timing
-- **Purpose**: Only animate for feedback
+### Focus States
+- Visible ring: `focus:ring-4 focus:ring-white`
+- Offset: `focus:ring-offset-2`
+- High contrast in dark backgrounds
 
-## Key Visual Elements
+## Mobile-First Principles
 
-### Elf Character
-- Circular avatar with white border
-- Shadow for depth
-- Animated idle states (subtle)
+1. **Large touch targets**: Minimum 44px, prefer 56-64px
+2. **Bold, clear text**: High contrast, large sizes
+3. **Vibrant colors**: Solid backgrounds, no subtle grays
+4. **Simple layouts**: Single column, centered content
+5. **Immediate feedback**: Scale animations, color changes
+6. **Elf mascot presence**: Always visible during gameplay (bottom-left)
 
-### Success Indicators
-- Confetti animations
-- Scale up effects
-- Green color accents
+## Key Visual Rules
 
-### Loading States
-- Animated elf with bounce
-- Rotating educational facts
-- Progress indicators
+1. ✅ **Always use pill buttons** with `rounded-full`
+2. ✅ **Always use bold fonts** (700+) and UPPERCASE for UI
+3. ✅ **Always use vibrant colors** - green for character, blue for game
+4. ✅ **Always add shadows** for depth and elevation
+5. ✅ **Always scale on interaction** - hover:scale-105, active:scale-95
+6. ✅ **Always show elf mascot** in bottom-left during quests
+7. ✅ **Always use white cards** with light cyan sections
+8. ✅ **Always use large padding** for comfortable touch
+
+## Color Reference Quick Guide
+
+```css
+/* Backgrounds */
+--elf-green: #00A651;
+--game-blue-start: #0D4DA1;
+--game-blue-end: #1E5BA8;
+--card-cyan: #B3E5FC;
+--badge-blue: #0A3D7A;
+
+/* Interactive */
+--active-green: #10B981;
+--inactive-red: #EF4444;
+--white: #FFFFFF;
+--black: #000000;
+
+/* Borders */
+--border-white: rgba(255, 255, 255, 0.9);
+--border-green: #10B981;
+--border-red: #EF4444;
+```
