@@ -546,9 +546,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Normalize answers for case-insensitive comparison on text-based questions
       let isCorrect = false;
-      if (question.questionType === 'word_scramble' || question.questionType === 'fill_in_blank') {
+      if (question.questionType === 'word_scramble' || question.questionType === 'fill_in_blank' || question.questionType === 'cryptogram') {
         // Case-insensitive comparison for text input questions
         isCorrect = answer.trim().toUpperCase() === question.correctAnswer.trim().toUpperCase();
+      } else if (question.questionType === 'match' || question.questionType === 'matching') {
+        // For matching questions, answer is JSON array of pairs: [{left: "A", right: "1"}, ...]
+        try {
+          const userPairs = JSON.parse(answer);
+          const correctPairs = question.matchingPairs || [];
+          
+          // Check if all pairs match (order doesn't matter)
+          isCorrect = correctPairs.length > 0 && 
+            userPairs.length === correctPairs.length &&
+            userPairs.every((userPair: {left: string, right: string}) => 
+              correctPairs.some(correctPair => 
+                correctPair.left === userPair.left && correctPair.right === userPair.right
+              )
+            );
+        } catch (e) {
+          isCorrect = false;
+        }
       } else {
         // Exact match for other question types (multiple choice, true/false, etc.)
         isCorrect = answer === question.correctAnswer;

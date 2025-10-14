@@ -105,7 +105,9 @@ export default function Quest() {
       'fill_in_blank': { icon: '✏️', label: 'Fill in the Blank' },
       'true_false': { icon: '✓✗', label: 'True or False' },
       'word_scramble': { icon: '🔤', label: 'Word Scramble' },
+      'cryptogram': { icon: '🔐', label: 'Decode the Word' },
       'matching': { icon: '🔗', label: 'Match the Pairs' },
+      'match': { icon: '🎯', label: 'Match the Items' },
       'ordering': { icon: '🔢', label: 'Put in Order' },
       'multiple_choice': { icon: '🤔', label: 'Multiple Choice' }
     };
@@ -334,13 +336,13 @@ export default function Quest() {
     let answer = selectedAnswer;
 
     // Handle different question types
-    if (currentQuestion.questionType === 'fill_in_blank' || currentQuestion.questionType === 'word_scramble') {
+    if (currentQuestion.questionType === 'fill_in_blank' || currentQuestion.questionType === 'word_scramble' || currentQuestion.questionType === 'cryptogram') {
       answer = textAnswer.trim();
       if (!answer) return;
-    } else if (currentQuestion.questionType === 'matching') {
-      // Convert matched pairs to pipe-delimited format: "left-right|left-right"
+    } else if (currentQuestion.questionType === 'matching' || currentQuestion.questionType === 'match') {
+      // Convert matched pairs to JSON format for backend validation
       if (matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0)) return;
-      answer = matchedPairs.map(p => `${p.left}-${p.right}`).join("|");
+      answer = JSON.stringify(matchedPairs);
     } else if (currentQuestion.questionType === 'ordering') {
       // Convert ordered items to comma-separated format: "item1,item2,item3"
       if (orderedItems.length === 0) return;
@@ -639,8 +641,109 @@ export default function Quest() {
               </div>
             )}
 
+            {/* 3b. Cryptogram - Show letters in pill badges + Text Input */}
+            {currentQuestion.questionType === 'cryptogram' && (
+              <div className="space-y-6">
+                <div className="bg-purple-50 p-6 rounded-2xl">
+                  <p className="text-sm text-gray-600 mb-4 text-center">Unscramble these letters:</p>
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    {(currentQuestion.options?.[0] || '').split(',').map((letter, index) => (
+                      <Badge key={index} className="text-lg px-4 py-2 bg-purple-500 text-white font-bold">
+                        {letter.trim()}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+                <Input
+                  type="text"
+                  value={textAnswer}
+                  onChange={(e) => setTextAnswer(e.target.value)}
+                  placeholder="Type your answer..."
+                  className="text-lg h-14 text-center"
+                  data-testid="input-cryptogram"
+                  disabled={submitAnswerMutation.isPending}
+                />
+              </div>
+            )}
+
             {/* 4. Matching - Click to Match Pairs */}
             {currentQuestion.questionType === 'matching' && currentQuestion.matchingPairs && (
+              <div className="space-y-4">
+                <p className="text-sm text-gray-600 text-center mb-4">Click items to match them together</p>
+                <div className="grid grid-cols-2 gap-6">
+                  {/* Left Column */}
+                  <div className="space-y-3">
+                    <p className="text-xs font-semibold text-gray-500 text-center mb-2">Match From</p>
+                    {currentQuestion.matchingPairs.map((pair, index) => {
+                      const isMatched = matchedPairs.some(mp => mp.left === pair.left);
+                      const isSelected = selectedLeftItem === pair.left;
+                      return (
+                        <button
+                          key={index}
+                          onClick={() => {
+                            if (isMatched) return;
+                            setSelectedLeftItem(isSelected ? null : pair.left);
+                          }}
+                          disabled={isMatched || submitAnswerMutation.isPending}
+                          className={`w-full p-4 rounded-xl transition-all text-left ${
+                            isMatched ? 'bg-green-100 text-green-700 cursor-not-allowed' :
+                            isSelected ? 'bg-blue-500 text-white shadow-elevated scale-105' :
+                            'bg-gray-50 hover:bg-gray-100 text-gray-900'
+                          }`}
+                          data-testid={`button-match-left-${index}`}
+                        >
+                          <span className="font-semibold">{pair.left}</span>
+                          {isMatched && <span className="ml-2">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Right Column */}
+                  <div className="space-y-3">
+                    <p className="text-xs font-semibold text-gray-500 text-center mb-2">Match To</p>
+                    {currentQuestion.matchingPairs.map((pair, index) => {
+                      const isMatched = matchedPairs.some(mp => mp.right === pair.right);
+                      return (
+                        <button
+                          key={index}
+                          onClick={() => {
+                            if (!selectedLeftItem || isMatched) return;
+                            setMatchedPairs([...matchedPairs, { left: selectedLeftItem, right: pair.right }]);
+                            setSelectedLeftItem(null);
+                          }}
+                          disabled={!selectedLeftItem || isMatched || submitAnswerMutation.isPending}
+                          className={`w-full p-4 rounded-xl transition-all text-left ${
+                            isMatched ? 'bg-green-100 text-green-700 cursor-not-allowed' :
+                            selectedLeftItem && !isMatched ? 'bg-purple-50 hover:bg-purple-100 text-purple-900' :
+                            'bg-gray-100 text-gray-400 cursor-not-allowed'
+                          }`}
+                          data-testid={`button-match-right-${index}`}
+                        >
+                          <span className="font-semibold">{pair.right}</span>
+                          {isMatched && <span className="ml-2">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                {matchedPairs.length > 0 && (
+                  <button
+                    onClick={() => {
+                      setMatchedPairs([]);
+                      setSelectedLeftItem(null);
+                    }}
+                    className="btn-pill-white text-sm mt-4 mx-auto block"
+                    data-testid="button-reset-matches"
+                  >
+                    Reset Matches
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* 4b. Match - Click to Match Items */}
+            {currentQuestion.questionType === 'match' && currentQuestion.matchingPairs && (
               <div className="space-y-4">
                 <p className="text-sm text-gray-600 text-center mb-4">Click items to match them together</p>
                 <div className="grid grid-cols-2 gap-6">
@@ -860,7 +963,9 @@ export default function Quest() {
                 submitAnswerMutation.isPending ||
                 (currentQuestion.questionType === 'fill_in_blank' && !textAnswer.trim()) ||
                 (currentQuestion.questionType === 'word_scramble' && !textAnswer.trim()) ||
+                (currentQuestion.questionType === 'cryptogram' && !textAnswer.trim()) ||
                 (currentQuestion.questionType === 'matching' && matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0)) ||
+                (currentQuestion.questionType === 'match' && matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0)) ||
                 (currentQuestion.questionType === 'ordering' && orderedItems.length === 0) ||
                 ((currentQuestion.questionType === 'multiple_choice' || currentQuestion.questionType === 'flag_recognition' || currentQuestion.questionType === 'true_false') && !selectedAnswer)
               }

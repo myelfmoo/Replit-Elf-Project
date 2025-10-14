@@ -8,6 +8,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { getStarterOutfits, getElfImage } from "@/lib/outfits";
+import { getSkinColorByTone, getGenderByValue, getOutfitByName } from "@shared/customization-data";
 
 const GENDER_OPTIONS = [
   { id: 'male', label: 'Boy', iconColor: 'text-blue-600', bgColor: 'bg-blue-100', accentColor: 'bg-blue-500' },
@@ -16,11 +17,12 @@ const GENDER_OPTIONS = [
 ];
 
 const SKIN_TONES = [
-  { id: 'tone1', color: '#FFDFC4', label: 'Light', ring: 'ring-orange-200' },
-  { id: 'tone2', color: '#F0C896', label: 'Medium Light', ring: 'ring-orange-300' },
-  { id: 'tone3', color: '#D9A066', label: 'Medium', ring: 'ring-orange-400' },
-  { id: 'tone4', color: '#A67C52', label: 'Medium Dark', ring: 'ring-orange-600' },
-  { id: 'tone5', color: '#5C4033', label: 'Dark', ring: 'ring-orange-800' },
+  { id: 'tone1', color: '#F7D0B1', label: 'Light', ring: 'ring-orange-200', uuid: 'a72f6c98-4d8b-4f7e-b672-65c728f6e312' },
+  { id: 'tone2', color: '#E9B58F', label: 'Medium Light', ring: 'ring-orange-300', uuid: 'c72b5a98-3f8b-5d7c-a672-84c928e6d782' },
+  { id: 'tone3', color: '#D19F7C', label: 'Medium', ring: 'ring-orange-400', uuid: 'f64b48a2-3d7a-5d7c-c672-95b938e7f642' },
+  { id: 'tone4', color: '#BB7751', label: 'Medium Dark', ring: 'ring-orange-600', uuid: 'b57c47b2-3c7b-4f7e-d672-72c728e4b903' },
+  { id: 'tone5', color: '#A65F2C', label: 'Dark', ring: 'ring-orange-700', uuid: 'a47c48b2-4d7b-3f7e-a762-61c728f5a921' },
+  { id: 'tone6', color: '#3B1F1B', label: 'Very Dark', ring: 'ring-orange-900', uuid: 'c47d48f2-3d7b-4f8e-c672-92b729f8e312' },
 ];
 
 const AGE_GROUPS = [
@@ -59,12 +61,20 @@ export default function CharacterCreate() {
 
   const createCharacterMutation = useMutation({
     mutationFn: async () => {
+      // Get UUIDs from customization data
+      const skinColorData = getSkinColorByTone(skinTone);
+      const genderData = getGenderByValue(gender);
+      const outfitData = getOutfitByName(outfit);
+      
       const response = await apiRequest("POST", "/api/characters", {
         name,
         gender,
         skinTone,
         currentOutfit: outfit,
         ageGroup,
+        skinToneUuid: skinColorData?.uuid,
+        genderUuid: genderData?.uuid,
+        outfitUuid: outfitData?.uuid,
       });
       return response;
     },

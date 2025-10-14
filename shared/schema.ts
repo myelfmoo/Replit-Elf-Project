@@ -39,9 +39,14 @@ export const characters = pgTable("characters", {
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   gender: text("gender").notNull(), // 'male', 'female', 'neutral'
-  skinTone: text("skin_tone").notNull(), // 'tone1', 'tone2', 'tone3', 'tone4', 'tone5'
+  skinTone: text("skin_tone").notNull(), // 'tone1', 'tone2', 'tone3', 'tone4', 'tone5', 'tone6'
   baseAvatarKey: text("base_avatar_key").notNull().default('neutral-tone3'), // {gender}-{skinTone} for layered outfit system
   currentOutfit: text("current_outfit").notNull().default('default1'), // outfit id
+  skinToneUuid: varchar("skin_tone_uuid"), // UUID from mobile app customization data
+  genderUuid: varchar("gender_uuid"), // UUID from mobile app customization data  
+  outfitUuid: varchar("outfit_uuid"), // UUID from mobile app customization data
+  hairUuid: varchar("hair_uuid"), // UUID from mobile app customization data (future expansion)
+  ageGroup: text("age_group"), // For age-appropriate content: '5-6', '7-8', '9-10', '11-12', '12-13'
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -66,12 +71,13 @@ export const questions = pgTable("questions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   destinationId: varchar("destination_id").notNull().references(() => destinations.id, { onDelete: "cascade" }),
   questionText: text("question_text").notNull(),
-  questionType: text("question_type").notNull(), // 'multiple_choice', 'fill_in_blank', 'true_false', 'matching', 'ordering', 'word_scramble', 'picture_choice', 'image_id', 'flag_recognition'
+  questionType: text("question_type").notNull(), // 'multiple_choice', 'fill_in_blank', 'true_false', 'matching', 'ordering', 'word_scramble', 'picture_choice', 'image_id', 'flag_recognition', 'cryptogram', 'match'
   mediaPath: text("media_path"), // Path to image or video
   correctAnswer: text("correct_answer").notNull(),
   options: json("options").$type<string[]>(), // Array of answer options (optional for some types)
-  matchingPairs: json("matching_pairs").$type<{left: string, right: string}[]>(), // For matching questions
+  matchingPairs: json("matching_pairs").$type<{left: string, right: string}[]>(), // For matching/match questions
   orderItems: json("order_items").$type<string[]>(), // For ordering questions
+  cryptogramLetters: text("cryptogram_letters"), // Scrambled letters for cryptogram questions (e.g., "s,m,i,w,g,n,i,m")
   hintText: text("hint_text"), // Optional hint for the question
   stepOrder: integer("step_order").notNull(), // Order within the destination (1-30)
   ageGroup: text("age_group").notNull(), // '5-6', '7-8', '9-10', '11-12', '12-13'
@@ -174,8 +180,13 @@ export const insertCharacterSchema = createInsertSchema(characters).omit({
 }).extend({
   name: z.string().min(1).max(50),
   gender: z.enum(['male', 'female', 'neutral']),
-  skinTone: z.enum(['tone1', 'tone2', 'tone3', 'tone4', 'tone5']),
+  skinTone: z.enum(['tone1', 'tone2', 'tone3', 'tone4', 'tone5', 'tone6']),
   currentOutfit: z.string(),
+  skinToneUuid: z.string().uuid().optional(),
+  genderUuid: z.string().uuid().optional(),
+  outfitUuid: z.string().uuid().optional(),
+  hairUuid: z.string().uuid().optional(),
+  ageGroup: z.enum(['5-6', '7-8', '9-10', '11-12', '12-13']).optional(),
 });
 
 export const insertDestinationSchema = createInsertSchema(destinations).omit({
