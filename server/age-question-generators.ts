@@ -113,6 +113,14 @@ export async function generateAgeAppropriateQuestion(
         return await generateScienceQuestion(ageGroup);
       case 'history':
         return await generateHistoryQuestion(ageGroup);
+      case 'culture_food_music':
+        return await generateCultureFoodMusicQuestion(ageGroup, destinationData);
+      case 'language':
+        return await generateLanguageQuestion(ageGroup, destinationData);
+      case 'toys':
+        return await generateToysQuestion(ageGroup);
+      case 'kids_hobbies':
+        return await generateKidsHobbiesQuestion(ageGroup);
       default:
         return await generateMathQuestion(ageGroup);
     }
@@ -1520,9 +1528,307 @@ function generateFallbackQuestion(ageGroup: AgeGroup, topic: QuestionTopic): Age
       ageGroup,
       difficulty: 'easy',
     },
+    culture_food_music: {
+      questionText: 'What does music make you want to do?',
+      options: ['Dance', 'Sleep', 'Study', 'Eat'],
+      correctAnswer: 'Dance',
+      hintText: 'Music makes us move!',
+      topic: 'culture_food_music',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    toys: {
+      questionText: 'What are toys for?',
+      options: ['Playing and having fun', 'Eating', 'Working', 'Sleeping'],
+      correctAnswer: 'Playing and having fun',
+      hintText: 'Toys make playtime fun!',
+      topic: 'toys',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    kids_hobbies: {
+      questionText: 'What is a hobby?',
+      options: ['Something you enjoy doing', 'A chore', 'Homework', 'Sleeping'],
+      correctAnswer: 'Something you enjoy doing',
+      hintText: 'Hobbies are fun activities!',
+      topic: 'kids_hobbies',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    flag: {
+      questionText: 'What is a flag?',
+      options: ['A symbol of a country', 'A toy', 'A food', 'A sport'],
+      correctAnswer: 'A symbol of a country',
+      hintText: 'Every country has a special flag!',
+      topic: 'flag',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    video_intro: {
+      questionText: 'Are you ready to learn?',
+      options: ['Yes', 'No'],
+      correctAnswer: 'Yes',
+      hintText: 'Let\'s start our adventure!',
+      topic: 'video_intro',
+      ageGroup,
+      difficulty: 'easy',
+    },
+    video_outro: {
+      questionText: 'Did you have fun learning?',
+      options: ['Yes', 'No'],
+      correctAnswer: 'Yes',
+      hintText: 'Great job exploring!',
+      topic: 'video_outro',
+      ageGroup,
+      difficulty: 'easy',
+    },
   };
   
   return simpleQuestions[topic];
+}
+
+/**
+ * CULTURE/FOOD/MUSIC QUESTIONS - Age-appropriate puzzles
+ */
+async function generateCultureFoodMusicQuestion(ageGroup: AgeGroup, destinationData?: Destination): Promise<AgeAppropriateQuestion> {
+  const difficulty = getDifficultyForAge(ageGroup);
+  
+  const culturalElements = destinationData ? {
+    food: 'traditional food',
+    music: 'traditional music',
+    dance: 'traditional dance',
+    greeting: destinationData.greeting || 'Hello'
+  } : {
+    food: 'special food',
+    music: 'music',
+    dance: 'dance',
+    greeting: 'Hello'
+  };
+
+  switch (ageGroup) {
+    case '5-6':
+      return {
+        questionText: `Which word describes happy music?`,
+        options: ['upbeat', 'slow', 'quiet', 'dark'],
+        correctAnswer: 'upbeat',
+        hintText: 'Think about music that makes you want to dance!',
+        topic: 'culture_food_music',
+        ageGroup: '5-6',
+        difficulty,
+      };
+    case '7-8':
+    case '9-10':
+      return {
+        questionText: `What do people often do when celebrating with music?`,
+        options: ['Dance', 'Sleep', 'Study', 'Work'],
+        correctAnswer: 'Dance',
+        hintText: 'Music and movement go together!',
+        topic: 'culture_food_music',
+        ageGroup,
+        difficulty,
+      };
+    case '11-12':
+    case '12-13':
+      if (destinationData) {
+        return {
+          questionText: `In ${destinationData.country}, people greet each other by saying "${culturalElements.greeting}". What does this show?`,
+          options: ['Cultural traditions', 'Nothing special', 'Unfriendliness', 'Confusion'],
+          correctAnswer: 'Cultural traditions',
+          hintText: 'Every culture has unique ways of greeting!',
+          topic: 'culture_food_music',
+          ageGroup,
+          difficulty,
+        };
+      }
+      return {
+        questionText: 'How does music reflect a culture?',
+        options: ['Through its unique rhythms and instruments', 'It doesn\'t', 'Only through volume', 'Only through speed'],
+        correctAnswer: 'Through its unique rhythms and instruments',
+        hintText: 'Different cultures create different sounds!',
+        topic: 'culture_food_music',
+        ageGroup,
+        difficulty,
+      };
+    default:
+      return generateFallbackQuestion(ageGroup, 'culture_food_music');
+  }
+}
+
+/**
+ * LANGUAGE QUESTIONS - Label/match for pronunciation practice
+ */
+async function generateLanguageQuestion(ageGroup: AgeGroup, destinationData?: Destination): Promise<AgeAppropriateQuestion> {
+  const difficulty = getDifficultyForAge(ageGroup);
+  
+  const greeting = destinationData?.greeting || 'Hello';
+  const country = destinationData?.country || 'this country';
+
+  switch (ageGroup) {
+    case '5-6':
+      return {
+        questionText: 'Which word is a greeting?',
+        options: ['Hello', 'Table', 'Jump', 'Blue'],
+        correctAnswer: 'Hello',
+        hintText: 'You say this when you meet someone!',
+        topic: 'language',
+        ageGroup: '5-6',
+        difficulty,
+      };
+    case '7-8':
+      if (destinationData) {
+        return {
+          questionText: `In ${country}, people say "${greeting}" to greet each other. Which English greeting is similar?`,
+          options: ['Hello', 'Goodbye', 'Thank you', 'Please'],
+          correctAnswer: 'Hello',
+          hintText: 'It\'s how people say hi!',
+          topic: 'language',
+          ageGroup: '7-8',
+          difficulty,
+        };
+      }
+      return {
+        questionText: 'What is a synonym for "big"?',
+        options: ['Large', 'Small', 'Tiny', 'Little'],
+        correctAnswer: 'Large',
+        hintText: 'It means the same thing!',
+        topic: 'language',
+        ageGroup: '7-8',
+        difficulty,
+      };
+    case '9-10':
+    case '11-12':
+    case '12-13':
+      const languagePairs = [
+        { left: 'Hello', right: 'Greeting' },
+        { left: 'Thank you', right: 'Gratitude' },
+        { left: 'Goodbye', right: 'Farewell' },
+        { left: 'Please', right: 'Request' }
+      ];
+      return generateMatchQuestion(
+        languagePairs,
+        'Match each word to its purpose',
+        'Think about when you use each phrase!',
+        ageGroup,
+        'language'
+      );
+    default:
+      return generateFallbackQuestion(ageGroup, 'language');
+  }
+}
+
+/**
+ * TOYS QUESTIONS - Age-appropriate puzzles
+ */
+async function generateToysQuestion(ageGroup: AgeGroup): Promise<AgeAppropriateQuestion> {
+  const difficulty = getDifficultyForAge(ageGroup);
+
+  switch (ageGroup) {
+    case '5-6':
+      return {
+        questionText: 'Which toy helps you learn to build?',
+        options: ['Blocks', 'Ball', 'Book', 'Crayon'],
+        correctAnswer: 'Blocks',
+        hintText: 'You can stack these to make towers!',
+        topic: 'toys',
+        ageGroup: '5-6',
+        difficulty,
+      };
+    case '7-8':
+      return {
+        questionText: 'What do puzzle toys help you practice?',
+        options: ['Problem-solving', 'Running', 'Singing', 'Drawing'],
+        correctAnswer: 'Problem-solving',
+        hintText: 'You have to figure out how pieces fit together!',
+        topic: 'toys',
+        ageGroup: '7-8',
+        difficulty,
+      };
+    case '9-10':
+      return {
+        questionText: 'Which toy is best for learning about science?',
+        options: ['Microscope kit', 'Stuffed animal', 'Jump rope', 'Coloring book'],
+        correctAnswer: 'Microscope kit',
+        hintText: 'This helps you look at tiny things closely!',
+        topic: 'toys',
+        ageGroup: '9-10',
+        difficulty,
+      };
+    case '11-12':
+    case '12-13':
+      return {
+        questionText: 'How do educational toys benefit learning?',
+        options: ['They make learning fun and interactive', 'They don\'t help', 'They only entertain', 'They replace schools'],
+        correctAnswer: 'They make learning fun and interactive',
+        hintText: 'Play and learning work together!',
+        topic: 'toys',
+        ageGroup,
+        difficulty,
+      };
+    default:
+      return generateFallbackQuestion(ageGroup, 'toys');
+  }
+}
+
+/**
+ * KIDS HOBBIES QUESTIONS - Age-appropriate puzzles
+ */
+async function generateKidsHobbiesQuestion(ageGroup: AgeGroup): Promise<AgeAppropriateQuestion> {
+  const difficulty = getDifficultyForAge(ageGroup);
+
+  switch (ageGroup) {
+    case '5-6':
+      return {
+        questionText: 'Which is a fun outdoor hobby?',
+        options: ['Playing in the park', 'Sleeping', 'Eating', 'Sitting'],
+        correctAnswer: 'Playing in the park',
+        hintText: 'You do this outside with friends!',
+        topic: 'kids_hobbies',
+        ageGroup: '5-6',
+        difficulty,
+      };
+    case '7-8':
+      return {
+        questionText: 'What hobby helps you stay active and healthy?',
+        options: ['Sports', 'Watching TV', 'Sleeping', 'Eating'],
+        correctAnswer: 'Sports',
+        hintText: 'These activities make you move and exercise!',
+        topic: 'kids_hobbies',
+        ageGroup: '7-8',
+        difficulty,
+      };
+    case '9-10':
+      return {
+        questionText: 'Which hobby develops creativity?',
+        options: ['Drawing and painting', 'Just watching TV', 'Only sleeping', 'Doing nothing'],
+        correctAnswer: 'Drawing and painting',
+        hintText: 'These let you express your imagination!',
+        topic: 'kids_hobbies',
+        ageGroup: '9-10',
+        difficulty,
+      };
+    case '11-12':
+      return {
+        questionText: 'Why are hobbies important for kids?',
+        options: ['They help develop skills and interests', 'They waste time', 'They are only for fun', 'They don\'t matter'],
+        correctAnswer: 'They help develop skills and interests',
+        hintText: 'Hobbies teach us new things!',
+        topic: 'kids_hobbies',
+        ageGroup: '11-12',
+        difficulty,
+      };
+    case '12-13':
+      return {
+        questionText: 'How can hobbies lead to future careers?',
+        options: ['By building skills and passion in areas of interest', 'They can\'t', 'Only through luck', 'They always do'],
+        correctAnswer: 'By building skills and passion in areas of interest',
+        hintText: 'What you love to do now might become your job later!',
+        topic: 'kids_hobbies',
+        ageGroup: '12-13',
+        difficulty,
+      };
+    default:
+      return generateFallbackQuestion(ageGroup, 'kids_hobbies');
+  }
 }
 
 function generateFallbackGeographyQuestion(ageGroup: AgeGroup, difficulty: QuestionDifficulty): AgeAppropriateQuestion {

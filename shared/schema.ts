@@ -212,9 +212,9 @@ export const insertQuestionSchema = createInsertSchema(questions).omit({
   id: true,
 }).extend({
   ageGroup: z.enum(['5-6', '7-8', '9-10', '11-12', '12-13']),
-  topic: z.enum(['capital_city', 'famous_city', 'food', 'currency', 'language', 'clothing', 'animals', 'weather', 'culture', 'landmarks', 'country_info', 'city_info', 'math', 'english', 'geography', 'science', 'history']),
+  topic: z.enum(['capital_city', 'famous_city', 'food', 'currency', 'language', 'clothing', 'animals', 'weather', 'culture', 'landmarks', 'country_info', 'city_info', 'math', 'english', 'geography', 'science', 'history', 'culture_food_music', 'toys', 'kids_hobbies', 'flag', 'video_intro', 'video_outro']),
   difficulty: z.enum(['easy', 'medium', 'hard']),
-  round: z.enum(['flag', 'capital', 'culture', 'geography', 'advanced']),
+  round: z.enum(['flag', 'capital', 'culture', 'geography', 'advanced']).optional(),
 });
 
 export const insertProgressSchema = createInsertSchema(userProgress).omit({
@@ -235,7 +235,7 @@ export const insertStoreItemSchema = createInsertSchema(storeItems).omit({
 
 // Age-based question system types
 export type AgeGroup = '5-6' | '7-8' | '9-10' | '11-12' | '12-13';
-export type QuestionTopic = 'capital_city' | 'famous_city' | 'food' | 'currency' | 'language' | 'clothing' | 'animals' | 'weather' | 'culture' | 'landmarks' | 'country_info' | 'city_info' | 'math' | 'english' | 'geography' | 'science' | 'history';
+export type QuestionTopic = 'capital_city' | 'famous_city' | 'food' | 'currency' | 'language' | 'clothing' | 'animals' | 'weather' | 'culture' | 'landmarks' | 'country_info' | 'city_info' | 'math' | 'english' | 'geography' | 'science' | 'history' | 'culture_food_music' | 'toys' | 'kids_hobbies' | 'flag' | 'video_intro' | 'video_outro';
 export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
 
 // Round-based progression types
