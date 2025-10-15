@@ -71,7 +71,7 @@ export const questions = pgTable("questions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   destinationId: varchar("destination_id").notNull().references(() => destinations.id, { onDelete: "cascade" }),
   questionText: text("question_text").notNull(),
-  questionType: text("question_type").notNull(), // 'multiple_choice', 'fill_in_blank', 'true_false', 'matching', 'ordering', 'word_scramble', 'picture_choice', 'image_id', 'flag_recognition', 'cryptogram', 'match'
+  questionType: text("question_type").notNull(), // 'multiple_choice', 'fill_in_blank', 'true_false', 'matching', 'ordering', 'word_scramble', 'picture_choice', 'image_id', 'flag_recognition', 'cryptogram', 'match', 'video'
   mediaPath: text("media_path"), // Path to image or video
   correctAnswer: text("correct_answer").notNull(),
   options: json("options").$type<string[]>(), // Array of answer options (optional for some types)
@@ -79,11 +79,19 @@ export const questions = pgTable("questions", {
   orderItems: json("order_items").$type<string[]>(), // For ordering questions
   cryptogramLetters: text("cryptogram_letters"), // Scrambled letters for cryptogram questions (e.g., "s,m,i,w,g,n,i,m")
   hintText: text("hint_text"), // Optional hint for the question
-  stepOrder: integer("step_order").notNull(), // Order within the destination (1-30)
+  
+  // NEW: 10-question sequence fields
+  questionOrder: integer("question_order").notNull(), // 1-10 (fixed positions: 1=intro video, 9=flag, 10=outro video)
+  videoType: text("video_type"), // 'intro' | 'outro' | null
+  videoScript: text("video_script"), // Script/description for video content (for future video generation)
+  
+  // LEGACY: Keep for migration compatibility (will be removed later)
+  stepOrder: integer("step_order"), // Old: Order within the destination (1-30)
+  round: text("round"), // Old: 'flag', 'capital', 'culture', 'geography', 'advanced'
+  
   ageGroup: text("age_group").notNull(), // '5-6', '7-8', '9-10', '11-12', '12-13'
-  topic: text("topic").notNull(), // 'capital_city', 'famous_city', 'food', 'currency', 'language', 'clothing', 'animals', 'weather', 'culture', 'landmarks'
+  topic: text("topic").notNull(), // NEW topics: 'culture_food_music', 'math', 'science', 'language', 'history', 'toys', 'kids_hobbies', 'flag', 'landmark', 'video_intro', 'video_outro'
   difficulty: text("difficulty").notNull(), // 'easy', 'medium', 'hard'
-  round: text("round").notNull(), // 'flag', 'capital', 'culture', 'geography', 'advanced'
   topicTier: text("topic_tier"), // Optional: 'beginner', 'intermediate', 'expert'
 });
 
@@ -92,13 +100,20 @@ export const userProgress = pgTable("user_progress", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   destinationId: varchar("destination_id").notNull().references(() => destinations.id, { onDelete: "cascade" }),
-  currentStep: integer("current_step").notNull().default(0), // 0-10
+  
+  // NEW: 10-question sequence tracking
+  currentQuestion: integer("current_question").notNull().default(0), // 0-10 (0 = not started)
+  questionsCompleted: json("questions_completed").default(sql`'[]'::json`), // Array of completed question numbers [1,2,3...]
+  
   completed: boolean("completed").notNull().default(false),
   completedAt: timestamp("completed_at"),
   attemptsCount: integer("attempts_count").notNull().default(0),
-  round: text("round").notNull().default('flag'), // Current round for this destination
-  roundStatus: text("round_status").notNull().default('locked'), // 'locked', 'in_progress', 'completed'
-  roundsCompleted: json("rounds_completed").default(sql`'[]'::json`), // Array of completed rounds with timestamps
+  
+  // LEGACY: Keep for migration compatibility (will be removed later)
+  currentStep: integer("current_step"), // Old: 0-10
+  round: text("round"), // Old: Current round for this destination
+  roundStatus: text("round_status"), // Old: 'locked', 'in_progress', 'completed'
+  roundsCompleted: json("rounds_completed"), // Old: Array of completed rounds with timestamps
 });
 
 // Inventory system for outfits and items
