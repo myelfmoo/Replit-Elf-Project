@@ -332,6 +332,111 @@ export const COUNTRIES_DATA: Record<string, CountryData> = {
       'Thai food like Pad Thai and Tom Yum soup is famous worldwide',
       'Thailand has over 1,430 islands with beautiful beaches'
     ]
+  },
+
+  'saudi-arabia': {
+    id: 'saudi-arabia',
+    name: 'Saudi Arabia',
+    capital: 'Riyadh',
+    flag: '',
+    countryCode: 'sa',
+    latitude: 24.7136,
+    longitude: 46.6753,
+    greeting: 'مرحبا (Marhaba)',
+    language: 'Arabic',
+    continent: 'Asia',
+    difficulty: 'intermediate',
+    culturalFacts: [
+      'Saudi Arabia is home to the two holiest cities in Islam: Mecca and Medina',
+      'The country has the largest sand desert in the world, the Rub\' al Khali',
+      'Saudi Arabia has some of the world\'s largest oil reserves',
+      'The traditional Saudi dress is called a thobe for men and abaya for women',
+      'Dates and Arabic coffee are traditional Saudi hospitality symbols'
+    ]
+  },
+
+  'jordan': {
+    id: 'jordan',
+    name: 'Jordan',
+    capital: 'Amman',
+    flag: '',
+    countryCode: 'jo',
+    latitude: 31.9454,
+    longitude: 35.9284,
+    greeting: 'مرحبا (Marhaba)',
+    language: 'Arabic',
+    continent: 'Asia',
+    difficulty: 'intermediate',
+    culturalFacts: [
+      'Petra, carved into rose-red cliffs, is one of the New Seven Wonders of the World',
+      'The Dead Sea in Jordan is the lowest point on Earth at 430 meters below sea level',
+      'You can float in the Dead Sea because it\'s 10 times saltier than the ocean',
+      'Jordan is home to Wadi Rum, a beautiful desert valley called the "Valley of the Moon"',
+      'The ancient city of Jerash has ruins that are over 2,000 years old'
+    ]
+  },
+
+  'kuwait': {
+    id: 'kuwait',
+    name: 'Kuwait',
+    capital: 'Kuwait City',
+    flag: '',
+    countryCode: 'kw',
+    latitude: 29.3759,
+    longitude: 47.9774,
+    greeting: 'مرحبا (Marhaba)',
+    language: 'Arabic',
+    continent: 'Asia',
+    difficulty: 'intermediate',
+    culturalFacts: [
+      'Kuwait Towers are iconic landmarks and symbols of modern Kuwait',
+      'Kuwait has a rich pearl diving history from before oil was discovered',
+      'The country became independent from Britain in 1961',
+      'Kuwait has one of the highest currencies in the world, the Kuwaiti Dinar',
+      'Traditional Kuwaiti boats called dhows were used for fishing and trading'
+    ]
+  },
+
+  'netherlands': {
+    id: 'netherlands',
+    name: 'Netherlands',
+    capital: 'Amsterdam',
+    flag: '',
+    countryCode: 'nl',
+    latitude: 52.3676,
+    longitude: 4.9041,
+    greeting: 'Hallo',
+    language: 'Dutch',
+    continent: 'Europe',
+    difficulty: 'beginner',
+    culturalFacts: [
+      'The Netherlands is famous for its colorful tulip fields and windmills',
+      'Much of the country is below sea level, protected by dikes and dams',
+      'Amsterdam has more bicycles than people - cycling is very popular',
+      'Dutch people are among the tallest in the world',
+      'The Netherlands is known for delicious cheese, especially Gouda and Edam'
+    ]
+  },
+
+  'germany': {
+    id: 'germany',
+    name: 'Germany',
+    capital: 'Berlin',
+    flag: '',
+    countryCode: 'de',
+    latitude: 52.5200,
+    longitude: 13.4050,
+    greeting: 'Guten Tag',
+    language: 'German',
+    continent: 'Europe',
+    difficulty: 'beginner',
+    culturalFacts: [
+      'Germany is famous for its castles - there are over 20,000 of them',
+      'The Berlin Wall separated East and West Berlin from 1961 to 1989',
+      'Oktoberfest in Munich is the world\'s largest folk festival',
+      'Germany invented the first automobile and the first printing press',
+      'Christmas traditions like Christmas trees and Advent calendars come from Germany'
+    ]
   }
 };
 

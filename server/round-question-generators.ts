@@ -56,15 +56,15 @@ function generateFlagQuestion(ageGroup: AgeGroup, destination: Destination & { c
     .filter(c => c.id !== countrySlug)
     .sort(() => 0.5 - Math.random())
     .slice(0, 3)
-    .map(c => c.flag);
+    .map(c => c.countryCode);
 
   const difficulty = getDifficultyForAge(ageGroup);
   
   return {
     questionText: `What is the flag of ${countryData.name}?`,
-    questionType: 'multiple_choice',
-    correctAnswer: countryData.flag,
-    options: shuffleArray([countryData.flag, ...wrongOptions]),
+    questionType: 'flag_recognition',
+    correctAnswer: countryData.countryCode,
+    options: shuffleArray([countryData.countryCode, ...wrongOptions]),
     hintText: getAgeFlagHint(ageGroup, countryData),
     round: 'flag',
     ageGroup,
