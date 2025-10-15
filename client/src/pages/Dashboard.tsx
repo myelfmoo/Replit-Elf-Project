@@ -22,17 +22,14 @@ export default function Dashboard() {
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
 
-  const needsCoppaConsent = user && !user.parentEmail;
-
   const { data: character, isLoading: characterLoading, error: characterError } = useQuery<Character>({
     queryKey: ["/api/characters/me"],
     retry: false,
-    enabled: !!user && !needsCoppaConsent,
   });
 
   const is404 = characterError && (characterError as Error).message.includes('404');
   const hasCharacter = !!character;
-  const needsCharacterCreation = !needsCoppaConsent && !characterLoading && !hasCharacter && (is404 || !characterError);
+  const needsCharacterCreation = !characterLoading && !hasCharacter && (is404 || !characterError);
 
   const { data: progress = [] } = useQuery<UserProgress[]>({
     queryKey: ["/api/progress"],
@@ -71,18 +68,12 @@ export default function Dashboard() {
   }, [characterError, is404, toast]);
 
   useEffect(() => {
-    if (needsCoppaConsent) {
-      setLocation('/coppa-consent');
-    }
-  }, [needsCoppaConsent, setLocation]);
-
-  useEffect(() => {
     if (needsCharacterCreation) {
       setLocation('/character-create');
     }
   }, [needsCharacterCreation, setLocation]);
 
-  if (authLoading || characterLoading || needsCoppaConsent || needsCharacterCreation) {
+  if (authLoading || characterLoading || needsCharacterCreation) {
     return (
       <div className="min-h-screen bg-gradient-sky flex items-center justify-center">
         <div className="text-center space-y-4">
@@ -116,12 +107,6 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
-          <a href="/api/logout">
-            <button className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-full font-semibold transition-all" data-testid="button-logout">
-              <LogOut className="mr-2 w-4 h-4 inline" />
-              Logout
-            </button>
-          </a>
         </div>
       </header>
 

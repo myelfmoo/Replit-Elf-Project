@@ -1,7 +1,7 @@
 import type { Express, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAnonymousAuth, ensureAnonymousUser } from "./anonymousAuth";
 import { 
   insertCharacterSchema,
   type AgeGroup,
@@ -81,13 +81,13 @@ function getLockedRoundMessage(round: LearningRound): string {
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
-  // Setup authentication
-  await setupAuth(app);
+  // Setup anonymous authentication (no login required)
+  setupAnonymousAuth(app);
   
   // ==================== User Routes ====================
   
-  // Get current user (from session) - Required for Replit Auth
-  app.get("/api/auth/user", isAuthenticated, async (req: any, res: Response) => {
+  // Get current user (from session) - Anonymous user support
+  app.get("/api/auth/user", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -103,7 +103,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update COPPA consent
-  app.post("/api/user/coppa-consent", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/user/coppa-consent", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       
@@ -133,7 +133,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== Character Routes ====================
   
   // Get character for current user
-  app.get("/api/characters/me", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/characters/me", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const character = await storage.getCharacterByUserId(userId);
@@ -150,7 +150,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create character
-  app.post("/api/characters", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/characters", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
 
@@ -205,7 +205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update character
-  app.patch("/api/characters/:id", isAuthenticated, async (req: any, res: Response) => {
+  app.patch("/api/characters/:id", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { id } = req.params;
@@ -236,7 +236,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== Destination Routes ====================
   
   // Get all destinations
-  app.get("/api/destinations", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/destinations", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const destinations = await storage.getAllDestinations();
       res.json(destinations);
@@ -247,7 +247,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get destination by ID
-  app.get("/api/destinations/:id", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/destinations/:id", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const { id } = req.params;
       const destination = await storage.getDestinationById(id);
@@ -264,7 +264,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get questions for a destination
-  app.get("/api/destinations/:id/questions", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/destinations/:id/questions", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const { id } = req.params;
       const userId = req.user.claims.sub;
@@ -325,7 +325,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== Progress Routes ====================
   
   // Get user's progress for all destinations
-  app.get("/api/progress", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/progress", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const progress = await storage.getUserProgress(userId);
@@ -389,11 +389,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   };
 
-  app.get("/api/progress/global-status", isAuthenticated, handleGlobalStatus);
-  app.get("/api/global-status", isAuthenticated, handleGlobalStatus);
+  app.get("/api/progress/global-status", ensureAnonymousUser, handleGlobalStatus);
+  app.get("/api/global-status", ensureAnonymousUser, handleGlobalStatus);
 
   // Get progress for specific destination
-  app.get("/api/progress/:destinationId", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/progress/:destinationId", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { destinationId } = req.params;
@@ -411,7 +411,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Reset progress for a destination (for retaking quest)
-  app.post("/api/progress/:destinationId/reset", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/progress/:destinationId/reset", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { destinationId } = req.params;
@@ -441,7 +441,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Submit answer and update progress
-  app.post("/api/progress/answer", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/progress/answer", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
 
@@ -677,7 +677,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== Inventory Routes ====================
   
   // Get user's inventory
-  app.get("/api/inventory", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/inventory", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const inventory = await storage.getUserInventory(userId);
@@ -691,7 +691,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== User Coin Routes ====================
   
   // Get user's coin balance
-  app.get("/api/users/coins", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/users/coins", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const coins = await storage.getUserCoins(userId);
@@ -705,7 +705,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== Store Routes ====================
   
   // Get all store items
-  app.get("/api/store/items", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/store/items", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const items = await storage.getAllStoreItems();
       res.json(items);
@@ -716,7 +716,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Purchase item with coin validation
-  app.post("/api/store/purchase", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/store/purchase", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
 
@@ -795,7 +795,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== Dynamic API Question Routes ====================
   
   // Generate a random educational question from APIs
-  app.get("/api/questions/generate/random", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/questions/generate/random", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const question = await generateRandomQuestion();
       res.json(question);
@@ -806,7 +806,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Generate geography question
-  app.get("/api/questions/generate/geography", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/questions/generate/geography", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const question = await generateGeographyQuestion();
       res.json(question);
@@ -817,7 +817,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Generate math question
-  app.get("/api/questions/generate/math", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/questions/generate/math", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const question = await generateMathQuestion();
       res.json(question);
@@ -828,7 +828,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Generate history question
-  app.get("/api/questions/generate/history", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/questions/generate/history", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const question = await generateHistoryQuestion();
       res.json(question);
@@ -839,7 +839,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Generate fun fact for destination
-  app.get("/api/facts/:type", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/facts/:type", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const { type } = req.params;
       const { countryCode } = req.query;
@@ -872,7 +872,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== Admin Routes ====================
 
   // Admin endpoint to seed destinations (development only)
-  app.post("/api/admin/seed-destinations", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/admin/seed-destinations", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const result = await seedDestinations();
       res.json({ 
@@ -891,7 +891,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin endpoint to seed questions (development only)
-  app.post("/api/admin/seed-questions", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/admin/seed-questions", ensureAnonymousUser, async (req: any, res: Response) => {
     try {
       const schema = z.object({
         forceReseed: z.boolean().optional().default(false),
