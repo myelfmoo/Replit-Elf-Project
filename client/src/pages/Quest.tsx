@@ -134,14 +134,25 @@ export default function Quest() {
       const res = await apiRequest("POST", "/api/progress/answer", data);
       return res.json();
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       if (data.correct) {
+        // Force refetch inventory if it's Q9 (flag question - outfit unlocks here)
+        if (currentQuestionNumber === 9 && destination && 'unlocksOutfit' in destination && destination.unlocksOutfit) {
+          await queryClient.refetchQueries({ queryKey: ["/api/inventory"] });
+          toast({
+            title: "New Outfit Unlocked! 🎉",
+            description: "Check your inventory to equip your new outfit!",
+            variant: "default",
+          });
+        }
+        
         // Check if quest is complete (all 10 questions done)
         if (data.completed) {
           setShowCompletionModal(true);
-          // Invalidate inventory to show newly unlocked outfit
-          queryClient.invalidateQueries({ queryKey: ["/api/inventory"] });
-        } else {
+          // Refetch inventory to ensure outfit is shown
+          await queryClient.refetchQueries({ queryKey: ["/api/inventory"] });
+        } else if (currentQuestionNumber !== 9) {
+          // Only show regular success toast if not Q9 (Q9 shows outfit unlock toast)
           toast({
             title: "Correct! 🎉",
             description: data.isVideoQuestion ? "Let's continue the adventure!" : "Great job! Next question...",

@@ -15,7 +15,8 @@ type Progress = {
   id: string;
   userId: string;
   destinationId: string;
-  currentStep: number;
+  currentQuestion: number;
+  questionsCompleted: number[];
   completed: boolean;
   attemptsCount: number;
   completedAt: Date | null;
@@ -150,9 +151,9 @@ export default function QuestComplete() {
           <div className="grid grid-cols-2 gap-6">
             <div className="text-center p-6 bg-blue-50 rounded-3xl">
               <div className="text-4xl font-display font-extrabold text-blue-600">
-                {progress.currentStep}
+                {Array.isArray(progress.questionsCompleted) ? progress.questionsCompleted.length : 0} / 10
               </div>
-              <p className="text-sm font-bold text-gray-700 mt-2">Questions Solved</p>
+              <p className="text-sm font-bold text-gray-700 mt-2">Questions Complete</p>
             </div>
             <div className="text-center p-6 bg-green-50 rounded-3xl">
               <div className="text-4xl font-display font-extrabold text-green-600">

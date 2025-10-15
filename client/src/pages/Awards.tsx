@@ -84,45 +84,33 @@ export default function Awards() {
     destination.name.toLowerCase().includes(c.name.toLowerCase())
   );
 
-  // Calculate statistics
-  const totalQuestions = 30; // Each destination has 30 questions
-  const questionsAnswered = progress.currentStep;
+  // NEW: Calculate statistics using 10-question system
+  const totalQuestions = 10; // Each destination has 10 questions in the new system
+  const questionsCompleted = Array.isArray(progress.questionsCompleted) ? progress.questionsCompleted.length : 0;
   const attemptsCount = progress.attemptsCount;
-  const accuracy = attemptsCount > 0 ? Math.round((questionsAnswered / attemptsCount) * 100) : 0;
+  const accuracy = attemptsCount > 0 ? Math.round((questionsCompleted / attemptsCount) * 100) : 0;
   
-  // Parse rounds completed
-  const roundsCompleted = progress.roundsCompleted as any[];
-  const roundsCount = Array.isArray(roundsCompleted) ? roundsCompleted.length : 0;
+  // Score calculation (out of 100) - based on questions completed out of 10
+  const scorePercentage = Math.round((questionsCompleted / totalQuestions) * 100);
   
-  // Calculate time (if we have timestamp data)
-  let totalTimeMinutes = 0;
-  if (Array.isArray(roundsCompleted) && roundsCompleted.length > 1) {
-    const firstRound = new Date(roundsCompleted[0]).getTime();
-    const lastRound = new Date(roundsCompleted[roundsCompleted.length - 1]).getTime();
-    totalTimeMinutes = Math.round((lastRound - firstRound) / (1000 * 60));
-  }
-
-  // Score calculation (out of 100)
-  const scorePercentage = Math.round((questionsAnswered / totalQuestions) * 100);
-  
-  // Performance rating
+  // Performance rating based on questions completed (10/10 = 5 stars, 8-9/10 = 4 stars, etc.)
   let performanceRating = '';
   let ratingColor = '';
   let ratingStars = 0;
   
-  if (scorePercentage >= 90) {
-    performanceRating = 'OUTSTANDING!';
+  if (questionsCompleted === 10) {
+    performanceRating = 'PERFECT SCORE!';
     ratingColor = 'text-yellow-500';
     ratingStars = 5;
-  } else if (scorePercentage >= 80) {
+  } else if (questionsCompleted >= 8) {
     performanceRating = 'EXCELLENT!';
     ratingColor = 'text-green-500';
     ratingStars = 4;
-  } else if (scorePercentage >= 70) {
+  } else if (questionsCompleted >= 6) {
     performanceRating = 'GREAT JOB!';
     ratingColor = 'text-blue-500';
     ratingStars = 3;
-  } else if (scorePercentage >= 60) {
+  } else if (questionsCompleted >= 4) {
     performanceRating = 'GOOD EFFORT!';
     ratingColor = 'text-purple-500';
     ratingStars = 2;
@@ -206,39 +194,39 @@ export default function Awards() {
             <div>
               <p className="text-4xl font-display font-extrabold text-blue-600" data-testid="text-accuracy">{accuracy}%</p>
               <p className="text-sm text-gray-600 font-semibold">Accuracy</p>
-              <p className="text-xs text-gray-500 mt-1">{questionsAnswered} correct out of {attemptsCount} attempts</p>
+              <p className="text-xs text-gray-500 mt-1">{questionsCompleted} correct out of {attemptsCount} attempts</p>
             </div>
           </div>
 
-          {/* Rounds Completed */}
+          {/* Questions Completed */}
           <div className="card-3d p-6 text-center space-y-3">
             <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center shadow-md">
               <Trophy className="w-8 h-8 text-green-600" />
             </div>
             <div>
-              <p className="text-4xl font-display font-extrabold text-green-600" data-testid="text-rounds-completed">{roundsCount}/5</p>
-              <p className="text-sm text-gray-600 font-semibold">Rounds Completed</p>
-              <p className="text-xs text-gray-500 mt-1">Learning rounds finished</p>
+              <p className="text-4xl font-display font-extrabold text-green-600" data-testid="text-questions-completed">{questionsCompleted} of 10</p>
+              <p className="text-sm text-gray-600 font-semibold">Questions Complete</p>
+              <p className="text-xs text-gray-500 mt-1">{progress.completed ? 'Quest finished!' : 'Keep going!'}</p>
             </div>
           </div>
 
-          {/* Time Spent */}
+          {/* Total Attempts */}
           <div className="card-3d p-6 text-center space-y-3">
             <div className="w-16 h-16 mx-auto bg-purple-100 rounded-full flex items-center justify-center shadow-md">
-              <Clock className="w-8 h-8 text-purple-600" />
+              <Target className="w-8 h-8 text-purple-600" />
             </div>
             <div>
-              <p className="text-4xl font-display font-extrabold text-purple-600" data-testid="text-time-spent">
-                {totalTimeMinutes > 0 ? `${totalTimeMinutes}m` : '-'}
+              <p className="text-4xl font-display font-extrabold text-purple-600" data-testid="text-total-attempts">
+                {attemptsCount}
               </p>
-              <p className="text-sm text-gray-600 font-semibold">Time Spent</p>
-              <p className="text-xs text-gray-500 mt-1">Total quest time</p>
+              <p className="text-sm text-gray-600 font-semibold">Total Attempts</p>
+              <p className="text-xs text-gray-500 mt-1">Questions answered</p>
             </div>
           </div>
         </div>
 
-        {/* Achievement Badge */}
-        {progress.roundStatus === 'completed' && (
+        {/* Achievement Badge - Quest Completed */}
+        {progress.completed && questionsCompleted === 10 && (
           <div className="card-3d p-8 text-center space-y-4 bg-gradient-to-br from-purple-100 to-pink-100">
             <div className="flex justify-center">
               <div className="w-24 h-24 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center shadow-2xl">
@@ -248,7 +236,27 @@ export default function Awards() {
             <div>
               <h3 className="font-display font-extrabold text-3xl text-gray-900">Quest Completed!</h3>
               <p className="text-lg text-gray-600 font-semibold mt-2">
-                You've mastered all 5 rounds of {destination.name}!
+                You've completed all 10 questions for {destination.name}!
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Outfit Unlock Notification */}
+        {progress.completed && destination.unlocksOutfit && (
+          <div className="card-3d p-8 text-center space-y-4 bg-gradient-to-br from-yellow-100 to-amber-100">
+            <div className="flex justify-center">
+              <div className="w-24 h-24 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-full flex items-center justify-center shadow-2xl">
+                <Sparkles className="w-12 h-12 text-white" />
+              </div>
+            </div>
+            <div>
+              <h3 className="font-display font-extrabold text-3xl text-gray-900">New Outfit Unlocked!</h3>
+              <p className="text-lg text-gray-600 font-semibold mt-2">
+                You've unlocked a special outfit from {destination.name}!
+              </p>
+              <p className="text-sm text-gray-500 mt-1">
+                Check your inventory to equip it
               </p>
             </div>
           </div>
