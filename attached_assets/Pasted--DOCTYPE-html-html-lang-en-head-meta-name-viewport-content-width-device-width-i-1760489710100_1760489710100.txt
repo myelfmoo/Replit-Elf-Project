@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verbal Poo Uncut - Raw Poop Talk Social Platform</title>
+    <meta name="description" content="Join Verbal Poo Sessions for uncensored poo talk, raw discourse &amp; BullPoo confessions. The intimate poo community for daring conversations." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://www.verbalpoo.com/" />
+    <meta property="og:title" content="Verbal Poo Uncut - Raw Poop Talk Social Platform" />
+    <meta property="og:description" content="Join Verbal Poo Sessions for uncensored poo talk, raw discourse &amp; BullPoo confessions. The intimate poo community for daring conversations." />
+    <meta property="og:image" content="https://www.verbalpoo.com/attached_assets/Verbal Poo Logo_1756501464821.png" />
+    <meta property="og:url" content="https://www.verbalpoo.com" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Verbal Poo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Verbal Poo Uncut - Raw Poop Talk Social Platform" />
+    <meta name="twitter:description" content="Join Verbal Poo Sessions for uncensored poo talk, raw discourse &amp; BullPoo confessions. The intimate poo community for daring conversations." />
+    <meta name="twitter:image" content="https://www.verbalpoo.com/attached_assets/Verbal Poo Logo_1756501464821.png" />
+    <script type="application/ld+json">[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Verbal Poo",
+    "alternateName": [
+      "Verbal Poo Uncut",
+      "Raw Poop Talk",
+      "BullPoo Confessions",
+      "Poo Community Voice"
+    ],
+    "url": "https://www.verbalpoo.com",
+    "description": "Join Verbal Poo Sessions for uncensored poo talk, raw discourse & BullPoo confessions. The intimate poo community for daring conversations.",
+    "keywords": [
+      "Verbal Poo Uncut",
+      "Verbal Poo Sessions",
+      "Raw Poop Talk",
+      "Poo Community Voice",
+      "Uncensored Poo Talk",
+      "Poo Culture Platform",
+      "BullPoo Confessions",
+      "Poop Talk Unfiltered",
+      "Poo Voice Unfiltered",
+      "Talking Poo Freely",
+      "This is Poo Talk",
+      "Intimate Poo Community",
+      "Forbidden Poo Dialogue",
+      "Poo & Taboo",
+      "Adult Poo Discourse"
+    ],
+    "inLanguage": "en-US",
+    "copyrightYear": 2025,
+    "audience": {
+      "@type": "Audience",
+      "audienceType": "Adults"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Verbal Poo",
+      "url": "https://www.verbalpoo.com",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.verbalpoo.com/attached_assets/Verbal Poo Logo_1756501464821.png"
+      },
+      "sameAs": [
+        "https://www.verbalpoo.com"
+      ]
+    },
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://www.verbalpoo.com/search?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://www.verbalpoo.com"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SocialMediaPosting",
+    "author": {
+      "@type": "Organization",
+      "name": "Verbal Poo",
+      "url": "https://www.verbalpoo.com"
+    },
+    "datePublished": "2025-01-01T00:00:00Z",
+    "dateModified": "2025-10-05T10:48:43.240Z",
+    "headline": "Verbal Poo Uncut - Where Raw Poo Talk Lives",
+    "text": "Experience the intimate poo community where uncensored dialogues and daring poo conversations thrive",
+    "url": "https://www.verbalpoo.com",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://www.verbalpoo.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Verbal Poo",
+      "url": "https://www.verbalpoo.com",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.verbalpoo.com/attached_assets/Verbal Poo Logo_1756501464821.png"
+      }
+    }
+  }
+]</script>
+</head>
+<body>
+    <div id="root">
+        <div style="display: flex; align-items: center; justify-content: center; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            <div style="text-align: center;">
+                <h1>Loading Verbal Poo...</h1>
+                <p>Please enable JavaScript to continue.</p>
+            </div>
+        </div>
+    </div>
+
+</body></html>
