@@ -33,10 +33,10 @@ The application follows a **mobile-first design** matching the approved mobile a
 - Deep card shadows for elevation effect
 
 ### Technical Implementations
-The frontend is built with React 18, TypeScript, Wouter for routing, Tailwind CSS, Shadcn UI for styling, TanStack Query for state management, and React Hook Form with Zod for validation. The backend uses Express.js, PostgreSQL (Neon), Drizzle ORM, Replit Auth, and Replit Object Storage, with Express sessions for user management. A centralized outfit system employs a two-layer metadata architecture ensuring a single source of truth for all outfit data.
+The frontend is built with React 18, TypeScript, Wouter for routing, Tailwind CSS, Shadcn UI for styling, TanStack Query for state management, and React Hook Form with Zod for validation. The backend uses Express.js, PostgreSQL (Neon), Drizzle ORM, and Replit Object Storage, with anonymous session-based authentication for seamless user access. A centralized outfit system employs a two-layer metadata architecture ensuring a single source of truth for all outfit data.
 
 ### Feature Specifications
-- **Authentication**: COPPA-compliant with multi-provider support (Apple, Google, Facebook, Email) and parental consent.
+- **Authentication**: Anonymous session-based authentication - no signup required! Users automatically get a guest account with UUID-based ID stored in PostgreSQL sessions (30-day TTL). All game features are immediately accessible for testing.
 - **Character Creation**: Customizable elf gender (3 options), 5 skin tones, 5 age ranges, 3 starter outfits with dynamic image selection, and live preview.
 - **Interactive Globe**: Allows destination selection, provides language hints, and manages locked/unlocked quest states.
 - **Age-Based Quest System**: Delivers 30 age-appropriate questions per destination per age group (5-6, 7-8, 9-10, 11-12, 12-13 years), with progressive difficulty and balanced topic distribution.
@@ -49,10 +49,9 @@ The frontend is built with React 18, TypeScript, Wouter for routing, Tailwind CS
 - **Round-Based Quest System**: Implements a 5-round progressive quest structure where rounds unlock sequentially. Round 1 serves as the country introduction with flag identification followed by foundational knowledge.
 
 ### System Design Choices
-The system is mobile-first, child-safe, and accessible (WCAG AA compliant). It integrates learning objectives into quests, provides real-time API-generated facts, and ensures COPPA compliance with distinct parent/child interfaces. TanStack Query manages server data with robust error handling and optimistic updates.
+The system is mobile-first, child-safe, and accessible (WCAG AA compliant). It integrates learning objectives into quests, provides real-time API-generated facts, and uses anonymous sessions for frictionless access. TanStack Query manages server data with robust error handling and optimistic updates.
 
 ## External Dependencies
-- **Replit Auth**: Authentication services.
 - **Replit Object Storage**: File and asset storage.
 - **Neon (PostgreSQL)**: Primary database.
 - **REST Countries API**: Geography data for questions and facts.
@@ -63,7 +62,23 @@ The system is mobile-first, child-safe, and accessible (WCAG AA compliant). It i
 
 ## Recent Updates & Bug Fixes (Completed)
 
-### Mobile App Visual Design Implementation (Latest)
+### Anonymous Authentication System (Latest - October 2025)
+- **Complete Authentication Removal**: Eliminated all signup/login requirements for instant game access
+  - **Backend Changes**: Created `server/anonymousAuth.ts` with `ensureAnonymousUser` middleware
+  - **Auto-Generated Guest Users**: UUID-based guest accounts created automatically on first visit
+  - **Session Management**: PostgreSQL-backed sessions with 30-day TTL for data persistence
+  - **Email Format**: Guest users have emails like `guest_{uuid}@anonymous.local`
+  - **Starting Balance**: All users automatically receive 1000 coins to start
+- **Frontend Simplification**: Removed all authentication barriers
+  - **Direct Access**: Welcome page "START ADVENTURE" button links directly to `/character-create`
+  - **No Login Flow**: Removed useAuth dependency and authentication checks from App.tsx
+  - **COPPA Removal**: Eliminated parental consent requirements and CoppaConsent page
+  - **Dashboard Cleanup**: Removed logout button and consent redirect logic
+- **Route Protection Update**: Replaced all `isAuthenticated` middleware with `ensureAnonymousUser` across 25+ API endpoints
+- **E2E Testing Verified**: Full gameplay accessible without authentication - users can create characters, explore globe, complete quests, earn coins, and purchase items
+- **Architect Approved**: Security review confirmed proper session scoping and data isolation per anonymous user
+
+### Mobile App Visual Design Implementation
 - **Complete Emoji Removal**: Eliminated ALL emojis from entire codebase (10 files total)
   - UI Components: Replaced ALL emojis with Lucide React icons in CharacterCreate, Quest, Globe, Store, Inventory, Awards, QuestComplete, CoppaConsent
   - Data Sources: Removed ALL flag emojis from shared/countries-data.ts and ALL outfit emojis from shared/outfits.ts
