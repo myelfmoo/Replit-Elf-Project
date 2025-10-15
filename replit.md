@@ -62,7 +62,22 @@ The system is mobile-first, child-safe, and accessible (WCAG AA compliant). It i
 
 ## Recent Updates & Bug Fixes (Completed)
 
-### Anonymous Authentication System (Latest - October 2025)
+### Flag Question Display Fix (Latest - October 2025)
+- **Issue Fixed**: Flag questions were showing state abbreviations (text codes) instead of flag images
+- **Root Cause**: Seed files used country codes ("sa", "jo", "kw", "nl", "de") that didn't exist in COUNTRIES_DATA
+- **Backend Generator Fix** (server/round-question-generators.ts):
+  - Changed `questionType` from 'multiple_choice' to 'flag_recognition'
+  - Changed options/correctAnswer from emoji flags to ISO country codes
+  - Now aligns with seed file format for consistency
+- **Country Data Expansion** (shared/countries-data.ts):
+  - Added 5 missing countries: Saudi Arabia (sa), Jordan (jo), Kuwait (kw), Netherlands (nl), Germany (de)
+  - Each includes: capital, countryCode, coordinates, greeting, language, continent, cultural facts
+  - Ensures all seed question options have matching country data
+- **Visual Result**: All flag questions now display flag images from flagcdn.com in answer options
+- **E2E Testing Verified**: All 4 answer buttons show flag images correctly, no text abbreviations visible
+- **Architect Approved**: Fix is coherent across backend, shared data, and frontend
+
+### Anonymous Authentication System (October 2025)
 - **Complete Authentication Removal**: Eliminated all signup/login requirements for instant game access
   - **Backend Changes**: Created `server/anonymousAuth.ts` with `ensureAnonymousUser` middleware
   - **Auto-Generated Guest Users**: UUID-based guest accounts created automatically on first visit
