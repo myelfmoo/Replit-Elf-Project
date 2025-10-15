@@ -57,7 +57,7 @@ export interface IStorage {
   getUserProgress(userId: string): Promise<UserProgress[]>;
   getDestinationProgress(userId: string, destinationId: string): Promise<UserProgress | undefined>;
   createProgress(progress: InsertUserProgress): Promise<UserProgress>;
-  updateProgress(id: string, updates: Partial<InsertUserProgress>): Promise<UserProgress | undefined>;
+  updateProgress(id: string, updates: Partial<typeof userProgress.$inferInsert>): Promise<UserProgress | undefined>;
 
   // Inventory operations
   getUserInventory(userId: string): Promise<Inventory[]>;
@@ -194,7 +194,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(questions)
       .where(and(...conditions))
-      .orderBy(questions.stepOrder);
+      .orderBy(questions.questionOrder);
   }
 
   async getQuestionsByDestinationAndRound(
@@ -242,10 +242,10 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async updateProgress(id: string, updates: Partial<InsertUserProgress>): Promise<UserProgress | undefined> {
+  async updateProgress(id: string, updates: Partial<typeof userProgress.$inferInsert>): Promise<UserProgress | undefined> {
     const result = await db
       .update(userProgress)
-      .set(updates)
+      .set(updates as any)
       .where(eq(userProgress.id, id))
       .returning();
     return result[0];

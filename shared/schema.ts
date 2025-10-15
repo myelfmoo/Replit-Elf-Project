@@ -221,7 +221,7 @@ export const insertProgressSchema = createInsertSchema(userProgress).omit({
   id: true,
   completedAt: true,
 }).extend({
-  roundStatus: z.enum(['locked', 'in_progress', 'completed']),
+  roundStatus: z.enum(['locked', 'in_progress', 'completed']).optional(),
 });
 
 export const insertInventorySchema = createInsertSchema(inventory).omit({
