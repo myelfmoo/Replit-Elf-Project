@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Lightbulb, Lock, CheckCircle2, Target, Award, Sparkles, Shuffle, ArrowUpDown, Check, X } from "lucide-react";
+import { ArrowLeft, Lightbulb, Sparkles, Shuffle, ArrowUpDown, Check, X, Play } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -21,15 +21,16 @@ import {
 type Question = {
   id: string;
   destinationId: string;
-  stepOrder: number;
+  questionOrder: number;
   questionType: string;
   questionText: string;
   mediaPath: string | null;
   options: string[];
   correctAnswer: string;
   hintText: string;
-  round?: 'flag' | 'capital' | 'culture' | 'geography' | 'advanced';
   topic?: string;
+  videoType?: 'intro' | 'outro' | null;
+  videoScript?: string;
   matchingPairs?: { left: string; right: string }[];
   orderItems?: string[];
 };
@@ -39,25 +40,17 @@ type Destination = {
   name: string;
   flag: string;
   countryCode?: string;
+  funFacts?: string[];
 };
 
 type ProgressData = {
   id: string;
   userId: string;
   destinationId: string;
-  currentStep: number;
+  currentQuestion: number;
+  questionsCompleted: number[];
   completed: boolean;
   attemptsCount: number;
-  round?: 'flag' | 'capital' | 'culture' | 'geography' | 'advanced';
-  roundStatus?: 'locked' | 'in_progress' | 'completed';
-  roundsCompleted?: { round: string; completedAt: Date }[];
-};
-
-type GlobalRoundStatus = {
-  currentGlobalRound: 'flag' | 'capital' | 'culture' | 'geography' | 'advanced';
-  lockedRounds: ('flag' | 'capital' | 'culture' | 'geography' | 'advanced')[];
-  completedRounds: ('flag' | 'capital' | 'culture' | 'geography' | 'advanced')[];
-  unlockedDestinationsCount: number;
 };
 
 export default function Quest() {
@@ -67,8 +60,7 @@ export default function Quest() {
   const { toast } = useToast();
 
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [showFlagReward, setShowFlagReward] = useState(false);
-  const [awardedFlag, setAwardedFlag] = useState<{ countryCode: string; name: string } | null>(null);
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
   
   // State for text input questions (fill_in_blank, word_scramble)
   const [textAnswer, setTextAnswer] = useState<string>("");
@@ -97,50 +89,6 @@ export default function Quest() {
       }
     }
     return null;
-  };
-
-  // Helper function to get question type display info
-  const getQuestionTypeInfo = (questionType: string) => {
-    const typeMap: Record<string, { icon: string; label: string }> = {
-      'flag_recognition': { icon: 'FLAG', label: 'Flag Recognition' },
-      'fill_in_blank': { icon: 'TEXT', label: 'Fill in the Blank' },
-      'true_false': { icon: 'T/F', label: 'True or False' },
-      'word_scramble': { icon: 'WORD', label: 'Word Scramble' },
-      'cryptogram': { icon: 'CODE', label: 'Decode the Word' },
-      'matching': { icon: 'MATCH', label: 'Match the Pairs' },
-      'match': { icon: 'PAIR', label: 'Match the Items' },
-      'ordering': { icon: 'ORDER', label: 'Put in Order' },
-      'multiple_choice': { icon: 'CHOICE', label: 'Multiple Choice' }
-    };
-    return typeMap[questionType] || { icon: 'Q', label: 'Question' };
-  };
-
-  // Helper functions for round information
-  const getRoundNumber = (round?: string) => {
-    const rounds = ['flag', 'capital', 'culture', 'geography', 'advanced'];
-    return round ? rounds.indexOf(round) + 1 : 1;
-  };
-
-  const getRoundLabel = (round?: string) => {
-    const labels: Record<string, string> = {
-      'flag': 'Flag Recognition',
-      'capital': 'Capital Cities',
-      'culture': 'Cultural Knowledge',
-      'geography': 'Geography Facts',
-      'advanced': 'Advanced Topics'
-    };
-    return labels[round || 'flag'] || 'Learning';
-  };
-
-  const getRoundDescription = (round?: string) => {
-    const descriptions: Record<string, string> = {
-      'flag': 'Identify the flag of this country',
-      'capital': 'Learn about capital cities',
-      'culture': 'Discover cultural facts and traditions',
-      'geography': 'Explore geographical features',
-      'advanced': 'Challenge yourself with advanced topics'
-    };
-    return descriptions[round || 'flag'] || 'Answer the question';
   };
 
   const { data: destination } = useQuery<Destination>({
@@ -181,18 +129,6 @@ export default function Quest() {
     enabled: !!destinationId,
   });
 
-  // Fetch global round status
-  const { data: globalStatus, isLoading: globalStatusLoading } = useQuery<GlobalRoundStatus>({
-    queryKey: ["/api/progress/global-status"],
-    queryFn: async () => {
-      const res = await fetch("/api/progress/global-status", {
-        credentials: "include",
-      });
-      if (!res.ok) throw new Error("Failed to fetch global status");
-      return res.json();
-    },
-  });
-
   const submitAnswerMutation = useMutation({
     mutationFn: async (data: { destinationId: string; questionId: string; answer: string }) => {
       const res = await apiRequest("POST", "/api/progress/answer", data);
@@ -200,56 +136,17 @@ export default function Quest() {
     },
     onSuccess: (data) => {
       if (data.correct) {
-        // Check for round completion
-        if (data.roundCompleted) {
-          // Show flag reward for Round 1 (flag round) completion
-          if (data.completedRound === 'flag' && destination) {
-            // Use country code directly from destination (reliable)
-            if (destination.countryCode) {
-              setAwardedFlag({ countryCode: destination.countryCode, name: destination.name });
-              setShowFlagReward(true);
-              // Don't navigate or invalidate yet - let the modal handle it
-              return; // Exit early to prevent invalidation in onSettled
-            } else {
-              // Fallback to emoji lookup if country code missing
-              const countryCode = getCountryCodeFromFlag(destination.flag);
-              if (countryCode) {
-                setAwardedFlag({ countryCode, name: destination.name });
-                setShowFlagReward(true);
-                return; // Exit early to prevent invalidation in onSettled
-              } else {
-                // Final fallback: show toast instead of modal
-                toast({
-                  title: `Round ${getRoundNumber(data.completedRound)} Complete!`,
-                  description: `Congratulations! You've learned all about ${destination.name}!`,
-                  variant: "default",
-                });
-              }
-            }
-          } else {
-            toast({
-              title: `Round ${getRoundNumber(data.completedRound)} Complete!`,
-              description: data.nextRound 
-                ? `Great! Moving to ${getRoundLabel(data.nextRound)} round...`
-                : "Destination complete! Congratulations!",
-              variant: "default",
-            });
-          }
+        // Check if quest is complete (all 10 questions done)
+        if (data.completed) {
+          setShowCompletionModal(true);
+          // Invalidate inventory to show newly unlocked outfit
+          queryClient.invalidateQueries({ queryKey: ["/api/inventory"] });
         } else {
           toast({
-            title: "Correct!",
-            description: "Well done! Next question...",
+            title: "Correct! 🎉",
+            description: data.isVideoQuestion ? "Let's continue the adventure!" : "Great job! Next question...",
             variant: "default",
           });
-        }
-
-        // Navigate to completion page only when ALL rounds complete
-        if (data.completed) {
-          setTimeout(() => {
-            queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
-            queryClient.invalidateQueries({ queryKey: ["/api/inventory"] });
-            setLocation(`/quest-complete/${destinationId}`);
-          }, 2000);
         }
       } else {
         toast({
@@ -260,56 +157,28 @@ export default function Quest() {
       }
     },
     onError: async (error: any) => {
-      // Handle locked round error with kid-friendly message
-      if (error?.message && error.message.includes("Round locked")) {
-        const errorData = await error.response?.json();
-        const roundName = getRoundLabel(errorData?.globalRound || globalStatus?.currentGlobalRound);
-        toast({
-          title: "Round Locked!",
-          description: `Complete ${roundName} on all countries first!`,
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          title: "Oops!",
-          description: error.message || "Something went wrong. Please try again!",
-          variant: "destructive",
-        });
-      }
+      toast({
+        title: "Oops!",
+        description: error.message || "Something went wrong. Please try again!",
+        variant: "destructive",
+      });
     },
-    onSettled: (data) => {
-      // Skip invalidation if showing flag reward modal (handled by modal close)
-      if (data?.roundCompleted && data?.completedRound === 'flag' && destination?.countryCode) {
-        setSelectedAnswer(null);
-        return; // Modal will handle navigation and invalidation
-      }
-      
+    onSettled: () => {
       // Always cleanup after mutation completes (success or error)
       queryClient.invalidateQueries({ queryKey: ["/api/progress", destinationId] });
       queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
-      // Invalidate questions to fetch newly accessible rounds
       queryClient.invalidateQueries({ queryKey: ["/api/destinations", destinationId, "questions"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/progress/global-status"] });
       setSelectedAnswer(null);
     },
   });
 
-  // Get current round - default to 'flag' if no progress exists
-  const currentRound = progress?.round || 'flag';
+  // Get current question based on progress
+  const currentQuestionNumber = (progress?.currentQuestion || 0) + 1;
+  const currentQuestion = questions.find(q => q.questionOrder === currentQuestionNumber);
   
-  // Get questions for CURRENT ROUND only
-  const currentRoundQuestions = questions.filter(q => q.round === currentRound);
-  
-  // Current step is destination-wide, find the current question
-  const currentStep = (progress?.currentStep || 0) + 1;
-  const currentQuestion = questions.find(q => q.stepOrder === currentStep);
-  
-  // Calculate position within current round (for progress display)
-  const currentRoundStep = currentRoundQuestions.findIndex(q => q.stepOrder === currentStep) + 1;
-  const totalRoundQuestions = currentRoundQuestions.length;
-  
-  // Total steps across all rounds (for button text)
-  const totalSteps = questions.length;
+  // Calculate progress percentage
+  const questionsCompleted = progress?.questionsCompleted?.length || 0;
+  const progressPercentage = (questionsCompleted / 10) * 100;
 
   // Initialize state when question changes
   useEffect(() => {
@@ -348,6 +217,9 @@ export default function Quest() {
       // Convert ordered items to comma-separated format: "item1,item2,item3"
       if (orderedItems.length === 0) return;
       answer = orderedItems.join(",");
+    } else if (currentQuestion.questionType === 'video') {
+      // Video questions are auto-submitted with "watched" answer
+      answer = 'watched';
     } else if (!answer) {
       return;
     }
@@ -359,7 +231,7 @@ export default function Quest() {
     });
   };
 
-  if (questionsLoading || progressLoading || globalStatusLoading || !destination) {
+  if (questionsLoading || progressLoading || !destination) {
     return (
       <div className="min-h-screen bg-gradient-sky flex items-center justify-center">
         <div className="text-center space-y-4">
@@ -400,10 +272,10 @@ export default function Quest() {
           />
         </div>
 
-        {/* FACT Badge - Top Right */}
+        {/* Question Badge - Top Right */}
         <div className="absolute top-4 right-4 z-20">
-          <div className="badge-fact" data-testid="badge-fact-number">
-            FACT #{currentRoundStep}
+          <div className="badge-fact" data-testid="badge-question-number">
+            Q{currentQuestionNumber}
           </div>
         </div>
 
@@ -416,616 +288,485 @@ export default function Quest() {
           <ArrowLeft className="w-6 h-6 text-black" />
         </button>
 
-      <div className="max-w-4xl mx-auto p-4 md:p-8">
-        {/* Global Challenge Banner */}
-        {globalStatus && (
-          <div className="card-3d p-4 mb-6 animate-in fade-in-50 duration-200 bg-gradient-to-r from-blue-500 to-purple-500 text-white">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-3">
-                <Target className="w-6 h-6" />
-                <div>
-                  <p className="text-sm font-semibold opacity-90">Current Global Challenge</p>
-                  <h3 className="font-display font-bold text-lg" data-testid="text-global-challenge">
-                    {getRoundLabel(globalStatus.currentGlobalRound)}
-                  </h3>
-                </div>
+        <div className="max-w-4xl mx-auto p-4 md:p-8">
+          {/* Progress Section */}
+          <div className="card-3d p-6 mb-6 animate-in fade-in-50 duration-300">
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <h3 className="font-display font-bold text-lg" data-testid="text-destination-name">
+                {destination.name}
+              </h3>
+              <Badge data-testid="badge-progress-text">
+                {questionsCompleted} of 10 Complete
+              </Badge>
+            </div>
+            
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm text-gray-600">
+                <span>Question {currentQuestionNumber} of 10</span>
+                <span>{Math.round(progressPercentage)}%</span>
               </div>
-              {globalStatus.unlockedDestinationsCount > 0 && (
-                <Badge className="bg-white/20 text-white border-white/30" data-testid="badge-destinations-progress">
-                  {globalStatus.unlockedDestinationsCount} {globalStatus.unlockedDestinationsCount === 1 ? 'Country' : 'Countries'} Started
-                </Badge>
-              )}
+              <Progress value={progressPercentage} className="h-3" data-testid="progress-bar" />
             </div>
           </div>
-        )}
 
-        {/* Round Progress Indicator */}
-        <div className="card-3d p-6 mb-6 animate-in fade-in-50 duration-300">
-          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-            <h3 className="font-display font-bold text-lg">Learning Rounds</h3>
-            <Badge data-testid="badge-rounds-completed">
-              {globalStatus?.completedRounds?.length || 0} of 5 Completed Globally
-            </Badge>
-          </div>
-          
-          <div className="flex gap-3 justify-center flex-wrap">
-            {[
-              { round: 'flag' as const, label: 'Flag', icon: 'FLAG' },
-              { round: 'capital' as const, label: 'Capital', icon: 'CAP' },
-              { round: 'culture' as const, label: 'Culture', icon: 'CUL' },
-              { round: 'geography' as const, label: 'Geography', icon: 'GEO' },
-              { round: 'advanced' as const, label: 'Advanced', icon: 'ADV' }
-            ].map(({ round, label, icon }) => {
-              const isCompleteGlobally = globalStatus?.completedRounds?.includes(round);
-              const isCurrentGlobal = globalStatus?.currentGlobalRound === round;
-              const isLocked = globalStatus?.lockedRounds?.includes(round);
-              const isCompleteOnThisDestination = progress?.roundsCompleted?.some(r => r.round === round);
-              
-              const roundIndicator = (
-                <div
-                  key={round}
-                  className={`flex flex-col items-center gap-1 p-3 rounded-lg transition-all ${
-                    isCompleteGlobally ? 'bg-green-100 ring-2 ring-green-500' : 
-                    isCurrentGlobal ? 'bg-blue-100 ring-2 ring-blue-500' : 
-                    isLocked ? 'bg-gray-100 opacity-60' :
-                    'bg-gray-100'
-                  }`}
-                  data-testid={`round-indicator-${round}`}
-                >
-                  <span className="text-2xl">{icon}</span>
-                  <span className="text-xs font-semibold">{label}</span>
+          {/* Video Question Card */}
+          {currentQuestion.questionType === 'video' && (
+            <div className="card-mobile overflow-hidden max-w-md mx-auto">
+              {/* Video Thumbnail/Placeholder */}
+              <div className="w-full aspect-video bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center relative">
+                <div className="absolute inset-0 bg-black/20" />
+                <div className="relative z-10 text-center text-white">
+                  <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Play className="w-10 h-10 ml-1" />
+                  </div>
+                  <p className="text-sm font-semibold">
+                    {currentQuestion.videoType === 'intro' ? '🎬 Introduction Video' : '🎉 Celebration Video'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Video Script Content */}
+              <div className="bg-card-cyan p-8 space-y-6">
+                <div className="space-y-4">
+                  <Badge className="text-lg px-4 py-2 bg-purple-500 text-white" data-testid="badge-video-type">
+                    {currentQuestion.videoType === 'intro' ? 'Welcome!' : 'Congratulations!'}
+                  </Badge>
                   
-                  {/* Status indicators */}
-                  {isCompleteGlobally && (
-                    <div className="flex items-center gap-1" data-testid={`round-complete-${round}`}>
-                      <CheckCircle2 className="w-4 h-4 text-green-600" />
-                      <span className="text-xs text-green-700 font-bold">Complete</span>
+                  <div className="bg-white/50 rounded-2xl p-6 space-y-3">
+                    <h2 className="text-lg font-bold text-black" data-testid="text-video-title">
+                      {currentQuestion.questionText}
+                    </h2>
+                    <div className="text-gray-700 leading-relaxed whitespace-pre-line" data-testid="text-video-script">
+                      {currentQuestion.videoScript}
                     </div>
-                  )}
-                  {isCurrentGlobal && !isCompleteGlobally && (
-                    <div className="flex items-center gap-1" data-testid={`round-current-${round}`}>
-                      <Target className="w-4 h-4 text-blue-600" />
-                      <span className="text-xs text-blue-700 font-bold">Current</span>
+                  </div>
+
+                  {/* Fun Facts for Outro Video */}
+                  {currentQuestion.videoType === 'outro' && destination.funFacts && destination.funFacts.length > 0 && (
+                    <div className="bg-blue-50 rounded-2xl p-6 space-y-3">
+                      <h3 className="font-bold text-blue-900 flex items-center gap-2">
+                        <Sparkles className="w-5 h-5" />
+                        Fun Facts About {destination.name}!
+                      </h3>
+                      <ul className="space-y-2 text-sm text-gray-700">
+                        {destination.funFacts.map((fact, index) => (
+                          <li key={index} className="flex gap-2">
+                            <span className="text-blue-500">•</span>
+                            <span>{fact}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                  )}
-                  {isLocked && (
-                    <div className="flex items-center gap-1" data-testid={`round-locked-${round}`}>
-                      <Lock className="w-4 h-4 text-gray-500" />
-                      <span className="text-xs text-gray-600 font-bold">Locked</span>
-                    </div>
-                  )}
-                  
-                  {/* This destination completion */}
-                  {isCompleteOnThisDestination && !isCompleteGlobally && (
-                    <span className="text-xs text-gray-500">Current</span>
                   )}
                 </div>
-              );
 
-              // Wrap with tooltip if locked
-              if (isLocked) {
-                return (
-                  <Tooltip key={round}>
-                    <TooltipTrigger asChild>
-                      {roundIndicator}
-                    </TooltipTrigger>
-                    <TooltipContent data-testid={`tooltip-locked-${round}`}>
-                      <p className="font-semibold">Complete {getRoundLabel(globalStatus?.currentGlobalRound || 'flag')} on all countries first!</p>
-                    </TooltipContent>
-                  </Tooltip>
-                );
-              }
-
-              return roundIndicator;
-            })}
-          </div>
-        </div>
-
-        {/* Round Context */}
-        {currentQuestion && (
-          <div className="mb-4 text-center animate-in fade-in-50 duration-400">
-            <Badge className="text-lg px-4 py-2 mb-2" data-testid="badge-round-context">
-              Round {getRoundNumber(currentRound)}: {getRoundLabel(currentRound)}
-            </Badge>
-            <p className="text-sm text-white/80 mt-2" data-testid="text-round-description">
-              {getRoundDescription(currentRound)}
-            </p>
-          </div>
-        )}
-
-        {/* Question Card - Mobile App Style */}
-        <div className="card-mobile overflow-hidden max-w-md mx-auto">
-          {/* Image Section (if media exists) */}
-          {currentQuestion.mediaPath && (
-            <div className="w-full aspect-[4/3]">
-              <img 
-                src={currentQuestion.mediaPath} 
-                alt="Question media" 
-                className="w-full h-full object-cover"
-              />
+                {/* Continue Button */}
+                <button
+                  onClick={handleSubmitAnswer}
+                  disabled={submitAnswerMutation.isPending}
+                  className="btn-pill-primary w-full"
+                  data-testid="button-continue-video"
+                >
+                  {submitAnswerMutation.isPending ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Loading...
+                    </span>
+                  ) : (
+                    currentQuestion.videoType === 'outro' ? 'Complete Quest!' : 'Continue'
+                  )}
+                </button>
+              </div>
             </div>
           )}
 
-          {/* Light Cyan Section with Question */}
-          <div className="bg-card-cyan p-8 space-y-6">
-            {/* Question Text */}
-            <h2 className="text-lg font-bold text-black text-center leading-relaxed" data-testid="text-question">
-              {currentQuestion.questionText}
-            </h2>
-
-          {/* Answer Options - Different UI based on question type */}
-          <div className="max-w-2xl mx-auto">
-            {/* 1. Fill in the Blank - Text Input */}
-            {currentQuestion.questionType === 'fill_in_blank' && (
-              <div className="space-y-4">
-                <Input
-                  type="text"
-                  value={textAnswer}
-                  onChange={(e) => setTextAnswer(e.target.value)}
-                  placeholder="Type your answer here..."
-                  className="text-lg h-14 text-center"
-                  data-testid="input-fill-in-blank"
-                  disabled={submitAnswerMutation.isPending}
-                />
-              </div>
-            )}
-
-            {/* 2. True/False - Two Large Buttons */}
-            {currentQuestion.questionType === 'true_false' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <button
-                  onClick={() => handleAnswerSelect('true')}
-                  disabled={submitAnswerMutation.isPending}
-                  className={`p-8 rounded-2xl transition-all text-xl font-bold ${
-                    selectedAnswer === 'true'
-                      ? 'bg-green-500 text-white shadow-elevated scale-105'
-                      : 'bg-gray-50 hover:bg-gray-100 text-gray-900'
-                  } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  data-testid="button-true"
-                >
-                  <div className="flex flex-col items-center gap-3">
-                    <Check className="w-12 h-12" />
-                    <span>TRUE</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => handleAnswerSelect('false')}
-                  disabled={submitAnswerMutation.isPending}
-                  className={`p-8 rounded-2xl transition-all text-xl font-bold ${
-                    selectedAnswer === 'false'
-                      ? 'bg-red-500 text-white shadow-elevated scale-105'
-                      : 'bg-gray-50 hover:bg-gray-100 text-gray-900'
-                  } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  data-testid="button-false"
-                >
-                  <div className="flex flex-col items-center gap-3">
-                    <X className="w-12 h-12" />
-                    <span>FALSE</span>
-                  </div>
-                </button>
-              </div>
-            )}
-
-            {/* 3. Word Scramble - Show scrambled letters + Text Input */}
-            {currentQuestion.questionType === 'word_scramble' && (
-              <div className="space-y-6">
-                <div className="bg-blue-50 p-6 rounded-2xl">
-                  <p className="text-sm text-gray-600 mb-2 text-center">Unscramble these letters:</p>
-                  <p className="text-3xl font-bold text-center tracking-wider text-blue-700" data-testid="text-scrambled-word">
-                    {currentQuestion.options?.[0] || currentQuestion.correctAnswer.split('').sort(() => Math.random() - 0.5).join('')}
-                  </p>
+          {/* Regular Question Card */}
+          {currentQuestion.questionType !== 'video' && (
+            <div className="card-mobile overflow-hidden max-w-md mx-auto">
+              {/* Image Section (if media exists) */}
+              {currentQuestion.mediaPath && (
+                <div className="w-full aspect-[4/3]">
+                  <img 
+                    src={currentQuestion.mediaPath} 
+                    alt="Question media" 
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <Input
-                  type="text"
-                  value={textAnswer}
-                  onChange={(e) => setTextAnswer(e.target.value)}
-                  placeholder="Type the unscrambled word..."
-                  className="text-lg h-14 text-center"
-                  data-testid="input-word-scramble"
-                  disabled={submitAnswerMutation.isPending}
-                />
-              </div>
-            )}
+              )}
 
-            {/* 3b. Cryptogram - Show letters in pill badges + Text Input */}
-            {currentQuestion.questionType === 'cryptogram' && (
-              <div className="space-y-6">
-                <div className="bg-purple-50 p-6 rounded-2xl">
-                  <p className="text-sm text-gray-600 mb-4 text-center">Unscramble these letters:</p>
-                  <div className="flex flex-wrap gap-2 justify-center">
-                    {(currentQuestion.options?.[0] || '').split(',').map((letter, index) => (
-                      <Badge key={index} className="text-lg px-4 py-2 bg-purple-500 text-white font-bold">
-                        {letter.trim()}
-                      </Badge>
-                    ))}
+              {/* Light Cyan Section with Question */}
+              <div className="bg-card-cyan p-8 space-y-6">
+                {/* Topic Badge */}
+                {currentQuestion.topic && (
+                  <div className="flex justify-center">
+                    <Badge className="text-sm px-3 py-1" data-testid="badge-topic">
+                      {currentQuestion.topic.replace(/_/g, ' ').toUpperCase()}
+                    </Badge>
                   </div>
-                </div>
-                <Input
-                  type="text"
-                  value={textAnswer}
-                  onChange={(e) => setTextAnswer(e.target.value)}
-                  placeholder="Type your answer..."
-                  className="text-lg h-14 text-center"
-                  data-testid="input-cryptogram"
-                  disabled={submitAnswerMutation.isPending}
-                />
-              </div>
-            )}
-
-            {/* 4. Matching - Click to Match Pairs */}
-            {currentQuestion.questionType === 'matching' && currentQuestion.matchingPairs && (
-              <div className="space-y-4">
-                <p className="text-sm text-gray-600 text-center mb-4">Click items to match them together</p>
-                <div className="grid grid-cols-2 gap-6">
-                  {/* Left Column */}
-                  <div className="space-y-3">
-                    <p className="text-xs font-semibold text-gray-500 text-center mb-2">Match From</p>
-                    {currentQuestion.matchingPairs.map((pair, index) => {
-                      const isMatched = matchedPairs.some(mp => mp.left === pair.left);
-                      const isSelected = selectedLeftItem === pair.left;
-                      return (
-                        <button
-                          key={index}
-                          onClick={() => {
-                            if (isMatched) return;
-                            setSelectedLeftItem(isSelected ? null : pair.left);
-                          }}
-                          disabled={isMatched || submitAnswerMutation.isPending}
-                          className={`w-full p-4 rounded-xl transition-all text-left ${
-                            isMatched ? 'bg-green-100 text-green-700 cursor-not-allowed' :
-                            isSelected ? 'bg-blue-500 text-white shadow-elevated scale-105' :
-                            'bg-gray-50 hover:bg-gray-100 text-gray-900'
-                          }`}
-                          data-testid={`button-match-left-${index}`}
-                        >
-                          <span className="font-semibold">{pair.left}</span>
-                          {isMatched && <Check className="ml-2 w-4 h-4 inline" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Right Column */}
-                  <div className="space-y-3">
-                    <p className="text-xs font-semibold text-gray-500 text-center mb-2">Match To</p>
-                    {currentQuestion.matchingPairs.map((pair, index) => {
-                      const isMatched = matchedPairs.some(mp => mp.right === pair.right);
-                      return (
-                        <button
-                          key={index}
-                          onClick={() => {
-                            if (!selectedLeftItem || isMatched) return;
-                            setMatchedPairs([...matchedPairs, { left: selectedLeftItem, right: pair.right }]);
-                            setSelectedLeftItem(null);
-                          }}
-                          disabled={!selectedLeftItem || isMatched || submitAnswerMutation.isPending}
-                          className={`w-full p-4 rounded-xl transition-all text-left ${
-                            isMatched ? 'bg-green-100 text-green-700 cursor-not-allowed' :
-                            selectedLeftItem && !isMatched ? 'bg-purple-50 hover:bg-purple-100 text-purple-900' :
-                            'bg-gray-100 text-gray-400 cursor-not-allowed'
-                          }`}
-                          data-testid={`button-match-right-${index}`}
-                        >
-                          <span className="font-semibold">{pair.right}</span>
-                          {isMatched && <Check className="ml-2 w-4 h-4 inline" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                {matchedPairs.length > 0 && (
-                  <button
-                    onClick={() => {
-                      setMatchedPairs([]);
-                      setSelectedLeftItem(null);
-                    }}
-                    className="btn-pill-white text-sm mt-4 mx-auto block"
-                    data-testid="button-reset-matches"
-                  >
-                    Reset Matches
-                  </button>
                 )}
-              </div>
-            )}
 
-            {/* 4b. Match - Click to Match Items */}
-            {currentQuestion.questionType === 'match' && currentQuestion.matchingPairs && (
-              <div className="space-y-4">
-                <p className="text-sm text-gray-600 text-center mb-4">Click items to match them together</p>
-                <div className="grid grid-cols-2 gap-6">
-                  {/* Left Column */}
-                  <div className="space-y-3">
-                    <p className="text-xs font-semibold text-gray-500 text-center mb-2">Match From</p>
-                    {currentQuestion.matchingPairs.map((pair, index) => {
-                      const isMatched = matchedPairs.some(mp => mp.left === pair.left);
-                      const isSelected = selectedLeftItem === pair.left;
-                      return (
-                        <button
-                          key={index}
-                          onClick={() => {
-                            if (isMatched) return;
-                            setSelectedLeftItem(isSelected ? null : pair.left);
-                          }}
-                          disabled={isMatched || submitAnswerMutation.isPending}
-                          className={`w-full p-4 rounded-xl transition-all text-left ${
-                            isMatched ? 'bg-green-100 text-green-700 cursor-not-allowed' :
-                            isSelected ? 'bg-blue-500 text-white shadow-elevated scale-105' :
-                            'bg-gray-50 hover:bg-gray-100 text-gray-900'
-                          }`}
-                          data-testid={`button-match-left-${index}`}
-                        >
-                          <span className="font-semibold">{pair.left}</span>
-                          {isMatched && <Check className="ml-2 w-4 h-4 inline" />}
-                        </button>
-                      );
-                    })}
-                  </div>
+                {/* Question Text */}
+                <h2 className="text-lg font-bold text-black text-center leading-relaxed" data-testid="text-question">
+                  {currentQuestion.questionText}
+                </h2>
 
-                  {/* Right Column */}
-                  <div className="space-y-3">
-                    <p className="text-xs font-semibold text-gray-500 text-center mb-2">Match To</p>
-                    {currentQuestion.matchingPairs.map((pair, index) => {
-                      const isMatched = matchedPairs.some(mp => mp.right === pair.right);
-                      return (
-                        <button
-                          key={index}
-                          onClick={() => {
-                            if (!selectedLeftItem || isMatched) return;
-                            setMatchedPairs([...matchedPairs, { left: selectedLeftItem, right: pair.right }]);
-                            setSelectedLeftItem(null);
-                          }}
-                          disabled={!selectedLeftItem || isMatched || submitAnswerMutation.isPending}
-                          className={`w-full p-4 rounded-xl transition-all text-left ${
-                            isMatched ? 'bg-green-100 text-green-700 cursor-not-allowed' :
-                            selectedLeftItem && !isMatched ? 'bg-purple-50 hover:bg-purple-100 text-purple-900' :
-                            'bg-gray-100 text-gray-400 cursor-not-allowed'
-                          }`}
-                          data-testid={`button-match-right-${index}`}
-                        >
-                          <span className="font-semibold">{pair.right}</span>
-                          {isMatched && <Check className="ml-2 w-4 h-4 inline" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                {matchedPairs.length > 0 && (
-                  <button
-                    onClick={() => {
-                      setMatchedPairs([]);
-                      setSelectedLeftItem(null);
-                    }}
-                    className="btn-pill-white text-sm mt-4 mx-auto block"
-                    data-testid="button-reset-matches"
-                  >
-                    Reset Matches
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* 5. Ordering - Numbered Buttons to Reorder */}
-            {currentQuestion.questionType === 'ordering' && currentQuestion.orderItems && (
-              <div className="space-y-4">
-                <p className="text-sm text-gray-600 text-center mb-4">Click items to arrange them in the correct order</p>
-                <div className="space-y-3">
-                  {orderedItems.map((item, index) => (
-                    <div key={index} className="flex items-center gap-3">
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => {
-                            if (index === 0) return;
-                            const newOrder = [...orderedItems];
-                            [newOrder[index], newOrder[index - 1]] = [newOrder[index - 1], newOrder[index]];
-                            setOrderedItems(newOrder);
-                          }}
-                          disabled={index === 0 || submitAnswerMutation.isPending}
-                          className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed"
-                          data-testid={`button-move-up-${index}`}
-                        >
-                          <ArrowUpDown className="w-4 h-4 rotate-180" />
-                        </button>
-                        <button
-                          onClick={() => {
-                            if (index === orderedItems.length - 1) return;
-                            const newOrder = [...orderedItems];
-                            [newOrder[index], newOrder[index + 1]] = [newOrder[index + 1], newOrder[index]];
-                            setOrderedItems(newOrder);
-                          }}
-                          disabled={index === orderedItems.length - 1 || submitAnswerMutation.isPending}
-                          className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed"
-                          data-testid={`button-move-down-${index}`}
-                        >
-                          <ArrowUpDown className="w-4 h-4" />
-                        </button>
-                      </div>
-                      <div className="flex-1 p-4 rounded-xl bg-blue-50 border-2 border-blue-200">
-                        <div className="flex items-center gap-3">
-                          <span className="w-8 h-8 rounded-full bg-blue-500 text-white font-bold flex items-center justify-center">
-                            {index + 1}
-                          </span>
-                          <span className="font-semibold text-gray-900" data-testid={`text-order-item-${index}`}>{item}</span>
-                        </div>
-                      </div>
+                {/* Answer Options - Different UI based on question type */}
+                <div className="max-w-2xl mx-auto">
+                  {/* 1. Fill in the Blank - Text Input */}
+                  {currentQuestion.questionType === 'fill_in_blank' && (
+                    <div className="space-y-4">
+                      <Input
+                        type="text"
+                        value={textAnswer}
+                        onChange={(e) => setTextAnswer(e.target.value)}
+                        placeholder="Type your answer here..."
+                        className="text-lg h-14 text-center"
+                        data-testid="input-fill-in-blank"
+                        disabled={submitAnswerMutation.isPending}
+                      />
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
+                  )}
 
-            {/* 6. Flag Recognition - Flag Images */}
-            {currentQuestion.questionType === 'flag_recognition' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {currentQuestion.options.map((option, index) => {
-                  const flagCode = getCountryCodeFromFlag(option);
-                  return (
-                    <button
-                      key={index}
-                      onClick={() => handleAnswerSelect(option)}
-                      disabled={submitAnswerMutation.isPending}
-                      className={`p-6 rounded-2xl transition-all ${
-                        selectedAnswer === option
-                          ? 'bg-blue-500 text-white shadow-elevated scale-105'
-                          : 'bg-gray-50 hover:bg-gray-100'
-                      } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
-                      data-testid={`button-answer-${index}`}
-                    >
-                      <div className="flex items-center justify-center gap-4">
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
-                          selectedAnswer === option
-                            ? 'bg-white text-blue-500'
-                            : 'bg-gray-200 text-gray-700'
-                        }`}>
-                          {String.fromCharCode(65 + index)}
+                  {/* 2. True/False - Two Large Buttons */}
+                  {currentQuestion.questionType === 'true_false' && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <button
+                        onClick={() => handleAnswerSelect('true')}
+                        disabled={submitAnswerMutation.isPending}
+                        className={`p-8 rounded-2xl transition-all text-xl font-bold ${
+                          selectedAnswer === 'true'
+                            ? 'bg-green-500 text-white shadow-elevated scale-105'
+                            : 'bg-gray-50 hover:bg-gray-100 text-gray-900'
+                        } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        data-testid="button-true"
+                      >
+                        <div className="flex flex-col items-center gap-3">
+                          <Check className="w-12 h-12" />
+                          <span>TRUE</span>
                         </div>
-                        {flagCode ? (
-                          <div className="w-32 h-20 rounded-lg overflow-hidden border-2 border-gray-300 shadow-sm">
-                            <img 
-                              src={getFlagUrl(flagCode, 'w160')} 
-                              alt={`Flag option ${String.fromCharCode(65 + index)}`}
-                              className="w-full h-full object-cover"
-                            />
+                      </button>
+                      <button
+                        onClick={() => handleAnswerSelect('false')}
+                        disabled={submitAnswerMutation.isPending}
+                        className={`p-8 rounded-2xl transition-all text-xl font-bold ${
+                          selectedAnswer === 'false'
+                            ? 'bg-red-500 text-white shadow-elevated scale-105'
+                            : 'bg-gray-50 hover:bg-gray-100 text-gray-900'
+                        } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        data-testid="button-false"
+                      >
+                        <div className="flex flex-col items-center gap-3">
+                          <X className="w-12 h-12" />
+                          <span>FALSE</span>
+                        </div>
+                      </button>
+                    </div>
+                  )}
+
+                  {/* 3. Word Scramble - Show scrambled letters + Text Input */}
+                  {currentQuestion.questionType === 'word_scramble' && (
+                    <div className="space-y-6">
+                      <div className="bg-blue-50 p-6 rounded-2xl">
+                        <p className="text-sm text-gray-600 mb-2 text-center">Unscramble these letters:</p>
+                        <p className="text-3xl font-bold text-center tracking-wider text-blue-700" data-testid="text-scrambled-word">
+                          {currentQuestion.options?.[0] || currentQuestion.correctAnswer.split('').sort(() => Math.random() - 0.5).join('')}
+                        </p>
+                      </div>
+                      <Input
+                        type="text"
+                        value={textAnswer}
+                        onChange={(e) => setTextAnswer(e.target.value)}
+                        placeholder="Type the unscrambled word..."
+                        className="text-lg h-14 text-center"
+                        data-testid="input-word-scramble"
+                        disabled={submitAnswerMutation.isPending}
+                      />
+                    </div>
+                  )}
+
+                  {/* 3b. Cryptogram - Show letters in pill badges + Text Input */}
+                  {currentQuestion.questionType === 'cryptogram' && (
+                    <div className="space-y-6">
+                      <div className="bg-purple-50 p-6 rounded-2xl">
+                        <p className="text-sm text-gray-600 mb-4 text-center">Unscramble these letters:</p>
+                        <div className="flex flex-wrap gap-2 justify-center">
+                          {(currentQuestion.options?.[0] || '').split(',').map((letter, index) => (
+                            <Badge key={index} className="text-lg px-4 py-2 bg-purple-500 text-white font-bold">
+                              {letter.trim()}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                      <Input
+                        type="text"
+                        value={textAnswer}
+                        onChange={(e) => setTextAnswer(e.target.value)}
+                        placeholder="Type your answer..."
+                        className="text-lg h-14 text-center"
+                        data-testid="input-cryptogram"
+                        disabled={submitAnswerMutation.isPending}
+                      />
+                    </div>
+                  )}
+
+                  {/* 4. Matching - Click to Match Pairs */}
+                  {currentQuestion.questionType === 'matching' && currentQuestion.matchingPairs && (
+                    <div className="space-y-4">
+                      <p className="text-sm text-gray-600 text-center mb-4">Click items to match them together</p>
+                      <div className="grid grid-cols-2 gap-6">
+                        {/* Left Column */}
+                        <div className="space-y-3">
+                          <p className="text-xs font-semibold text-gray-500 text-center mb-2">Match From</p>
+                          {currentQuestion.matchingPairs.map((pair, index) => {
+                            const isMatched = matchedPairs.some(mp => mp.left === pair.left);
+                            const isSelected = selectedLeftItem === pair.left;
+                            return (
+                              <button
+                                key={index}
+                                onClick={() => {
+                                  if (isMatched) return;
+                                  setSelectedLeftItem(isSelected ? null : pair.left);
+                                }}
+                                disabled={isMatched || submitAnswerMutation.isPending}
+                                className={`w-full p-4 rounded-xl text-left transition-all ${
+                                  isMatched 
+                                    ? 'bg-green-100 text-green-700 opacity-60 cursor-not-allowed'
+                                    : isSelected
+                                    ? 'bg-blue-500 text-white shadow-elevated scale-105'
+                                    : 'bg-gray-50 hover:bg-gray-100 text-gray-900'
+                                }`}
+                                data-testid={`button-match-left-${index}`}
+                              >
+                                {pair.left}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* Right Column */}
+                        <div className="space-y-3">
+                          <p className="text-xs font-semibold text-gray-500 text-center mb-2">Match To</p>
+                          {currentQuestion.matchingPairs.map((pair, index) => {
+                            const isMatched = matchedPairs.some(mp => mp.right === pair.right);
+                            return (
+                              <button
+                                key={index}
+                                onClick={() => {
+                                  if (!selectedLeftItem || isMatched) return;
+                                  setMatchedPairs([...matchedPairs, { left: selectedLeftItem, right: pair.right }]);
+                                  setSelectedLeftItem(null);
+                                }}
+                                disabled={isMatched || !selectedLeftItem || submitAnswerMutation.isPending}
+                                className={`w-full p-4 rounded-xl text-left transition-all ${
+                                  isMatched
+                                    ? 'bg-green-100 text-green-700 opacity-60 cursor-not-allowed'
+                                    : !selectedLeftItem
+                                    ? 'bg-gray-100 text-gray-500 cursor-not-allowed'
+                                    : 'bg-gray-50 hover:bg-gray-100 text-gray-900'
+                                }`}
+                                data-testid={`button-match-right-${index}`}
+                              >
+                                {pair.right}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Reset Button */}
+                      {matchedPairs.length > 0 && (
+                        <button
+                          onClick={() => {
+                            setMatchedPairs([]);
+                            setSelectedLeftItem(null);
+                          }}
+                          className="text-sm text-blue-600 hover:text-blue-700 mx-auto block"
+                          data-testid="button-reset-matches"
+                        >
+                          Reset Matches
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {/* 5. Ordering - Drag to Reorder (simplified click-to-move) */}
+                  {currentQuestion.questionType === 'ordering' && (
+                    <div className="space-y-4">
+                      <p className="text-sm text-gray-600 text-center mb-4">Click the arrows to arrange in correct order</p>
+                      <div className="space-y-3">
+                        {orderedItems.map((item, index) => (
+                          <div key={index} className="flex items-center gap-2">
+                            <span className="text-sm font-bold text-gray-500 w-6">{index + 1}.</span>
+                            <div className="flex-1 p-4 bg-gray-50 rounded-xl">
+                              {item}
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <button
+                                onClick={() => {
+                                  if (index === 0) return;
+                                  const newItems = [...orderedItems];
+                                  [newItems[index], newItems[index - 1]] = [newItems[index - 1], newItems[index]];
+                                  setOrderedItems(newItems);
+                                }}
+                                disabled={index === 0 || submitAnswerMutation.isPending}
+                                className="p-1 rounded bg-blue-500 text-white disabled:opacity-30 disabled:cursor-not-allowed"
+                                data-testid={`button-move-up-${index}`}
+                              >
+                                <ArrowUpDown className="w-4 h-4 rotate-180" />
+                              </button>
+                              <button
+                                onClick={() => {
+                                  if (index === orderedItems.length - 1) return;
+                                  const newItems = [...orderedItems];
+                                  [newItems[index], newItems[index + 1]] = [newItems[index + 1], newItems[index]];
+                                  setOrderedItems(newItems);
+                                }}
+                                disabled={index === orderedItems.length - 1 || submitAnswerMutation.isPending}
+                                className="p-1 rounded bg-blue-500 text-white disabled:opacity-30 disabled:cursor-not-allowed"
+                                data-testid={`button-move-down-${index}`}
+                              >
+                                <ArrowUpDown className="w-4 h-4" />
+                              </button>
+                            </div>
                           </div>
-                        ) : (
-                          <span className="text-4xl" aria-label={`Flag option ${String.fromCharCode(65 + index)}`}>
-                            {option}
-                          </span>
-                        )}
+                        ))}
                       </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* 7. Multiple Choice - Regular Text Options */}
-            {currentQuestion.questionType === 'multiple_choice' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {currentQuestion.options.map((option, index) => (
-                  <button
-                    key={index}
-                    onClick={() => handleAnswerSelect(option)}
-                    disabled={submitAnswerMutation.isPending}
-                    className={`p-6 rounded-2xl transition-all ${
-                      selectedAnswer === option
-                        ? 'bg-blue-500 text-white shadow-elevated scale-105'
-                        : 'bg-gray-50 hover:bg-gray-100'
-                    } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    data-testid={`button-answer-${index}`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
-                        selectedAnswer === option
-                          ? 'bg-white text-blue-500'
-                          : 'bg-gray-200 text-gray-700'
-                      }`}>
-                        {String.fromCharCode(65 + index)}
-                      </div>
-                      <span className={`font-bold text-lg ${selectedAnswer === option ? 'text-white' : 'text-gray-900'}`}>{option}</span>
+                      <button
+                        onClick={() => {
+                          if (currentQuestion.orderItems) {
+                            setOrderedItems([...currentQuestion.orderItems].sort(() => Math.random() - 0.5));
+                          }
+                        }}
+                        className="text-sm text-blue-600 hover:text-blue-700 mx-auto block flex items-center gap-2"
+                        data-testid="button-shuffle-items"
+                      >
+                        <Shuffle className="w-4 h-4" />
+                        Shuffle
+                      </button>
                     </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+                  )}
 
-            {/* Hint */}
-            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-2xl">
-              <div className="flex items-start gap-3">
-                <Lightbulb className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="text-xs font-bold text-yellow-800 uppercase">Hint</p>
-                  <p className="text-sm text-gray-700 mt-1">{currentQuestion.hintText}</p>
+                  {/* 6. Multiple Choice / Flag Recognition - Grid of Options */}
+                  {(currentQuestion.questionType === 'multiple_choice' || currentQuestion.questionType === 'flag_recognition') && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {currentQuestion.options?.map((option, index) => {
+                        const countryCode = getCountryCodeFromFlag(option);
+                        const isFlag = currentQuestion.questionType === 'flag_recognition' || countryCode;
+                        
+                        return (
+                          <button
+                            key={index}
+                            onClick={() => handleAnswerSelect(option)}
+                            disabled={submitAnswerMutation.isPending}
+                            className={`p-6 rounded-2xl transition-all ${
+                              selectedAnswer === option
+                                ? 'bg-blue-500 text-white shadow-elevated scale-105'
+                                : 'bg-gray-50 hover:bg-gray-100 text-gray-900'
+                            } ${submitAnswerMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            data-testid={`button-option-${index}`}
+                          >
+                            {isFlag && countryCode ? (
+                              <div className="flex flex-col items-center gap-3">
+                                <img 
+                                  src={getFlagUrl(countryCode)} 
+                                  alt={`Flag ${index + 1}`}
+                                  className="w-20 h-14 object-cover rounded shadow-md"
+                                />
+                                {option.length > 3 && <span className="text-sm">{option}</span>}
+                              </div>
+                            ) : (
+                              <span className="font-semibold">{option}</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
+
+                {/* Hint Button */}
+                {currentQuestion.hintText && (
+                  <div className="flex justify-center">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button className="text-yellow-600 hover:text-yellow-700 flex items-center gap-2" data-testid="button-hint">
+                          <Lightbulb className="w-5 h-5" />
+                          <span className="text-sm font-semibold">Need a hint?</span>
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-xs" data-testid="tooltip-hint">
+                        <p>{currentQuestion.hintText}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                )}
+
+                {/* Submit Button */}
+                <button
+                  onClick={handleSubmitAnswer}
+                  disabled={submitAnswerMutation.isPending || (
+                    !selectedAnswer && 
+                    !textAnswer && 
+                    matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0) &&
+                    orderedItems.length === 0
+                  )}
+                  className="btn-pill-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-testid="button-submit"
+                >
+                  {submitAnswerMutation.isPending ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Checking...
+                    </span>
+                  ) : (
+                    `SUBMIT ANSWER ${currentQuestionNumber < 10 ? `(${10 - currentQuestionNumber} left)` : ''}`
+                  )}
+                </button>
               </div>
             </div>
-
-            {/* Submit Button */}
-            <button
-              className="btn-pill-white w-full"
-              onClick={handleSubmitAnswer}
-              disabled={
-                submitAnswerMutation.isPending ||
-                (currentQuestion.questionType === 'fill_in_blank' && !textAnswer.trim()) ||
-                (currentQuestion.questionType === 'word_scramble' && !textAnswer.trim()) ||
-                (currentQuestion.questionType === 'cryptogram' && !textAnswer.trim()) ||
-                (currentQuestion.questionType === 'matching' && matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0)) ||
-                (currentQuestion.questionType === 'match' && matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0)) ||
-                (currentQuestion.questionType === 'ordering' && orderedItems.length === 0) ||
-                ((currentQuestion.questionType === 'multiple_choice' || currentQuestion.questionType === 'flag_recognition' || currentQuestion.questionType === 'true_false') && !selectedAnswer)
-              }
-              data-testid="button-submit-answer"
-            >
-              {submitAnswerMutation.isPending ? "CHECKING..." : currentStep === totalSteps ? 'FINISH QUEST' : 'NEXT QUESTION'}
-            </button>
-          </div>
+          )}
         </div>
       </div>
-      </div>
 
-      {/* Flag Reward Modal */}
-      <Dialog open={showFlagReward} onOpenChange={setShowFlagReward}>
-        <DialogContent 
-          className="max-w-2xl bg-gradient-ocean border-0 text-white"
-          data-testid="dialog-flag-reward"
-        >
-          <DialogHeader className="text-center space-y-4">
-            <div className="flex justify-center mb-4">
-              <div className="relative">
-                <Award className="w-20 h-20 text-yellow-300 animate-pulse" />
-                <Sparkles className="w-8 h-8 text-yellow-200 absolute -top-2 -right-2 animate-bounce" />
-                <Sparkles className="w-6 h-6 text-yellow-200 absolute -bottom-1 -left-1 animate-bounce delay-100" />
-              </div>
-            </div>
-            
-            <DialogTitle className="text-4xl font-bold gradient-text-gold animate-sparkle">
-              FLAG EARNED!
+      {/* Quest Completion Modal */}
+      <Dialog open={showCompletionModal} onOpenChange={setShowCompletionModal}>
+        <DialogContent className="sm:max-w-md" data-testid="modal-quest-complete">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-display text-center">
+              🎉 Quest Complete! 🎉
             </DialogTitle>
-            
-            <DialogDescription className="text-white/90 text-lg">
-              You've successfully learned all about {awardedFlag?.name}!
+            <DialogDescription className="text-center space-y-4 pt-4">
+              <p className="text-lg">
+                Amazing work! You've completed all 10 questions about <strong>{destination?.name}</strong>!
+              </p>
+              {destination?.funFacts && destination.funFacts.length > 0 && (
+                <div className="bg-blue-50 rounded-lg p-4 text-left">
+                  <p className="font-semibold text-blue-900 mb-2">You learned:</p>
+                  <ul className="space-y-1 text-sm text-gray-700">
+                    {destination.funFacts.slice(0, 3).map((fact, index) => (
+                      <li key={index} className="flex gap-2">
+                        <span className="text-blue-500">✓</span>
+                        <span>{fact}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <p className="text-sm text-gray-600">
+                Check your wardrobe for your new outfit from {destination?.name}!
+              </p>
             </DialogDescription>
           </DialogHeader>
-
-          {/* Flag Display - Match Globe Details Style */}
-          {awardedFlag && (
-            <div className="flex flex-col items-center gap-6 py-8">
-              <div className="text-center space-y-5">
-                <span className="inline-block animate-in zoom-in-50 duration-500 text-8xl drop-shadow-lg" aria-hidden="true">
-                  {(() => {
-                    // Get flag emoji from country code
-                    const country = Object.values(COUNTRIES_DATA).find(c => c.countryCode === awardedFlag.countryCode);
-                    return country?.flag || '';
-                  })()}
-                </span>
-                <div>
-                  <h3 className="text-3xl font-bold text-yellow-300 mb-2">
-                    {awardedFlag.name}
-                  </h3>
-                  <p className="text-white/90 text-lg">
-                    This flag now marks your achievement on the globe!
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Close Button */}
-          <div className="flex justify-center pb-4">
-            <button
-              onClick={() => {
-                setShowFlagReward(false);
-                queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
-                queryClient.invalidateQueries({ queryKey: ["/api/destinations", destinationId, "questions"] });
-                queryClient.invalidateQueries({ queryKey: ["/api/progress/global-status"] });
-                setLocation("/globe");
-              }}
-              className="btn-pill-action text-xl px-12 bg-yellow-400 hover:bg-yellow-500 text-gray-900"
-              data-testid="button-continue-globe"
-            >
-              CONTINUE TO GLOBE
-            </button>
-          </div>
+          <button
+            onClick={() => {
+              setShowCompletionModal(false);
+              setLocation('/globe');
+            }}
+            className="btn-pill-primary w-full"
+            data-testid="button-back-to-globe-complete"
+          >
+            BACK TO GLOBE
+          </button>
         </DialogContent>
       </Dialog>
     </>
