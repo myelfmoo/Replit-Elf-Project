@@ -71,7 +71,7 @@ export const questions = pgTable("questions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   destinationId: varchar("destination_id").notNull().references(() => destinations.id, { onDelete: "cascade" }),
   questionText: text("question_text").notNull(),
-  questionType: text("question_type").notNull(), // 'multiple_choice', 'fill_in_blank', 'true_false', 'matching', 'ordering', 'word_scramble', 'picture_choice', 'image_id', 'flag_recognition', 'cryptogram', 'match', 'video'
+  questionType: text("question_type").notNull(), // 'multiple_choice', 'fill_in_blank', 'true_false', 'matching', 'ordering', 'word_scramble', 'picture_choice', 'image_id', 'flag_recognition', 'cryptogram', 'match', 'video', 'word_search', 'crossword', 'hangman', 'boggle', 'typing_adventure'
   mediaPath: text("media_path"), // Path to image or video
   correctAnswer: text("correct_answer").notNull(),
   options: json("options").$type<string[]>(), // Array of answer options (optional for some types)
@@ -79,6 +79,18 @@ export const questions = pgTable("questions", {
   orderItems: json("order_items").$type<string[]>(), // For ordering questions
   cryptogramLetters: text("cryptogram_letters"), // Scrambled letters for cryptogram questions (e.g., "s,m,i,w,g,n,i,m")
   hintText: text("hint_text"), // Optional hint for the question
+  
+  // Word game data fields
+  wordSearchGrid: json("word_search_grid").$type<string[][]>(), // 2D array of letters
+  wordSearchWordList: json("word_search_word_list").$type<string[]>(), // Words to find
+  crosswordGrid: json("crossword_grid").$type<{row: number, col: number, letter: string, clueNum?: number}[]>(), // Crossword puzzle grid
+  crosswordClues: json("crossword_clues").$type<{num: number, direction: 'across'|'down', clue: string, answer: string}[]>(), // Clues
+  hangmanWord: text("hangman_word"), // Word to guess
+  hangmanHint: text("hangman_hint"), // Optional hint
+  boggleBoard: json("boggle_board").$type<string[][]>(), // 4x4 or 5x5 letter grid
+  boggleValidWords: json("boggle_valid_words").$type<string[]>(), // All valid words in board
+  typingPrompt: text("typing_prompt"), // Text to type
+  typingTargetWords: json("typing_target_words").$type<string[]>(), // Words to type correctly
   
   // NEW: 10-question sequence fields
   questionOrder: integer("question_order").notNull(), // 1-10 (fixed positions: 1=intro video, 9=flag, 10=outro video)
