@@ -9,7 +9,7 @@ export default function Welcome() {
   const [, setLocation] = useLocation();
 
   return (
-    <div className="min-h-screen bg-gradient-ocean">
+    <div className="min-h-screen bg-gradient-elf">
       {/* Hero Section */}
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-blue-400/20 via-transparent to-transparent"></div>
@@ -275,7 +275,7 @@ export default function Welcome() {
       </div>
 
       {/* Final CTA */}
-      <div className="bg-gradient-ocean py-20">
+      <div className="bg-gradient-elf py-20">
         <div className="max-w-4xl mx-auto px-4 text-center text-white space-y-8">
           <h2 className="text-4xl md:text-5xl font-display font-extrabold">
             READY TO START EXPLORING?

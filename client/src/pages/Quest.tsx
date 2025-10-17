@@ -9,7 +9,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { COUNTRIES_DATA, getFlagUrl } from "@shared/countries-data";
-import { getElfImage } from "@/lib/outfits";
 import {
   Dialog,
   DialogContent,
@@ -18,6 +17,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { WordSearchPanel, CrosswordPanel, HangmanPanel, BogglePanel, TypingAdventurePanel } from "@/components/WordGames";
+import ElfieAnimation from "@/components/ElfieAnimation";
+import CharacterShadow from "@/components/CharacterShadow";
+import type { AnimationType } from "@shared/animations";
 
 type Question = {
   id: string;
@@ -84,6 +86,34 @@ export default function Quest() {
   // State for ordering questions
   const [orderedItems, setOrderedItems] = useState<string[]>([]);
 
+  // State for character animations
+  const [animationType, setAnimationType] = useState<AnimationType>('pose');
+
+  // Query for character data to get customization
+  const { data: character } = useQuery({
+    queryKey: ["/api/characters/me"],
+    retry: false,
+  });
+
+  // Helper to get character customization with defaults
+  const getCharacterProps = () => {
+    if (character && typeof character === 'object' && 'skinTone' in character) {
+      return {
+        skinTone: (character as any).skinTone || '#E9B58F',
+        hairStyle: (character as any).hairStyle || 3,
+        outfit: (character as any).currentOutfit === 'default1' ? 0 : (character as any).currentOutfit === 'default2' ? 1 : (character as any).currentOutfit === 'default3' ? 2 : 0,
+        gender: ((character as any).gender || 'neutral') as 'male' | 'female' | 'neutral',
+      };
+    }
+    // Default character
+    return {
+      skinTone: '#E9B58F',
+      hairStyle: 3,
+      outfit: 0,
+      gender: 'neutral' as const,
+    };
+  };
+
   // Helper function to get country code from flag emoji or direct country code
   const getCountryCodeFromFlag = (option: string): string | null => {
     // First check if the option is already a country code (e.g., "ae", "fr", "us")
@@ -148,6 +178,10 @@ export default function Quest() {
     },
     onSuccess: async (data) => {
       if (data.correct) {
+        // Show thumbsUp animation for correct answer
+        setAnimationType('thumbsUp');
+        setTimeout(() => setAnimationType('pose'), 2000);
+
         // Force refetch inventory if it's Q9 (flag question - outfit unlocks here)
         if (currentQuestionNumber === 9 && destination && 'unlocksOutfit' in destination && destination.unlocksOutfit) {
           await queryClient.refetchQueries({ queryKey: ["/api/inventory"] });
@@ -172,6 +206,10 @@ export default function Quest() {
           });
         }
       } else {
+        // Show thumbsDown animation for incorrect answer
+        setAnimationType('thumbsDown');
+        setTimeout(() => setAnimationType('pose'), 2000);
+
         toast({
           title: "Try again!",
           description: data.hint || "That's not quite right.",
@@ -221,6 +259,12 @@ export default function Quest() {
 
   const handleAnswerSelect = (answer: string) => {
     setSelectedAnswer(answer);
+  };
+
+  const handleHintClick = () => {
+    // Show shrug animation when hint is requested
+    setAnimationType('shrug');
+    setTimeout(() => setAnimationType('pose'), 2000);
   };
 
   const handleSubmitAnswer = (directAnswer?: string) => {
@@ -292,11 +336,14 @@ export default function Quest() {
         <div className="min-h-screen bg-game-blue relative">
           {/* Elf Mascot - Bottom Left */}
           <div className="elf-mascot">
-            <img 
-              src={getElfImage('default1')} 
-              alt="Elf Guide" 
-              className="w-full h-full object-contain drop-shadow-2xl"
+            <ElfieAnimation
+              {...getCharacterProps()}
+              animationType={animationType}
+              loop={true}
+              size={120}
+              className="drop-shadow-2xl"
             />
+            <CharacterShadow size="md" className="absolute -bottom-2 left-1/2 -translate-x-1/2" />
           </div>
 
           {/* Question Badge - Top Right */}
@@ -354,11 +401,14 @@ export default function Quest() {
         <div className="min-h-screen bg-game-blue relative">
           {/* Elf Mascot - Bottom Left */}
           <div className="elf-mascot">
-            <img 
-              src={getElfImage('default1')} 
-              alt="Elf Guide" 
-              className="w-full h-full object-contain drop-shadow-2xl"
+            <ElfieAnimation
+              {...getCharacterProps()}
+              animationType={animationType}
+              loop={true}
+              size={120}
+              className="drop-shadow-2xl"
             />
+            <CharacterShadow size="md" className="absolute -bottom-2 left-1/2 -translate-x-1/2" />
           </div>
 
           {/* Question Badge - Top Right */}
@@ -416,11 +466,14 @@ export default function Quest() {
         <div className="min-h-screen bg-game-blue relative">
           {/* Elf Mascot - Bottom Left */}
           <div className="elf-mascot">
-            <img 
-              src={getElfImage('default1')} 
-              alt="Elf Guide" 
-              className="w-full h-full object-contain drop-shadow-2xl"
+            <ElfieAnimation
+              {...getCharacterProps()}
+              animationType={animationType}
+              loop={true}
+              size={120}
+              className="drop-shadow-2xl"
             />
+            <CharacterShadow size="md" className="absolute -bottom-2 left-1/2 -translate-x-1/2" />
           </div>
 
           {/* Question Badge - Top Right */}
@@ -478,11 +531,14 @@ export default function Quest() {
         <div className="min-h-screen bg-game-blue relative">
           {/* Elf Mascot - Bottom Left */}
           <div className="elf-mascot">
-            <img 
-              src={getElfImage('default1')} 
-              alt="Elf Guide" 
-              className="w-full h-full object-contain drop-shadow-2xl"
+            <ElfieAnimation
+              {...getCharacterProps()}
+              animationType={animationType}
+              loop={true}
+              size={120}
+              className="drop-shadow-2xl"
             />
+            <CharacterShadow size="md" className="absolute -bottom-2 left-1/2 -translate-x-1/2" />
           </div>
 
           {/* Question Badge - Top Right */}
@@ -540,11 +596,14 @@ export default function Quest() {
         <div className="min-h-screen bg-game-blue relative">
           {/* Elf Mascot - Bottom Left */}
           <div className="elf-mascot">
-            <img 
-              src={getElfImage('default1')} 
-              alt="Elf Guide" 
-              className="w-full h-full object-contain drop-shadow-2xl"
+            <ElfieAnimation
+              {...getCharacterProps()}
+              animationType={animationType}
+              loop={true}
+              size={120}
+              className="drop-shadow-2xl"
             />
+            <CharacterShadow size="md" className="absolute -bottom-2 left-1/2 -translate-x-1/2" />
           </div>
 
           {/* Question Badge - Top Right */}
@@ -600,11 +659,14 @@ export default function Quest() {
       <div className="min-h-screen bg-game-blue relative">
         {/* Elf Mascot - Bottom Left */}
         <div className="elf-mascot">
-          <img 
-            src={getElfImage('default1')} 
-            alt="Elf Guide" 
-            className="w-full h-full object-contain drop-shadow-2xl"
+          <ElfieAnimation
+            {...getCharacterProps()}
+            animationType={animationType}
+            loop={true}
+            size={120}
+            className="drop-shadow-2xl"
           />
+          <CharacterShadow size="md" className="absolute -bottom-2 left-1/2 -translate-x-1/2" />
         </div>
 
         {/* Question Badge - Top Right */}
@@ -1024,7 +1086,11 @@ export default function Quest() {
                   <div className="flex justify-center">
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <button className="text-yellow-600 hover:text-yellow-700 flex items-center gap-2" data-testid="button-hint">
+                        <button 
+                          onClick={handleHintClick}
+                          className="text-yellow-600 hover:text-yellow-700 flex items-center gap-2" 
+                          data-testid="button-hint"
+                        >
                           <Lightbulb className="w-5 h-5" />
                           <span className="text-sm font-semibold">Need a hint?</span>
                         </button>

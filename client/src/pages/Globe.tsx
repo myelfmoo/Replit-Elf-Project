@@ -756,7 +756,7 @@ export default function Globe() {
 
   if (destinationsLoading || progressLoading || globalStatusLoading || imagesLoadingState === 'loading') {
     return (
-      <div className="min-h-screen bg-game-blue" role="main" aria-live="polite" aria-busy="true">
+      <div className="min-h-screen bg-gradient-elf-secondary" role="main" aria-live="polite" aria-busy="true">
         <header className="bg-white/20 backdrop-blur-lg border-b-2 border-white/30 sticky top-0 z-10">
           <nav className="max-w-7xl mx-auto px-4 py-4 md:py-6 flex items-center justify-between">
             <div className="bg-white/40 rounded-full px-4 py-2 w-24 h-10" />
@@ -808,7 +808,7 @@ export default function Globe() {
 
   if (!destinationsLoading && !progressLoading && destinations.length === 0) {
     return (
-      <div className="min-h-screen bg-game-blue" role="main">
+      <div className="min-h-screen bg-gradient-elf-secondary" role="main">
         <header className="bg-white/20 backdrop-blur-lg border-b-2 border-white/30 sticky top-0 z-10">
           <nav className="max-w-7xl mx-auto px-4 py-4 md:py-6 flex items-center justify-between">
             <button
@@ -849,7 +849,7 @@ export default function Globe() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[hsl(195,85%,75%)] to-[hsl(200,80%,85%)]" role="main">
+    <div className="min-h-screen bg-gradient-elf-secondary" role="main">
       <div 
         role="status" 
         aria-live="polite" 
