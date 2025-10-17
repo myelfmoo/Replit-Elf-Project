@@ -394,15 +394,30 @@ export function generateWordGame(
         ...wsResult,
         wordSearchGrid: wsResult.wordSearchGrid,
         wordSearchWordList: wsResult.wordSearchWordList,
+        // Sorted for deterministic validation
+        correctAnswer: wsResult.wordSearchWordList.sort().join(','),
       };
       
     case 'crossword':
       const cwResult = generateCrossword(ageGroup, topic, destination);
+      // Generate correct answer using coordinate keys to match frontend format
+      const crosswordAnswers = cwResult.crosswordGrid.reduce((acc, cell) => {
+        acc[`${cell.row}-${cell.col}`] = cell.letter;
+        return acc;
+      }, {} as Record<string, string>);
+      // Sort keys for deterministic validation
+      const sortedCrosswordAnswers = Object.keys(crosswordAnswers)
+        .sort()
+        .reduce((acc, key) => {
+          acc[key] = crosswordAnswers[key];
+          return acc;
+        }, {} as Record<string, string>);
       return {
         questionType: 'crossword',
         ...cwResult,
         crosswordGrid: cwResult.crosswordGrid,
         crosswordClues: cwResult.crosswordClues,
+        correctAnswer: JSON.stringify(sortedCrosswordAnswers),
       };
       
     case 'hangman':
@@ -412,6 +427,7 @@ export function generateWordGame(
         ...hmResult,
         hangmanWord: hmResult.hangmanWord,
         hangmanHint: hmResult.hangmanHint,
+        correctAnswer: hmResult.hangmanWord,
       };
       
     case 'boggle':
@@ -421,6 +437,8 @@ export function generateWordGame(
         ...bgResult,
         boggleBoard: bgResult.boggleBoard,
         boggleValidWords: bgResult.boggleValidWords,
+        // Sorted for deterministic validation
+        correctAnswer: bgResult.boggleValidWords.sort().join(','),
       };
       
     case 'typing_adventure':
@@ -430,6 +448,8 @@ export function generateWordGame(
         ...taResult,
         typingPrompt: taResult.typingPrompt,
         typingTargetWords: taResult.typingTargetWords,
+        // Typing adventure auto-passes on completion
+        correctAnswer: 'COMPLETE'
       };
       
     default:

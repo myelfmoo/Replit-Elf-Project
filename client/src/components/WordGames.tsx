@@ -59,7 +59,8 @@ function WordSearchPanel({ grid, wordList, onComplete }: WordSearchPanelProps) {
 
   useEffect(() => {
     if (foundWords.size === wordList.length && wordList.length > 0) {
-      const wordsArray = Array.from(foundWords);
+      // Sort words alphabetically for deterministic validation
+      const wordsArray = Array.from(foundWords).sort();
       onComplete(wordsArray.join(','));
     }
   }, [foundWords, wordList, onComplete]);
@@ -202,7 +203,14 @@ function CrosswordPanel({ grid, clues, onComplete }: CrosswordPanelProps) {
 
   const handleSubmit = () => {
     if (isComplete()) {
-      onComplete(JSON.stringify(answers));
+      // Sort keys for deterministic validation
+      const sortedAnswers = Object.keys(answers)
+        .sort()
+        .reduce((acc, key) => {
+          acc[key] = answers[key];
+          return acc;
+        }, {} as Record<string, string>);
+      onComplete(JSON.stringify(sortedAnswers));
     }
   };
 
@@ -530,7 +538,8 @@ function BogglePanel({ board, validWords, onComplete }: BogglePanelProps) {
       setTimeLeft(prev => {
         if (prev <= 1) {
           setIsActive(false);
-          const wordsArray = Array.from(foundWords);
+          // Sort words alphabetically for deterministic validation
+          const wordsArray = Array.from(foundWords).sort();
           onComplete(wordsArray.join(','));
           return 0;
         }

@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { WordSearchPanel, CrosswordPanel, HangmanPanel, BogglePanel, TypingAdventurePanel } from "@/components/WordGames";
 
 type Question = {
   id: string;
@@ -33,6 +34,17 @@ type Question = {
   videoScript?: string;
   matchingPairs?: { left: string; right: string }[];
   orderItems?: string[];
+  // Word game fields
+  wordSearchGrid?: string[][];
+  wordSearchWordList?: string[];
+  crosswordGrid?: { row: number; col: number; letter: string; clueNum?: number }[];
+  crosswordClues?: { num: number; direction: 'across' | 'down'; clue: string; answer: string }[];
+  hangmanWord?: string;
+  hangmanHint?: string;
+  boggleBoard?: string[][];
+  boggleValidWords?: string[];
+  typingPrompt?: string;
+  typingTargetWords?: string[];
 };
 
 type Destination = {
@@ -211,28 +223,30 @@ export default function Quest() {
     setSelectedAnswer(answer);
   };
 
-  const handleSubmitAnswer = () => {
+  const handleSubmitAnswer = (directAnswer?: string) => {
     if (!currentQuestion || !destinationId) return;
 
-    let answer = selectedAnswer;
+    let answer = directAnswer || selectedAnswer;
 
-    // Handle different question types
-    if (currentQuestion.questionType === 'fill_in_blank' || currentQuestion.questionType === 'word_scramble' || currentQuestion.questionType === 'cryptogram') {
-      answer = textAnswer.trim();
-      if (!answer) return;
-    } else if (currentQuestion.questionType === 'matching' || currentQuestion.questionType === 'match') {
-      // Convert matched pairs to JSON format for backend validation
-      if (matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0)) return;
-      answer = JSON.stringify(matchedPairs);
-    } else if (currentQuestion.questionType === 'ordering') {
-      // Convert ordered items to comma-separated format: "item1,item2,item3"
-      if (orderedItems.length === 0) return;
-      answer = orderedItems.join(",");
-    } else if (currentQuestion.questionType === 'video') {
-      // Video questions are auto-submitted with "watched" answer
-      answer = 'watched';
-    } else if (!answer) {
-      return;
+    // Handle different question types (only if directAnswer not provided)
+    if (!directAnswer) {
+      if (currentQuestion.questionType === 'fill_in_blank' || currentQuestion.questionType === 'word_scramble' || currentQuestion.questionType === 'cryptogram') {
+        answer = textAnswer.trim();
+        if (!answer) return;
+      } else if (currentQuestion.questionType === 'matching' || currentQuestion.questionType === 'match') {
+        // Convert matched pairs to JSON format for backend validation
+        if (matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0)) return;
+        answer = JSON.stringify(matchedPairs);
+      } else if (currentQuestion.questionType === 'ordering') {
+        // Convert ordered items to comma-separated format: "item1,item2,item3"
+        if (orderedItems.length === 0) return;
+        answer = orderedItems.join(",");
+      } else if (currentQuestion.questionType === 'video') {
+        // Video questions are auto-submitted with "watched" answer
+        answer = 'watched';
+      } else if (!answer) {
+        return;
+      }
     }
 
     submitAnswerMutation.mutate({
@@ -268,6 +282,316 @@ export default function Quest() {
           </button>
         </div>
       </div>
+    );
+  }
+
+  // Word Search
+  if (currentQuestion.questionType === 'word_search' && currentQuestion.wordSearchGrid && currentQuestion.wordSearchWordList) {
+    return (
+      <>
+        <div className="min-h-screen bg-game-blue relative">
+          {/* Elf Mascot - Bottom Left */}
+          <div className="elf-mascot">
+            <img 
+              src={getElfImage('default1')} 
+              alt="Elf Guide" 
+              className="w-full h-full object-contain drop-shadow-2xl"
+            />
+          </div>
+
+          {/* Question Badge - Top Right */}
+          <div className="absolute top-4 right-4 z-20">
+            <div className="badge-fact" data-testid="badge-question-number">
+              Q{currentQuestionNumber}
+            </div>
+          </div>
+
+          {/* Back Button - Top Left */}
+          <button
+            className="absolute top-4 left-4 z-20 btn-icon-circle"
+            onClick={() => setLocation('/globe')}
+            data-testid="button-back-to-globe"
+          >
+            <ArrowLeft className="w-6 h-6 text-black" />
+          </button>
+
+          <div className="max-w-4xl mx-auto p-4 md:p-8">
+            {/* Progress Section */}
+            <div className="card-3d p-6 mb-6 animate-in fade-in-50 duration-300">
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <h3 className="font-display font-bold text-lg" data-testid="text-destination-name">
+                  {destination.name}
+                </h3>
+                <Badge data-testid="badge-progress-text">
+                  {questionsCompleted} of 10 Complete
+                </Badge>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm text-gray-600">
+                  <span>Question {currentQuestionNumber} of 10</span>
+                  <span>{Math.round(progressPercentage)}%</span>
+                </div>
+                <Progress value={progressPercentage} className="h-3" data-testid="progress-bar" />
+              </div>
+            </div>
+
+            <WordSearchPanel
+              grid={currentQuestion.wordSearchGrid}
+              wordList={currentQuestion.wordSearchWordList}
+              onComplete={(foundWords) => handleSubmitAnswer(foundWords)}
+            />
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // Crossword
+  if (currentQuestion.questionType === 'crossword' && currentQuestion.crosswordGrid && currentQuestion.crosswordClues) {
+    return (
+      <>
+        <div className="min-h-screen bg-game-blue relative">
+          {/* Elf Mascot - Bottom Left */}
+          <div className="elf-mascot">
+            <img 
+              src={getElfImage('default1')} 
+              alt="Elf Guide" 
+              className="w-full h-full object-contain drop-shadow-2xl"
+            />
+          </div>
+
+          {/* Question Badge - Top Right */}
+          <div className="absolute top-4 right-4 z-20">
+            <div className="badge-fact" data-testid="badge-question-number">
+              Q{currentQuestionNumber}
+            </div>
+          </div>
+
+          {/* Back Button - Top Left */}
+          <button
+            className="absolute top-4 left-4 z-20 btn-icon-circle"
+            onClick={() => setLocation('/globe')}
+            data-testid="button-back-to-globe"
+          >
+            <ArrowLeft className="w-6 h-6 text-black" />
+          </button>
+
+          <div className="max-w-4xl mx-auto p-4 md:p-8">
+            {/* Progress Section */}
+            <div className="card-3d p-6 mb-6 animate-in fade-in-50 duration-300">
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <h3 className="font-display font-bold text-lg" data-testid="text-destination-name">
+                  {destination.name}
+                </h3>
+                <Badge data-testid="badge-progress-text">
+                  {questionsCompleted} of 10 Complete
+                </Badge>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm text-gray-600">
+                  <span>Question {currentQuestionNumber} of 10</span>
+                  <span>{Math.round(progressPercentage)}%</span>
+                </div>
+                <Progress value={progressPercentage} className="h-3" data-testid="progress-bar" />
+              </div>
+            </div>
+
+            <CrosswordPanel
+              grid={currentQuestion.crosswordGrid}
+              clues={currentQuestion.crosswordClues}
+              onComplete={(answers) => handleSubmitAnswer(answers)}
+            />
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // Hangman
+  if (currentQuestion.questionType === 'hangman' && currentQuestion.hangmanWord) {
+    return (
+      <>
+        <div className="min-h-screen bg-game-blue relative">
+          {/* Elf Mascot - Bottom Left */}
+          <div className="elf-mascot">
+            <img 
+              src={getElfImage('default1')} 
+              alt="Elf Guide" 
+              className="w-full h-full object-contain drop-shadow-2xl"
+            />
+          </div>
+
+          {/* Question Badge - Top Right */}
+          <div className="absolute top-4 right-4 z-20">
+            <div className="badge-fact" data-testid="badge-question-number">
+              Q{currentQuestionNumber}
+            </div>
+          </div>
+
+          {/* Back Button - Top Left */}
+          <button
+            className="absolute top-4 left-4 z-20 btn-icon-circle"
+            onClick={() => setLocation('/globe')}
+            data-testid="button-back-to-globe"
+          >
+            <ArrowLeft className="w-6 h-6 text-black" />
+          </button>
+
+          <div className="max-w-4xl mx-auto p-4 md:p-8">
+            {/* Progress Section */}
+            <div className="card-3d p-6 mb-6 animate-in fade-in-50 duration-300">
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <h3 className="font-display font-bold text-lg" data-testid="text-destination-name">
+                  {destination.name}
+                </h3>
+                <Badge data-testid="badge-progress-text">
+                  {questionsCompleted} of 10 Complete
+                </Badge>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm text-gray-600">
+                  <span>Question {currentQuestionNumber} of 10</span>
+                  <span>{Math.round(progressPercentage)}%</span>
+                </div>
+                <Progress value={progressPercentage} className="h-3" data-testid="progress-bar" />
+              </div>
+            </div>
+
+            <HangmanPanel
+              word={currentQuestion.hangmanWord}
+              hint={currentQuestion.hangmanHint}
+              onComplete={(guessedWord, attempts) => handleSubmitAnswer(`${guessedWord}|${attempts}`)}
+            />
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // Boggle
+  if (currentQuestion.questionType === 'boggle' && currentQuestion.boggleBoard && currentQuestion.boggleValidWords) {
+    return (
+      <>
+        <div className="min-h-screen bg-game-blue relative">
+          {/* Elf Mascot - Bottom Left */}
+          <div className="elf-mascot">
+            <img 
+              src={getElfImage('default1')} 
+              alt="Elf Guide" 
+              className="w-full h-full object-contain drop-shadow-2xl"
+            />
+          </div>
+
+          {/* Question Badge - Top Right */}
+          <div className="absolute top-4 right-4 z-20">
+            <div className="badge-fact" data-testid="badge-question-number">
+              Q{currentQuestionNumber}
+            </div>
+          </div>
+
+          {/* Back Button - Top Left */}
+          <button
+            className="absolute top-4 left-4 z-20 btn-icon-circle"
+            onClick={() => setLocation('/globe')}
+            data-testid="button-back-to-globe"
+          >
+            <ArrowLeft className="w-6 h-6 text-black" />
+          </button>
+
+          <div className="max-w-4xl mx-auto p-4 md:p-8">
+            {/* Progress Section */}
+            <div className="card-3d p-6 mb-6 animate-in fade-in-50 duration-300">
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <h3 className="font-display font-bold text-lg" data-testid="text-destination-name">
+                  {destination.name}
+                </h3>
+                <Badge data-testid="badge-progress-text">
+                  {questionsCompleted} of 10 Complete
+                </Badge>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm text-gray-600">
+                  <span>Question {currentQuestionNumber} of 10</span>
+                  <span>{Math.round(progressPercentage)}%</span>
+                </div>
+                <Progress value={progressPercentage} className="h-3" data-testid="progress-bar" />
+              </div>
+            </div>
+
+            <BogglePanel
+              board={currentQuestion.boggleBoard}
+              validWords={currentQuestion.boggleValidWords}
+              onComplete={(foundWords) => handleSubmitAnswer(foundWords)}
+            />
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // Typing Adventure
+  if (currentQuestion.questionType === 'typing_adventure' && currentQuestion.typingPrompt && currentQuestion.typingTargetWords) {
+    return (
+      <>
+        <div className="min-h-screen bg-game-blue relative">
+          {/* Elf Mascot - Bottom Left */}
+          <div className="elf-mascot">
+            <img 
+              src={getElfImage('default1')} 
+              alt="Elf Guide" 
+              className="w-full h-full object-contain drop-shadow-2xl"
+            />
+          </div>
+
+          {/* Question Badge - Top Right */}
+          <div className="absolute top-4 right-4 z-20">
+            <div className="badge-fact" data-testid="badge-question-number">
+              Q{currentQuestionNumber}
+            </div>
+          </div>
+
+          {/* Back Button - Top Left */}
+          <button
+            className="absolute top-4 left-4 z-20 btn-icon-circle"
+            onClick={() => setLocation('/globe')}
+            data-testid="button-back-to-globe"
+          >
+            <ArrowLeft className="w-6 h-6 text-black" />
+          </button>
+
+          <div className="max-w-4xl mx-auto p-4 md:p-8">
+            {/* Progress Section */}
+            <div className="card-3d p-6 mb-6 animate-in fade-in-50 duration-300">
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <h3 className="font-display font-bold text-lg" data-testid="text-destination-name">
+                  {destination.name}
+                </h3>
+                <Badge data-testid="badge-progress-text">
+                  {questionsCompleted} of 10 Complete
+                </Badge>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm text-gray-600">
+                  <span>Question {currentQuestionNumber} of 10</span>
+                  <span>{Math.round(progressPercentage)}%</span>
+                </div>
+                <Progress value={progressPercentage} className="h-3" data-testid="progress-bar" />
+              </div>
+            </div>
+
+            <TypingAdventurePanel
+              prompt={currentQuestion.typingPrompt}
+              targetWords={currentQuestion.typingTargetWords}
+              onComplete={(accuracy, wpm) => handleSubmitAnswer('COMPLETE')}
+            />
+          </div>
+        </div>
+      </>
     );
   }
 
@@ -373,7 +697,7 @@ export default function Quest() {
 
                 {/* Continue Button */}
                 <button
-                  onClick={handleSubmitAnswer}
+                  onClick={() => handleSubmitAnswer()}
                   disabled={submitAnswerMutation.isPending}
                   className="btn-pill-primary w-full"
                   data-testid="button-continue-video"
@@ -714,7 +1038,7 @@ export default function Quest() {
 
                 {/* Submit Button */}
                 <button
-                  onClick={handleSubmitAnswer}
+                  onClick={() => handleSubmitAnswer()}
                   disabled={submitAnswerMutation.isPending || (
                     !selectedAnswer && 
                     !textAnswer && 
