@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import elfMascot from "@assets/generated_images/Educational_elf_mascot_character_62fa86e2.png";
+import ElfieAnimation from "@/components/ElfieAnimation";
 
 const LOADING_MESSAGES = [
   "Packing magical supplies...",
@@ -21,17 +21,22 @@ export default function Loading() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-magical flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-elf flex items-center justify-center p-4">
       <div className="text-center space-y-8">
-        {/* Bouncing Elf */}
+        {/* Animated Lottie Elf */}
         <div className="flex justify-center">
           <div className="relative">
-            <img 
-              src={elfMascot} 
-              alt="Loading Elf" 
-              className="w-32 h-32 md:w-40 md:h-40 object-contain animate-bounce"
+            <ElfieAnimation
+              skinTone="#E9B58F"
+              hairStyle={3}
+              outfit={0}
+              gender="neutral"
+              animationType="pose"
+              loop={true}
+              size={160}
+              className="animate-bounce"
             />
-            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-24 h-3 bg-black/20 rounded-full blur-sm animate-pulse" />
+            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-24 h-3 bg-black/30 rounded-full blur-sm animate-pulse" />
           </div>
         </div>
 
