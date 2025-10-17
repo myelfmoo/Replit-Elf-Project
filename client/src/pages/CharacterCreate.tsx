@@ -267,7 +267,7 @@ export default function CharacterCreate() {
                 return (
                   <button
                     key={option.id}
-                    onClick={() => setGender(option.id)}
+                    onClick={() => setGender(option.id as 'male' | 'female' | 'neutral')}
                     className={gender === option.id ? 'card-selection-active bg-white/90 flex items-center justify-center relative' : 'card-selection bg-white/90 flex items-center justify-center relative'}
                     data-testid={`button-gender-${option.id}`}
                   >

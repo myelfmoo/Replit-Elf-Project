@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import ElfieAnimation from "@/components/ElfieAnimation";
+import CharacterShadow from "@/components/CharacterShadow";
 
 const LOADING_MESSAGES = [
   "Packing magical supplies...",
@@ -36,7 +37,10 @@ export default function Loading() {
               size={160}
               className="animate-bounce"
             />
-            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-24 h-3 bg-black/30 rounded-full blur-sm animate-pulse" />
+            <CharacterShadow 
+              size="md" 
+              className="absolute -bottom-4 left-1/2 -translate-x-1/2 animate-pulse" 
+            />
           </div>
         </div>
 
