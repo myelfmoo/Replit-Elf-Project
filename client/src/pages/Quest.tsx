@@ -67,6 +67,26 @@ type ProgressData = {
   attemptsCount: number;
 };
 
+// Skin tone mapping for backwards compatibility
+const SKIN_TONE_MAP: Record<string, string> = {
+  'tone1': '#F7D0B1',
+  'tone2': '#E9B58F',
+  'tone3': '#D19F7C',
+  'tone4': '#BB7751',
+  'tone5': '#A65F2C',
+  'tone6': '#3B1F1B',
+};
+
+// Helper to convert skin tone ID to hex color
+const getSkinToneHex = (skinTone: string): string => {
+  // If it's already a hex color, return it
+  if (skinTone.startsWith('#')) {
+    return skinTone;
+  }
+  // Otherwise, map the ID to hex color
+  return SKIN_TONE_MAP[skinTone] || '#E9B58F';
+};
+
 export default function Quest() {
   const params = useParams();
   const destinationId = params.id;
@@ -98,8 +118,9 @@ export default function Quest() {
   // Helper to get character customization with defaults
   const getCharacterProps = () => {
     if (character && typeof character === 'object' && 'skinTone' in character) {
+      const rawSkinTone = (character as any).skinTone || '#E9B58F';
       return {
-        skinTone: (character as any).skinTone || '#E9B58F',
+        skinTone: getSkinToneHex(rawSkinTone),
         hairStyle: (character as any).hairStyle || 3,
         outfit: (character as any).currentOutfit === 'default1' ? 0 : (character as any).currentOutfit === 'default2' ? 1 : (character as any).currentOutfit === 'default3' ? 2 : 0,
         gender: ((character as any).gender || 'neutral') as 'male' | 'female' | 'neutral',
