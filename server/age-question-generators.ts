@@ -11,6 +11,7 @@ import {
   getNASAImageOfDay,
   type CountryData 
 } from './api-utils';
+import { generateWordGame } from './word-game-generators';
 
 export interface AgeAppropriateQuestion {
   questionText: string;
@@ -24,6 +25,17 @@ export interface AgeAppropriateQuestion {
   ageGroup: AgeGroup;
   difficulty: QuestionDifficulty;
   apiSource?: string;
+  // Word game fields
+  wordSearchGrid?: string[][];
+  wordSearchWordList?: string[];
+  crosswordGrid?: {row: number, col: number, letter: string, clueNum?: number}[];
+  crosswordClues?: {num: number, direction: 'across'|'down', clue: string, answer: string}[];
+  hangmanWord?: string;
+  hangmanHint?: string;
+  boggleBoard?: string[][];
+  boggleValidWords?: string[];
+  typingPrompt?: string;
+  typingTargetWords?: string[];
 }
 
 // Helper function to shuffle array
@@ -1588,10 +1600,23 @@ function generateFallbackQuestion(ageGroup: AgeGroup, topic: QuestionTopic): Age
 }
 
 /**
- * CULTURE/FOOD/MUSIC QUESTIONS - Age-appropriate puzzles
+ * CULTURE/FOOD/MUSIC QUESTIONS - Age-appropriate puzzles + word games
  */
 async function generateCultureFoodMusicQuestion(ageGroup: AgeGroup, destinationData?: Destination): Promise<AgeAppropriateQuestion> {
   const difficulty = getDifficultyForAge(ageGroup);
+  
+  // 30% chance for word games (ages 7+)
+  if ((ageGroup !== '5-6') && Math.random() < 0.3) {
+    const wordGame = generateWordGame(ageGroup, 'culture_food_music', destinationData);
+    return {
+      ...wordGame,
+      options: wordGame.options || [],
+      correctAnswer: wordGame.correctAnswer || wordGame.hangmanWord || wordGame.typingTargetWords?.[0] || '',
+      topic: 'culture_food_music',
+      ageGroup,
+      difficulty,
+    };
+  }
   
   const culturalElements = destinationData ? {
     food: 'traditional food',
@@ -1655,10 +1680,23 @@ async function generateCultureFoodMusicQuestion(ageGroup: AgeGroup, destinationD
 }
 
 /**
- * LANGUAGE QUESTIONS - Label/match for pronunciation practice
+ * LANGUAGE QUESTIONS - Label/match for pronunciation practice + word games
  */
 async function generateLanguageQuestion(ageGroup: AgeGroup, destinationData?: Destination): Promise<AgeAppropriateQuestion> {
   const difficulty = getDifficultyForAge(ageGroup);
+  
+  // 30% chance for word games (ages 7+)
+  if ((ageGroup !== '5-6') && Math.random() < 0.3) {
+    const wordGame = generateWordGame(ageGroup, 'language', destinationData);
+    return {
+      ...wordGame,
+      options: wordGame.options || [],
+      correctAnswer: wordGame.correctAnswer || wordGame.hangmanWord || wordGame.typingTargetWords?.[0] || '',
+      topic: 'language',
+      ageGroup,
+      difficulty,
+    };
+  }
   
   const greeting = destinationData?.greeting || 'Hello';
   const country = destinationData?.country || 'this country';
