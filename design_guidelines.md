@@ -5,7 +5,18 @@ A vibrant, playful, mobile-app-inspired design system with bold colors, pill-sha
 
 ## Color Palette
 
-### Primary Brand Colors
+### Mobile App Green Gradient System (PRIMARY)
+Based on the approved mobile app design, these vibrant green gradients are now the primary brand colors:
+
+- **Forest Green → Lime**: `#103C00` → `#27E32F` - Main elf character screens, customization backgrounds
+- **Mid Green → Mint**: `#2E7D32` → `#69F0AE` - Secondary gradients, accent areas
+- **Bright Lime Accent**: `#76FF03` - Active states, selection indicators, highlights
+- **Light Sky Blue**: `#A1E2FF` - Quest backgrounds, complementary accents
+- **Warm Orange**: `#C76542` - Correct answer feedback, achievements
+- **Dark Orange**: `#A54F31` - Borders, depth on orange elements
+- **Gold/Yellow**: `#FFBB50` - Coins, rewards, special items
+
+### Original Brand Colors (LEGACY)
 - **Elf Green**: `#00A651` - Character customization screens, success states, elf theme
 - **Ocean Blue**: `#0D4DA1` to `#1E5BA8` - Game screens, quest backgrounds (gradient)
 - **Sky Cyan**: `#B3E5FC` - Card content sections, light backgrounds
@@ -13,7 +24,7 @@ A vibrant, playful, mobile-app-inspired design system with bold colors, pill-sha
 - **Deep Black**: `#000000` - Text on light backgrounds, high contrast
 
 ### Interactive Colors
-- **Active Green**: `#10B981` - Selected state, correct answers, active toggles
+- **Active Green**: `#10B981` or `#76FF03` (Lime) - Selected state, correct answers, active toggles
 - **Inactive Red**: `#EF4444` - Unselected state, incorrect answers, inactive toggles
 - **Badge Blue**: `#0A3D7A` - Fact badges, labels, dark accents
 - **Border White**: `rgba(255, 255, 255, 0.9)` - Card borders, selection indicators

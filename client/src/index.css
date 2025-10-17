@@ -101,6 +101,17 @@
   --success-gradient-start: 145 70% 50%;
   --success-gradient-end: 180 65% 55%;
 
+  /* Mobile App Green Gradient Palette */
+  --elf-green-dark: 120 100% 12%;    /* #103C00 - Dark forest green */
+  --elf-green-bright: 120 80% 55%;   /* #27E32F - Bright lime */
+  --elf-green-mid: 142 55% 44%;      /* #2E7D32 - Mid green */
+  --elf-green-light: 153 82% 63%;    /* #69F0AE - Light mint */
+  --elf-green-accent: 88 100% 50%;   /* #76FF03 - Bright lime accent */
+  --elf-blue-light: 196 100% 81%;    /* #A1E2FF - Light sky blue */
+  --elf-orange: 22 57% 59%;          /* #C76542 - Orange */
+  --elf-orange-dark: 22 58% 42%;     /* #A54F31 - Dark orange */
+  --elf-gold: 44 100% 65%;           /* #FFBB50 - Gold/Yellow */
+
   /* Automatically computed borders - intensity can be controlled by the user by the --opaque-button-border-intensity setting */
 
   /* Fallback for older browsers */
@@ -218,6 +229,17 @@
   --gradient-end: 180 65% 55%;
   --success-gradient-start: 145 70% 50%;
   --success-gradient-end: 180 65% 55%;
+
+  /* Mobile App Green Gradient Palette */
+  --elf-green-dark: 120 100% 12%;    /* #103C00 - Dark forest green */
+  --elf-green-bright: 120 80% 55%;   /* #27E32F - Bright lime */
+  --elf-green-mid: 142 55% 44%;      /* #2E7D32 - Mid green */
+  --elf-green-light: 153 82% 63%;    /* #69F0AE - Light mint */
+  --elf-green-accent: 88 100% 50%;   /* #76FF03 - Bright lime accent */
+  --elf-blue-light: 196 100% 81%;    /* #A1E2FF - Light sky blue */
+  --elf-orange: 22 57% 59%;          /* #C76542 - Orange */
+  --elf-orange-dark: 22 58% 42%;     /* #A54F31 - Dark orange */
+  --elf-gold: 44 100% 65%;           /* #FFBB50 - Gold/Yellow */
 
   /* Automatically computed borders - intensity can be controlled by the user by the --opaque-button-border-intensity setting */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
@@ -654,5 +676,26 @@
     a:focus-visible {
       transition: none;
     }
+  }
+
+  /* Mobile App Green Gradient Utilities */
+  .bg-gradient-elf {
+    background: linear-gradient(to bottom, hsl(var(--elf-green-dark)), hsl(var(--elf-green-bright)));
+  }
+
+  .bg-gradient-elf-secondary {
+    background: linear-gradient(to bottom, hsl(var(--elf-green-mid)), hsl(var(--elf-green-light)));
+  }
+
+  .bg-elf-accent {
+    background: hsl(var(--elf-green-accent));
+  }
+
+  .text-elf-accent {
+    color: hsl(var(--elf-green-accent));
+  }
+
+  .border-elf-accent {
+    border-color: hsl(var(--elf-green-accent));
   }
 }
