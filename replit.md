@@ -20,6 +20,7 @@ The frontend uses React 18, TypeScript, Wouter for routing, Tailwind CSS, Shadcn
 - **Interactive Globe**: Allows destination selection, provides language hints, and manages locked/unlocked quest states.
 - **Age-Based Quest System**: Delivers 10 age-appropriate questions per destination per age group (5-6, 7-8, 9-10, 11-12, 12-13 years), with a fixed sequence including video intros/outros, educational questions, and flag recognition.
 - **Educational API Integration**: Dynamic question generation from 8 free educational APIs covering geography, math, history, space, and general trivia.
+- **Interactive Word Games**: 5 new game types (Word Search, Crossword Kids, Hangman, Boggle, Typing Adventure) integrated into Q2-8 rotation with 30% chance for language/culture topics. Age-appropriate vocabulary banks (50+ words across 9 categories) with deterministic validation. Mobile-first design with touch support, large buttons, and real-time feedback. Ages 7+ only.
 - **Flag Recognition**: Uses actual flag images from flagcdn.com.
 - **Inventory Management**: Tabbed interface for outfits and accessories with visual grids, lock states, and equip/unequip functionality.
 - **Coin Economy System**: Users start with 1000 coins, earn through quests, and spend in a virtual store, with atomic transactions to prevent exploits.

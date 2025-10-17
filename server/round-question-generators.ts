@@ -27,6 +27,17 @@ export type TenQuestionSequenceItem = {
   matchingPairs?: {left: string, right: string}[];
   cryptogramLetters?: string;
   mediaPath?: string;
+  // Word game fields
+  wordSearchGrid?: string[][];
+  wordSearchWordList?: string[];
+  crosswordGrid?: {row: number, col: number, letter: string, clueNum?: number}[];
+  crosswordClues?: {num: number, direction: 'across'|'down', clue: string, answer: string}[];
+  hangmanWord?: string;
+  hangmanHint?: string;
+  boggleBoard?: string[][];
+  boggleValidWords?: string[];
+  typingPrompt?: string;
+  typingTargetWords?: string[];
 };
 
 /**

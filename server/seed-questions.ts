@@ -89,6 +89,17 @@ async function seedQuestionsForDestinationAgeGroup(
             matchingPairs: question.matchingPairs || null,
             cryptogramLetters: question.cryptogramLetters || null,
             mediaPath: question.mediaPath || null,
+            // Word game fields
+            wordSearchGrid: question.wordSearchGrid || null,
+            wordSearchWordList: question.wordSearchWordList || null,
+            crosswordGrid: question.crosswordGrid || null,
+            crosswordClues: question.crosswordClues || null,
+            hangmanWord: question.hangmanWord || null,
+            hangmanHint: question.hangmanHint || null,
+            boggleBoard: question.boggleBoard || null,
+            boggleValidWords: question.boggleValidWords || null,
+            typingPrompt: question.typingPrompt || null,
+            typingTargetWords: question.typingTargetWords || null,
           });
 
           successfulInserts++;
