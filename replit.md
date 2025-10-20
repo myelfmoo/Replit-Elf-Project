@@ -27,9 +27,20 @@ The frontend uses React 18, TypeScript, Wouter for routing, Tailwind CSS, Shadcn
   - **3D Details**: Topology bump mapping for realistic terrain relief, custom shader materials, shininess and specular highlights
   - **Animation**: Auto-rotation (0.1 speed) with smooth damping for natural movement
   - Allows destination selection, provides language hints, and manages locked/unlocked quest states.
-- **Age-Based Quest System**: Delivers 10 age-appropriate questions per destination per age group (5-6, 7-8, 9-10, 11-12, 12-13 years), with a fixed sequence including video intros/outros, educational questions, and flag recognition.
+- **Age-Based Quest System**: Delivers 10 age-appropriate questions per destination per age group (5-6, 7-8, 9-10, 11-12, 12-13 years), with a strictly enforced sequence:
+  - **Q1**: Video intro with vague location hints
+  - **Q2-Q8**: Educational questions with enforced question types per topic:
+    - **Culture/Food/Music**: 100% word games (ages 7+) or simple multiple choice (ages 5-6)
+    - **Toys**: 100% word games (ages 7+) or simple multiple choice (ages 5-6)
+    - **Kids Hobbies**: 100% word games (ages 7+) or simple multiple choice (ages 5-6)
+    - **Language**: Always match format with pronunciation practice (all ages)
+    - **Science**: Always true/false questions with educational statements (all ages)
+    - **Math**: Multiple choice with images (all ages)
+    - **History**: Multiple choice with images (all ages)
+  - **Q9**: Flag recognition using flagcdn.com
+  - **Q10**: Video outro revealing destination with fun facts
 - **Educational API Integration**: Dynamic question generation from 8 free educational APIs covering geography, math, history, space, and general trivia.
-- **Interactive Word Games**: 5 new game types (Word Search, Crossword Kids, Hangman, Boggle, Typing Adventure) integrated into Q2-8 rotation with 30% chance for language/culture topics. Age-appropriate vocabulary banks (50+ words across 9 categories) with deterministic validation. Mobile-first design with touch support, large buttons, and real-time feedback. Ages 7+ only.
+- **Interactive Word Games**: 5 game types (Word Search, Crossword Kids, Hangman, Boggle, Typing Adventure) used for Culture/Food/Music, Toys, and Kids Hobbies topics (ages 7+ only). Age-appropriate vocabulary banks (50+ words across 9 categories) with deterministic validation. Mobile-first design with touch support, large buttons, and real-time feedback. Ages 5-6 restricted to sight words only (no cryptograms, rebus, word scrambles, anagrams, brain teasers, or logic puzzles).
 - **Flag Recognition**: Uses actual flag images from flagcdn.com.
 - **Inventory Management**: Tabbed interface for outfits and accessories with visual grids, lock states, and equip/unequip functionality.
 - **Coin Economy System**: Users start with 1000 coins, earn through quests, and spend in a virtual store, with atomic transactions to prevent exploits.
