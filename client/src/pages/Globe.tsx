@@ -442,11 +442,13 @@ export default function Globe() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [hoveredPoint, mousePosition]);
 
-  // Enhanced globe with day/night lighting
+  // Enhanced globe with day/night lighting, moon, and city lights
   useEffect(() => {
     if (!globeEl.current) return;
 
     const globe = globeEl.current;
+    const THREE = (window as any).THREE;
+    if (!THREE) return;
     
     // Add realistic atmospheric glow
     globe.scene().fog = null;
@@ -474,33 +476,59 @@ export default function Globe() {
     globe.controls().enableDamping = true;
     globe.controls().dampingFactor = 0.1;
     
-    // Update lighting for more realistic look
+    // Update lighting for realistic day/night cycle
     if (globe.scene && globe.scene()) {
       const scene = globe.scene();
       
-      // Remove default lights if any
+      // Remove default lights
       scene.children.forEach((child: any) => {
-        if (child.isDirectionalLight || child.isAmbientLight) {
+        if (child.isDirectionalLight || child.isAmbientLight || child.isPointLight) {
           scene.remove(child);
         }
       });
       
-      // Add sun-like directional light
-      const THREE = (window as any).THREE;
-      if (THREE) {
-        const sunLight = new THREE.DirectionalLight(0xffffff, 1.2);
-        sunLight.position.set(5, 3, 5);
-        scene.add(sunLight);
-        
-        // Add softer ambient light
-        const ambientLight = new THREE.AmbientLight(0x404040, 0.8);
-        scene.add(ambientLight);
-        
-        // Add point light for highlights
-        const pointLight = new THREE.PointLight(0xffffff, 0.5);
-        pointLight.position.set(-5, 3, -5);
-        scene.add(pointLight);
-      }
+      // Add sun-like directional light (positioned based on time)
+      const sunAngle = (timeRatio * Math.PI * 2);
+      const sunLight = new THREE.DirectionalLight(0xffffee, 1.5);
+      sunLight.position.set(
+        Math.cos(sunAngle) * 5,
+        Math.sin(sunAngle / 2) * 3,
+        Math.sin(sunAngle) * 5
+      );
+      scene.add(sunLight);
+      
+      // Add softer ambient light (moonlight)
+      const ambientLight = new THREE.AmbientLight(0x404060, 0.4);
+      scene.add(ambientLight);
+      
+      // Add hemisphere light for day/night transition
+      const hemiLight = new THREE.HemisphereLight(0x87CEEB, 0x000033, 0.6);
+      scene.add(hemiLight);
+      
+      // Add the Moon as a sphere
+      const moonGeometry = new THREE.SphereGeometry(0.27, 32, 32);
+      const moonTexture = new THREE.TextureLoader().load('//unpkg.com/three-globe/example/img/moon.jpg');
+      const moonMaterial = new THREE.MeshPhongMaterial({
+        map: moonTexture,
+        emissive: 0x222222,
+        emissiveIntensity: 0.1,
+        shininess: 5
+      });
+      const moon = new THREE.Mesh(moonGeometry, moonMaterial);
+      
+      // Position moon opposite to sun
+      const moonAngle = sunAngle + Math.PI;
+      moon.position.set(
+        Math.cos(moonAngle) * 8,
+        Math.sin(moonAngle / 2) * 2,
+        Math.sin(moonAngle) * 8
+      );
+      scene.add(moon);
+      
+      // Add moonlight
+      const moonLight = new THREE.PointLight(0xaaaaff, 0.3, 100);
+      moonLight.position.copy(moon.position);
+      scene.add(moonLight);
     }
   }, []);
 
@@ -1007,16 +1035,82 @@ export default function Globe() {
                   atmosphereColor="#87CEEB"
                   atmosphereAltitude={0.15}
                   
-                  // Enhanced globe material properties
+                  // Enhanced globe material properties with custom shader for day/night
                   globeMaterial={
                     (() => {
                       const THREE = (window as any).THREE;
                       if (THREE) {
-                        return new THREE.MeshPhongMaterial({
-                          color: 0xffffff,
-                          shininess: 15,
-                          specular: 0x333333,
+                        // Load textures
+                        const textureLoader = new THREE.TextureLoader();
+                        const dayTexture = textureLoader.load('//unpkg.com/three-globe/example/img/earth-blue-marble.jpg');
+                        const nightTexture = textureLoader.load('//unpkg.com/three-globe/example/img/earth-night.jpg');
+                        const bumpMap = textureLoader.load('//unpkg.com/three-globe/example/img/earth-topology.png');
+                        
+                        // Create custom shader material for day/night blend
+                        const customMaterial = new THREE.ShaderMaterial({
+                          uniforms: {
+                            dayTexture: { value: dayTexture },
+                            nightTexture: { value: nightTexture },
+                            bumpMap: { value: bumpMap },
+                            bumpScale: { value: 0.05 },
+                            sunDirection: { value: new THREE.Vector3(1, 0, 0) },
+                          },
+                          vertexShader: `
+                            varying vec2 vUv;
+                            varying vec3 vNormal;
+                            varying vec3 vPosition;
+                            uniform sampler2D bumpMap;
+                            uniform float bumpScale;
+                            
+                            void main() {
+                              vUv = uv;
+                              vNormal = normalize(normalMatrix * normal);
+                              vPosition = (modelViewMatrix * vec4(position, 1.0)).xyz;
+                              
+                              vec3 newPosition = position + normal * texture2D(bumpMap, uv).r * bumpScale;
+                              gl_Position = projectionMatrix * modelViewMatrix * vec4(newPosition, 1.0);
+                            }
+                          `,
+                          fragmentShader: `
+                            uniform sampler2D dayTexture;
+                            uniform sampler2D nightTexture;
+                            uniform vec3 sunDirection;
+                            varying vec2 vUv;
+                            varying vec3 vNormal;
+                            varying vec3 vPosition;
+                            
+                            void main() {
+                              vec3 dayColor = texture2D(dayTexture, vUv).rgb;
+                              vec3 nightColor = texture2D(nightTexture, vUv).rgb;
+                              
+                              // Calculate how much this fragment faces the sun
+                              vec3 normal = normalize(vNormal);
+                              float intensity = dot(normal, normalize(sunDirection));
+                              
+                              // Smooth transition between day and night
+                              float mixValue = smoothstep(-0.1, 0.1, intensity);
+                              
+                              // Mix day and night textures
+                              vec3 color = mix(nightColor * 1.5, dayColor, mixValue);
+                              
+                              gl_FragColor = vec4(color, 1.0);
+                            }
+                          `,
                         });
+                        
+                        // Update sun direction based on time
+                        const now = new Date();
+                        const hours = now.getUTCHours();
+                        const minutes = now.getUTCMinutes();
+                        const timeRatio = (hours + minutes / 60) / 24;
+                        const sunAngle = timeRatio * Math.PI * 2;
+                        customMaterial.uniforms.sunDirection.value.set(
+                          Math.cos(sunAngle),
+                          Math.sin(sunAngle / 2),
+                          Math.sin(sunAngle)
+                        );
+                        
+                        return customMaterial;
                       }
                       return undefined;
                     })()

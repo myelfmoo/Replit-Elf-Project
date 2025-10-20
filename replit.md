@@ -17,7 +17,15 @@ The frontend uses React 18, TypeScript, Wouter for routing, Tailwind CSS, Shadcn
 ### Feature Specifications
 - **Authentication**: Anonymous session-based authentication with UUID-based guest accounts and 30-day session persistence, providing immediate access to all game features.
 - **Character Creation**: Customizable elf gender (3 options), 5 skin tones, 5 age ranges, 3 starter outfits with dynamic image selection, and live Lottie animation preview.
-- **Interactive Globe**: Photorealistic 3D globe with dynamic day/night lighting based on real-time sun position, enhanced atmospheric effects with sky-blue glow, auto-rotation animation, and realistic lighting system with directional sun light, ambient lighting, and point lights. Features high-quality Earth textures with topology bump mapping, custom Phong material with shininess and specular highlights for realistic reflections. Allows destination selection, provides language hints, and manages locked/unlocked quest states.
+- **Interactive Globe**: Photorealistic 3D globe with dynamic day/night cycle based on real-time UTC positioning. Features include:
+  - **Day/Night Textures**: Custom shader blending high-quality day (Earth Blue Marble) and night (city lights) textures with smooth transitions at the terminator line
+  - **City Lights**: Glowing city lights visible on the night side of Earth (1.5x brightness)
+  - **The Moon**: Realistic 3D moon with proper texture, positioned opposite the sun, complete with soft moonlight illumination
+  - **Advanced Lighting**: Sun-positioned directional light, moonlight point light, hemisphere lighting for day/night transitions, and ambient lighting
+  - **Atmospheric Effects**: Sky-blue atmospheric glow with proper altitude settings
+  - **3D Details**: Topology bump mapping for realistic terrain relief, custom shader materials, shininess and specular highlights
+  - **Animation**: Auto-rotation (0.1 speed) with smooth damping for natural movement
+  - Allows destination selection, provides language hints, and manages locked/unlocked quest states.
 - **Age-Based Quest System**: Delivers 10 age-appropriate questions per destination per age group (5-6, 7-8, 9-10, 11-12, 12-13 years), with a fixed sequence including video intros/outros, educational questions, and flag recognition.
 - **Educational API Integration**: Dynamic question generation from 8 free educational APIs covering geography, math, history, space, and general trivia.
 - **Interactive Word Games**: 5 new game types (Word Search, Crossword Kids, Hangman, Boggle, Typing Adventure) integrated into Q2-8 rotation with 30% chance for language/culture topics. Age-appropriate vocabulary banks (50+ words across 9 categories) with deterministic validation. Mobile-first design with touch support, large buttons, and real-time feedback. Ages 7+ only.
