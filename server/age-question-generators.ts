@@ -1069,7 +1069,7 @@ async function generateCultureQuestion(ageGroup: AgeGroup, destinationData: Dest
 }
 
 /**
- * SCIENCE QUESTIONS - Age-appropriate
+ * SCIENCE QUESTIONS - ALL ages use true_false format
  */
 async function generateScienceQuestion(ageGroup: AgeGroup): Promise<AgeAppropriateQuestion> {
   const difficulty = getDifficultyForAge(ageGroup);
@@ -1093,22 +1093,25 @@ async function generateScienceQuestion(ageGroup: AgeGroup): Promise<AgeAppropria
 function generate5to6ScienceQuestion(difficulty: QuestionDifficulty): AgeAppropriateQuestion {
   const questionTypes = [
     () => ({
-      questionText: 'What do plants need to grow?',
-      options: ['Water and sunlight', 'Toys', 'Books', 'Phones'],
-      correctAnswer: 'Water and sunlight',
+      questionText: 'Plants need water to grow.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'True',
       hintText: 'Think about what you see in a garden!',
     }),
     () => ({
-      questionText: 'Which animal lives in water?',
-      options: ['Fish', 'Cat', 'Dog', 'Bird'],
-      correctAnswer: 'Fish',
-      hintText: 'This animal has fins and gills!',
+      questionText: 'Fish live in water.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'True',
+      hintText: 'Fish have fins and gills!',
     }),
     () => ({
-      questionText: 'When is it usually sunny and warm?',
-      options: ['Summer', 'Winter', 'Night', 'Rain'],
-      correctAnswer: 'Summer',
-      hintText: 'This is the hottest season!',
+      questionText: 'Summer is cold and snowy.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'False',
+      hintText: 'Think about when it\'s warm outside!',
     }),
   ];
   
@@ -1119,21 +1122,24 @@ function generate5to6ScienceQuestion(difficulty: QuestionDifficulty): AgeAppropr
 function generate7to8ScienceQuestion(difficulty: QuestionDifficulty): AgeAppropriateQuestion {
   const questionTypes = [
     () => ({
-      questionText: 'What is the life cycle stage after an egg for a butterfly?',
-      options: ['Caterpillar', 'Butterfly', 'Pupa', 'Adult'],
-      correctAnswer: 'Caterpillar',
-      hintText: 'It\'s a crawling stage!',
+      questionText: 'A butterfly starts as a caterpillar.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'True',
+      hintText: 'Think about the butterfly life cycle!',
     }),
     () => ({
-      questionText: 'What simple machine is a slide?',
-      options: ['Inclined plane', 'Lever', 'Pulley', 'Wheel'],
-      correctAnswer: 'Inclined plane',
+      questionText: 'A slide is an example of an inclined plane.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'True',
       hintText: 'It\'s a slanted surface!',
     }),
     () => ({
-      questionText: 'What do magnets attract?',
-      options: ['Metal', 'Wood', 'Plastic', 'Paper'],
-      correctAnswer: 'Metal',
+      questionText: 'Magnets can attract wood.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'False',
       hintText: 'Think about what sticks to a magnet!',
     }),
   ];
@@ -1145,22 +1151,25 @@ function generate7to8ScienceQuestion(difficulty: QuestionDifficulty): AgeAppropr
 function generate9to10ScienceQuestion(difficulty: QuestionDifficulty): AgeAppropriateQuestion {
   const questionTypes = [
     () => ({
-      questionText: 'Which planet is closest to the Sun?',
-      options: ['Mercury', 'Venus', 'Earth', 'Mars'],
-      correctAnswer: 'Mercury',
+      questionText: 'Mercury is the closest planet to the Sun.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'True',
       hintText: 'It\'s the smallest planet in our solar system!',
     }),
     () => ({
-      questionText: 'What happens to water when it freezes?',
-      options: ['It becomes solid', 'It becomes gas', 'It stays liquid', 'It disappears'],
-      correctAnswer: 'It becomes solid',
+      questionText: 'Water turns into a solid when it freezes.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'True',
       hintText: 'Think about ice!',
     }),
     () => ({
-      questionText: 'What eats plants in a food chain?',
-      options: ['Herbivore', 'Carnivore', 'Omnivore', 'Producer'],
-      correctAnswer: 'Herbivore',
-      hintText: 'This animal only eats plants!',
+      questionText: 'Herbivores eat only meat.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'False',
+      hintText: 'Think about what herbivores really eat!',
     }),
   ];
   
@@ -1171,21 +1180,24 @@ function generate9to10ScienceQuestion(difficulty: QuestionDifficulty): AgeApprop
 function generate11to12ScienceQuestion(difficulty: QuestionDifficulty): AgeAppropriateQuestion {
   const questionTypes = [
     () => ({
-      questionText: 'What is the basic unit of life?',
-      options: ['Cell', 'Atom', 'Organ', 'Tissue'],
-      correctAnswer: 'Cell',
+      questionText: 'The cell is the basic unit of life.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'True',
       hintText: 'All living things are made of these!',
     }),
     () => ({
-      questionText: 'What force pulls objects toward Earth?',
-      options: ['Gravity', 'Friction', 'Magnetism', 'Electricity'],
-      correctAnswer: 'Gravity',
+      questionText: 'Gravity pulls objects toward Earth.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'True',
       hintText: 'It keeps us on the ground!',
     }),
     () => ({
-      questionText: 'What happens in a chemical reaction?',
-      options: ['New substances form', 'Nothing changes', 'Things get bigger', 'Things get smaller'],
-      correctAnswer: 'New substances form',
+      questionText: 'In a chemical reaction, new substances form.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'True',
       hintText: 'The molecules rearrange!',
     }),
   ];
@@ -1197,27 +1209,25 @@ function generate11to12ScienceQuestion(difficulty: QuestionDifficulty): AgeAppro
 function generate12to13ScienceQuestion(difficulty: QuestionDifficulty): AgeAppropriateQuestion {
   const questionTypes = [
     () => ({
-      questionText: 'What is an ecosystem?',
-      options: [
-        'A community of living things and their environment',
-        'A type of plant',
-        'A weather pattern',
-        'A single organism'
-      ],
-      correctAnswer: 'A community of living things and their environment',
+      questionText: 'An ecosystem is a community of living things and their environment.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'True',
       hintText: 'It includes both living and non-living things!',
     }),
     () => ({
-      questionText: 'What type of energy do plants convert from sunlight?',
-      options: ['Chemical energy', 'Mechanical energy', 'Sound energy', 'Nuclear energy'],
-      correctAnswer: 'Chemical energy',
-      hintText: 'This happens during photosynthesis!',
+      questionText: 'Plants convert sunlight into chemical energy during photosynthesis.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'True',
+      hintText: 'This is how plants make food!',
     }),
     () => ({
-      questionText: 'What is the first step of the scientific method?',
-      options: ['Ask a question', 'Do an experiment', 'Draw conclusions', 'Make a hypothesis'],
-      correctAnswer: 'Ask a question',
-      hintText: 'Science starts with curiosity!',
+      questionText: 'The first step of the scientific method is to draw conclusions.',
+      questionType: 'true_false',
+      options: ['True', 'False'],
+      correctAnswer: 'False',
+      hintText: 'Science starts with asking a question!',
     }),
   ];
   
@@ -1605,8 +1615,8 @@ function generateFallbackQuestion(ageGroup: AgeGroup, topic: QuestionTopic): Age
 async function generateCultureFoodMusicQuestion(ageGroup: AgeGroup, destinationData?: Destination): Promise<AgeAppropriateQuestion> {
   const difficulty = getDifficultyForAge(ageGroup);
   
-  // 30% chance for word games (ages 7+)
-  if ((ageGroup !== '5-6') && Math.random() < 0.3) {
+  // Ages 7+: ALWAYS use word games
+  if (ageGroup !== '5-6') {
     const wordGame = generateWordGame(ageGroup, 'culture_food_music', destinationData);
     return {
       ...wordGame,
@@ -1618,140 +1628,55 @@ async function generateCultureFoodMusicQuestion(ageGroup: AgeGroup, destinationD
     };
   }
   
-  const culturalElements = destinationData ? {
-    food: 'traditional food',
-    music: 'traditional music',
-    dance: 'traditional dance',
-    greeting: destinationData.greeting || 'Hello'
-  } : {
-    food: 'special food',
-    music: 'music',
-    dance: 'dance',
-    greeting: 'Hello'
+  // Ages 5-6: Simple multiple choice with sight words only
+  return {
+    questionText: `Which word describes happy music?`,
+    options: ['upbeat', 'slow', 'quiet', 'dark'],
+    correctAnswer: 'upbeat',
+    hintText: 'Think about music that makes you want to dance!',
+    topic: 'culture_food_music',
+    ageGroup: '5-6',
+    difficulty,
   };
-
-  switch (ageGroup) {
-    case '5-6':
-      return {
-        questionText: `Which word describes happy music?`,
-        options: ['upbeat', 'slow', 'quiet', 'dark'],
-        correctAnswer: 'upbeat',
-        hintText: 'Think about music that makes you want to dance!',
-        topic: 'culture_food_music',
-        ageGroup: '5-6',
-        difficulty,
-      };
-    case '7-8':
-    case '9-10':
-      return {
-        questionText: `What do people often do when celebrating with music?`,
-        options: ['Dance', 'Sleep', 'Study', 'Work'],
-        correctAnswer: 'Dance',
-        hintText: 'Music and movement go together!',
-        topic: 'culture_food_music',
-        ageGroup,
-        difficulty,
-      };
-    case '11-12':
-    case '12-13':
-      if (destinationData) {
-        return {
-          questionText: `In ${destinationData.country}, people greet each other by saying "${culturalElements.greeting}". What does this show?`,
-          options: ['Cultural traditions', 'Nothing special', 'Unfriendliness', 'Confusion'],
-          correctAnswer: 'Cultural traditions',
-          hintText: 'Every culture has unique ways of greeting!',
-          topic: 'culture_food_music',
-          ageGroup,
-          difficulty,
-        };
-      }
-      return {
-        questionText: 'How does music reflect a culture?',
-        options: ['Through its unique rhythms and instruments', 'It doesn\'t', 'Only through volume', 'Only through speed'],
-        correctAnswer: 'Through its unique rhythms and instruments',
-        hintText: 'Different cultures create different sounds!',
-        topic: 'culture_food_music',
-        ageGroup,
-        difficulty,
-      };
-    default:
-      return generateFallbackQuestion(ageGroup, 'culture_food_music');
-  }
 }
 
 /**
- * LANGUAGE QUESTIONS - Label/match for pronunciation practice + word games
+ * LANGUAGE QUESTIONS - ALWAYS use match format for ALL ages
  */
 async function generateLanguageQuestion(ageGroup: AgeGroup, destinationData?: Destination): Promise<AgeAppropriateQuestion> {
   const difficulty = getDifficultyForAge(ageGroup);
   
-  // 30% chance for word games (ages 7+)
-  if ((ageGroup !== '5-6') && Math.random() < 0.3) {
-    const wordGame = generateWordGame(ageGroup, 'language', destinationData);
-    return {
-      ...wordGame,
-      options: wordGame.options || [],
-      correctAnswer: wordGame.correctAnswer || wordGame.hangmanWord || wordGame.typingTargetWords?.[0] || '',
-      topic: 'language',
+  // ALL ages use match format
+  if (ageGroup === '5-6') {
+    // Ages 5-6: Simple 2-3 pair matches
+    const simplePairs = [
+      { left: 'Hello', right: 'Greeting' },
+      { left: 'Thank you', right: 'Being polite' }
+    ];
+    return generateMatchQuestion(
+      simplePairs,
+      'Match each word to what it means',
+      'Think about when you say these words!',
       ageGroup,
-      difficulty,
-    };
+      'language'
+    );
   }
   
-  const greeting = destinationData?.greeting || 'Hello';
-  const country = destinationData?.country || 'this country';
-
-  switch (ageGroup) {
-    case '5-6':
-      return {
-        questionText: 'Which word is a greeting?',
-        options: ['Hello', 'Table', 'Jump', 'Blue'],
-        correctAnswer: 'Hello',
-        hintText: 'You say this when you meet someone!',
-        topic: 'language',
-        ageGroup: '5-6',
-        difficulty,
-      };
-    case '7-8':
-      if (destinationData) {
-        return {
-          questionText: `In ${country}, people say "${greeting}" to greet each other. Which English greeting is similar?`,
-          options: ['Hello', 'Goodbye', 'Thank you', 'Please'],
-          correctAnswer: 'Hello',
-          hintText: 'It\'s how people say hi!',
-          topic: 'language',
-          ageGroup: '7-8',
-          difficulty,
-        };
-      }
-      return {
-        questionText: 'What is a synonym for "big"?',
-        options: ['Large', 'Small', 'Tiny', 'Little'],
-        correctAnswer: 'Large',
-        hintText: 'It means the same thing!',
-        topic: 'language',
-        ageGroup: '7-8',
-        difficulty,
-      };
-    case '9-10':
-    case '11-12':
-    case '12-13':
-      const languagePairs = [
-        { left: 'Hello', right: 'Greeting' },
-        { left: 'Thank you', right: 'Gratitude' },
-        { left: 'Goodbye', right: 'Farewell' },
-        { left: 'Please', right: 'Request' }
-      ];
-      return generateMatchQuestion(
-        languagePairs,
-        'Match each word to its purpose',
-        'Think about when you use each phrase!',
-        ageGroup,
-        'language'
-      );
-    default:
-      return generateFallbackQuestion(ageGroup, 'language');
-  }
+  // Ages 7+: More complex match pairs
+  const languagePairs = [
+    { left: 'Hello', right: 'Greeting' },
+    { left: 'Thank you', right: 'Gratitude' },
+    { left: 'Goodbye', right: 'Farewell' },
+    { left: 'Please', right: 'Request' }
+  ];
+  
+  return generateMatchQuestion(
+    languagePairs,
+    'Match each word to its purpose',
+    'Think about when you use each phrase!',
+    ageGroup,
+    'language'
+  );
 }
 
 /**
@@ -1760,51 +1685,29 @@ async function generateLanguageQuestion(ageGroup: AgeGroup, destinationData?: De
 async function generateToysQuestion(ageGroup: AgeGroup): Promise<AgeAppropriateQuestion> {
   const difficulty = getDifficultyForAge(ageGroup);
 
-  switch (ageGroup) {
-    case '5-6':
-      return {
-        questionText: 'Which toy helps you learn to build?',
-        options: ['Blocks', 'Ball', 'Book', 'Crayon'],
-        correctAnswer: 'Blocks',
-        hintText: 'You can stack these to make towers!',
-        topic: 'toys',
-        ageGroup: '5-6',
-        difficulty,
-      };
-    case '7-8':
-      return {
-        questionText: 'What do puzzle toys help you practice?',
-        options: ['Problem-solving', 'Running', 'Singing', 'Drawing'],
-        correctAnswer: 'Problem-solving',
-        hintText: 'You have to figure out how pieces fit together!',
-        topic: 'toys',
-        ageGroup: '7-8',
-        difficulty,
-      };
-    case '9-10':
-      return {
-        questionText: 'Which toy is best for learning about science?',
-        options: ['Microscope kit', 'Stuffed animal', 'Jump rope', 'Coloring book'],
-        correctAnswer: 'Microscope kit',
-        hintText: 'This helps you look at tiny things closely!',
-        topic: 'toys',
-        ageGroup: '9-10',
-        difficulty,
-      };
-    case '11-12':
-    case '12-13':
-      return {
-        questionText: 'How do educational toys benefit learning?',
-        options: ['They make learning fun and interactive', 'They don\'t help', 'They only entertain', 'They replace schools'],
-        correctAnswer: 'They make learning fun and interactive',
-        hintText: 'Play and learning work together!',
-        topic: 'toys',
-        ageGroup,
-        difficulty,
-      };
-    default:
-      return generateFallbackQuestion(ageGroup, 'toys');
+  // Ages 7+: ALWAYS use word games
+  if (ageGroup !== '5-6') {
+    const wordGame = generateWordGame(ageGroup, 'toys');
+    return {
+      ...wordGame,
+      options: wordGame.options || [],
+      correctAnswer: wordGame.correctAnswer || wordGame.hangmanWord || wordGame.typingTargetWords?.[0] || '',
+      topic: 'toys',
+      ageGroup,
+      difficulty,
+    };
   }
+
+  // Ages 5-6: Simple multiple choice
+  return {
+    questionText: 'Which toy helps you learn to build?',
+    options: ['Blocks', 'Ball', 'Book', 'Crayon'],
+    correctAnswer: 'Blocks',
+    hintText: 'You can stack these to make towers!',
+    topic: 'toys',
+    ageGroup: '5-6',
+    difficulty,
+  };
 }
 
 /**
@@ -1813,60 +1716,29 @@ async function generateToysQuestion(ageGroup: AgeGroup): Promise<AgeAppropriateQ
 async function generateKidsHobbiesQuestion(ageGroup: AgeGroup): Promise<AgeAppropriateQuestion> {
   const difficulty = getDifficultyForAge(ageGroup);
 
-  switch (ageGroup) {
-    case '5-6':
-      return {
-        questionText: 'Which is a fun outdoor hobby?',
-        options: ['Playing in the park', 'Sleeping', 'Eating', 'Sitting'],
-        correctAnswer: 'Playing in the park',
-        hintText: 'You do this outside with friends!',
-        topic: 'kids_hobbies',
-        ageGroup: '5-6',
-        difficulty,
-      };
-    case '7-8':
-      return {
-        questionText: 'What hobby helps you stay active and healthy?',
-        options: ['Sports', 'Watching TV', 'Sleeping', 'Eating'],
-        correctAnswer: 'Sports',
-        hintText: 'These activities make you move and exercise!',
-        topic: 'kids_hobbies',
-        ageGroup: '7-8',
-        difficulty,
-      };
-    case '9-10':
-      return {
-        questionText: 'Which hobby develops creativity?',
-        options: ['Drawing and painting', 'Just watching TV', 'Only sleeping', 'Doing nothing'],
-        correctAnswer: 'Drawing and painting',
-        hintText: 'These let you express your imagination!',
-        topic: 'kids_hobbies',
-        ageGroup: '9-10',
-        difficulty,
-      };
-    case '11-12':
-      return {
-        questionText: 'Why are hobbies important for kids?',
-        options: ['They help develop skills and interests', 'They waste time', 'They are only for fun', 'They don\'t matter'],
-        correctAnswer: 'They help develop skills and interests',
-        hintText: 'Hobbies teach us new things!',
-        topic: 'kids_hobbies',
-        ageGroup: '11-12',
-        difficulty,
-      };
-    case '12-13':
-      return {
-        questionText: 'How can hobbies lead to future careers?',
-        options: ['By building skills and passion in areas of interest', 'They can\'t', 'Only through luck', 'They always do'],
-        correctAnswer: 'By building skills and passion in areas of interest',
-        hintText: 'What you love to do now might become your job later!',
-        topic: 'kids_hobbies',
-        ageGroup: '12-13',
-        difficulty,
-      };
-    default:
-      return generateFallbackQuestion(ageGroup, 'kids_hobbies');
+  // Ages 7+: ALWAYS use word games
+  if (ageGroup !== '5-6') {
+    const wordGame = generateWordGame(ageGroup, 'kids_hobbies');
+    return {
+      ...wordGame,
+      options: wordGame.options || [],
+      correctAnswer: wordGame.correctAnswer || wordGame.hangmanWord || wordGame.typingTargetWords?.[0] || '',
+      topic: 'kids_hobbies',
+      ageGroup,
+      difficulty,
+    };
   }
+
+  // Ages 5-6: Simple multiple choice
+  return {
+    questionText: 'Which is a fun outdoor hobby?',
+    options: ['Playing in the park', 'Sleeping', 'Eating', 'Sitting'],
+    correctAnswer: 'Playing in the park',
+    hintText: 'You do this outside with friends!',
+    topic: 'kids_hobbies',
+    ageGroup: '5-6',
+    difficulty,
+  };
 }
 
 function generateFallbackGeographyQuestion(ageGroup: AgeGroup, difficulty: QuestionDifficulty): AgeAppropriateQuestion {

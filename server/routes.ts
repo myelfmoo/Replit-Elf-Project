@@ -441,6 +441,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else if (question.questionType === 'video') {
         // Video questions are auto-correct (just mark as watched)
         isCorrect = true;
+      } else if (question.questionType === 'true_false') {
+        // Normalize answer to title case for true/false questions
+        const normalizedAnswer = answer.charAt(0).toUpperCase() + answer.slice(1).toLowerCase();
+        isCorrect = normalizedAnswer === question.correctAnswer;
       } else {
         // Exact match for other question types
         isCorrect = answer === question.correctAnswer;
