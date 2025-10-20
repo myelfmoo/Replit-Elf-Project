@@ -19,19 +19,21 @@ export default function Welcome() {
             {/* Left: Content */}
             <div className="space-y-8 text-white">
               <div className="inline-block">
-                <div className="bg-white/20 backdrop-blur-sm rounded-full px-5 py-2.5 text-sm font-bold flex items-center gap-2">
-                  <Globe className="w-4 h-4" />
+                <div className="bg-black/40 backdrop-blur-md rounded-full px-6 py-3 text-sm font-bold flex items-center gap-2 shadow-2xl border border-white/20">
+                  <Globe className="w-5 h-5" />
                   EDUCATIONAL ADVENTURE PLATFORM
                 </div>
               </div>
               
-              <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-extrabold leading-[0.9] tracking-tight">
+              <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-extrabold leading-[0.9] tracking-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
                 WHERE'S<br />MY ELF?
               </h1>
               
-              <p className="text-xl sm:text-2xl md:text-3xl text-white/95 leading-relaxed font-semibold max-w-lg">
-                An interactive learning journey where kids explore the world and discover their magical elf companion!
-              </p>
+              <div className="bg-black/30 backdrop-blur-md rounded-3xl px-8 py-6 border border-white/20 shadow-2xl max-w-2xl">
+                <p className="text-xl sm:text-2xl md:text-3xl text-white leading-relaxed font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+                  An interactive learning journey where kids explore the world and discover their magical elf companion!
+                </p>
+              </div>
               
               <div className="flex flex-col sm:flex-row gap-4 pt-6">
                 <a 
@@ -53,15 +55,15 @@ export default function Welcome() {
                 </button>
               </div>
               
-              <div className="flex items-center gap-6 pt-6">
+              <div className="flex items-center gap-6 pt-6 bg-black/30 backdrop-blur-md rounded-full px-6 py-4 border border-white/20 shadow-2xl inline-flex">
                 <div className="flex -space-x-3">
                   {[1, 2, 3, 4].map((i) => (
                     <div key={i} className="w-12 h-12 rounded-full bg-gradient-green border-3 border-white shadow-lg"></div>
                   ))}
                 </div>
                 <div className="text-base">
-                  <p className="font-bold text-lg">1,000+ Young Explorers</p>
-                  <p className="text-white/90">Learning Every Day!</p>
+                  <p className="font-bold text-lg drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">1,000+ Young Explorers</p>
+                  <p className="text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">Learning Every Day!</p>
                 </div>
               </div>
             </div>
@@ -215,12 +217,14 @@ export default function Welcome() {
       <div className="bg-gradient-green py-20">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-16 text-white">
-            <h2 className="text-4xl md:text-5xl font-display font-extrabold mb-4">
+            <h2 className="text-4xl md:text-5xl font-display font-extrabold mb-4 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
               EDUCATIONAL EXCELLENCE
             </h2>
-            <p className="text-xl text-white/95 max-w-3xl mx-auto">
-              Powered by trusted educational sources and designed for meaningful learning
-            </p>
+            <div className="bg-black/30 backdrop-blur-md rounded-3xl px-8 py-6 border border-white/20 shadow-2xl inline-block mx-auto">
+              <p className="text-xl text-white font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] max-w-3xl">
+                Powered by trusted educational sources and designed for meaningful learning
+              </p>
+            </div>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -277,13 +281,15 @@ export default function Welcome() {
       {/* Final CTA */}
       <div className="bg-gradient-elf py-20">
         <div className="max-w-4xl mx-auto px-4 text-center text-white space-y-8">
-          <h2 className="text-4xl md:text-5xl font-display font-extrabold">
+          <h2 className="text-4xl md:text-5xl font-display font-extrabold drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
             READY TO START EXPLORING?
           </h2>
           
-          <p className="text-xl text-white/95">
-            Join thousands of young learners discovering the world through play!
-          </p>
+          <div className="bg-black/30 backdrop-blur-md rounded-3xl px-8 py-6 border border-white/20 shadow-2xl inline-block mx-auto">
+            <p className="text-xl text-white font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+              Join thousands of young learners discovering the world through play!
+            </p>
+          </div>
           
           <a 
             href="/character-create"
@@ -293,9 +299,11 @@ export default function Welcome() {
             BEGIN YOUR JOURNEY
           </a>
           
-          <p className="text-sm text-white/80 pt-4">
-            Free to start • No credit card required • Safe for kids
-          </p>
+          <div className="bg-black/30 backdrop-blur-md rounded-full px-6 py-3 border border-white/20 shadow-xl inline-block mx-auto">
+            <p className="text-sm text-white font-semibold drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
+              Free to start • No credit card required • Safe for kids
+            </p>
+          </div>
         </div>
       </div>
     </div>
