@@ -442,6 +442,68 @@ export default function Globe() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [hoveredPoint, mousePosition]);
 
+  // Enhanced globe with day/night lighting
+  useEffect(() => {
+    if (!globeEl.current) return;
+
+    const globe = globeEl.current;
+    
+    // Add realistic atmospheric glow
+    globe.scene().fog = null;
+    
+    // Get current time to position the sun realistically
+    const now = new Date();
+    const hours = now.getUTCHours();
+    const minutes = now.getUTCMinutes();
+    
+    // Calculate sun position based on time (simplified)
+    const timeRatio = (hours + minutes / 60) / 24;
+    const sunLng = (timeRatio * 360) - 180; // Longitude based on time
+    
+    // Position globe to show current day/night
+    globe.pointOfView({
+      lat: 0,
+      lng: sunLng,
+      altitude: 2.5
+    }, 0);
+    
+    // Animate the globe rotation slowly
+    const rotationSpeed = 0.1;
+    globe.controls().autoRotate = true;
+    globe.controls().autoRotateSpeed = rotationSpeed;
+    globe.controls().enableDamping = true;
+    globe.controls().dampingFactor = 0.1;
+    
+    // Update lighting for more realistic look
+    if (globe.scene && globe.scene()) {
+      const scene = globe.scene();
+      
+      // Remove default lights if any
+      scene.children.forEach((child: any) => {
+        if (child.isDirectionalLight || child.isAmbientLight) {
+          scene.remove(child);
+        }
+      });
+      
+      // Add sun-like directional light
+      const THREE = (window as any).THREE;
+      if (THREE) {
+        const sunLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        sunLight.position.set(5, 3, 5);
+        scene.add(sunLight);
+        
+        // Add softer ambient light
+        const ambientLight = new THREE.AmbientLight(0x404040, 0.8);
+        scene.add(ambientLight);
+        
+        // Add point light for highlights
+        const pointLight = new THREE.PointLight(0xffffff, 0.5);
+        pointLight.position.set(-5, 3, -5);
+        scene.add(pointLight);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
@@ -935,9 +997,30 @@ export default function Globe() {
               >
                 <GlobeGL
                   ref={globeEl}
+                  // High-quality realistic Earth textures
                   globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
                   bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
                   backgroundImageUrl="//unpkg.com/three-globe/example/img/night-sky.png"
+                  
+                  // Realistic atmosphere effect
+                  showAtmosphere={true}
+                  atmosphereColor="#87CEEB"
+                  atmosphereAltitude={0.15}
+                  
+                  // Enhanced globe material properties
+                  globeMaterial={
+                    (() => {
+                      const THREE = (window as any).THREE;
+                      if (THREE) {
+                        return new THREE.MeshPhongMaterial({
+                          color: 0xffffff,
+                          shininess: 15,
+                          specular: 0x333333,
+                        });
+                      }
+                      return undefined;
+                    })()
+                  }
                   
                   htmlElementsData={globePoints}
                   htmlElement={(d: any) => {
@@ -1056,9 +1139,6 @@ export default function Globe() {
                     
                     return container;
                   }}
-                  
-                  atmosphereColor="#3B82F6"
-                  atmosphereAltitude={0.25}
                   
                   enablePointerInteraction={true}
                   
