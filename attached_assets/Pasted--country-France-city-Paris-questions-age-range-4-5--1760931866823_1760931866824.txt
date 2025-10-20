@@ -1,0 +1,96 @@
+{
+  "country": "France",
+  "city": "Paris",
+  "questions": [
+    {
+      "age_range": "4-5",
+      "set": [
+        {"question": "What is the capital city of France?", "answer": "Paris"},
+        {"question": "What color is the French flag?", "answer": "Blue, white, and red"},
+        {"question": "What big tower is in Paris?", "answer": "Eiffel Tower"},
+        {"question": "What shape is a croissant?", "answer": "Crescent"},
+        {"question": "What animal says 'moo' in French farms?", "answer": "Cow"},
+        {"question": "What do people in Paris speak?", "answer": "French"},
+        {"question": "What food is France famous for?", "answer": "Cheese"},
+        {"question": "What do people say instead of 'Hello' in France?", "answer": "Bonjour"},
+        {"question": "What do people eat with jam in Paris?", "answer": "Bread"},
+        {"question": "What is shaped like a tower in Paris?", "answer": "Eiffel Tower"}
+      ]
+    },
+    {
+      "age_range": "6-7",
+      "set": [
+        {"question": "What river flows through Paris?", "answer": "The Seine"},
+        {"question": "What do French people call their country?", "answer": "La France"},
+        {"question": "What do people wear in Paris when it rains?", "answer": "A raincoat or umbrella"},
+        {"question": "What is a baguette?", "answer": "A long loaf of French bread"},
+        {"question": "What holiday celebrates France’s independence?", "answer": "Bastille Day"},
+        {"question": "What color is the top stripe on France’s flag?", "answer": "Blue"},
+        {"question": "What do people eat for breakfast in Paris?", "answer": "Croissant or bread with butter"},
+        {"question": "What famous museum is in Paris?", "answer": "The Louvre"},
+        {"question": "What painting is in the Louvre?", "answer": "The Mona Lisa"},
+        {"question": "What is the French word for 'thank you'?", "answer": "Merci"}
+      ]
+    },
+    {
+      "age_range": "8-9",
+      "set": [
+        {"question": "Who painted the Mona Lisa?", "answer": "Leonardo da Vinci"},
+        {"question": "What famous street leads to the Arc de Triomphe?", "answer": "Champs-Élysées"},
+        {"question": "What food do French people often eat with wine?", "answer": "Cheese"},
+        {"question": "What is Paris also called?", "answer": "The City of Light"},
+        {"question": "What tower sparkles at night in Paris?", "answer": "Eiffel Tower"},
+        {"question": "What is the French word for 'bread'?", "answer": "Pain"},
+        {"question": "What mountain range separates France from Spain?", "answer": "The Pyrenees"},
+        {"question": "What sea is south of France?", "answer": "The Mediterranean Sea"},
+        {"question": "What kind of art is displayed in the Louvre?", "answer": "Paintings and sculptures"},
+        {"question": "What do French children call their mother?", "answer": "Maman"}
+      ]
+    },
+    {
+      "age_range": "10-11",
+      "set": [
+        {"question": "What is the currency used in France?", "answer": "Euro"},
+        {"question": "What is France’s national motto?", "answer": "Liberty, Equality, Fraternity"},
+        {"question": "What type of government does France have?", "answer": "Republic"},
+        {"question": "What famous iron structure was built for the 1889 World's Fair?", "answer": "Eiffel Tower"},
+        {"question": "Who is the famous French fashion designer known for Chanel No.5?", "answer": "Coco Chanel"},
+        {"question": "What famous university is in Paris?", "answer": "The Sorbonne"},
+        {"question": "What kind of cheese comes from France’s Brie region?", "answer": "Brie"},
+        {"question": "What is France’s national day?", "answer": "July 14, Bastille Day"},
+        {"question": "What is a 'crêpe'?", "answer": "A thin pancake"},
+        {"question": "What is the name of the French president’s residence?", "answer": "Élysée Palace"}
+      ]
+    },
+    {
+      "age_range": "12-13",
+      "set": [
+        {"question": "Who was Napoleon Bonaparte?", "answer": "A French military leader and emperor"},
+        {"question": "What is the most visited museum in the world?", "answer": "The Louvre"},
+        {"question": "What French scientist discovered radioactivity?", "answer": "Marie Curie"},
+        {"question": "What is the French word for 'library'?", "answer": "Bibliothèque"},
+        {"question": "What French word means 'thank you very much'?", "answer": "Merci beaucoup"},
+        {"question": "What are 'escargots'?", "answer": "Snails cooked in butter and garlic"},
+        {"question": "What type of government was overthrown during the French Revolution?", "answer": "Monarchy"},
+        {"question": "What is France famous for producing besides wine?", "answer": "Perfume"},
+        {"question": "What French word means 'goodbye'?", "answer": "Au revoir"},
+        {"question": "Which island in the Mediterranean belongs to France?", "answer": "Corsica"}
+      ]
+    },
+    {
+      "age_range": "14-15",
+      "set": [
+        {"question": "When did the French Revolution begin?", "answer": "1789"},
+        {"question": "What document was inspired by the Declaration of Independence?", "answer": "Declaration of the Rights of Man"},
+        {"question": "What is France’s longest river?", "answer": "The Loire"},
+        {"question": "Who wrote 'Les Misérables'?", "answer": "Victor Hugo"},
+        {"question": "What French word means 'freedom'?", "answer": "Liberté"},
+        {"question": "What does UNESCO stand for?", "answer": "United Nations Educational, Scientific and Cultural Organization"},
+        {"question": "What world-famous university quarter is in Paris?", "answer": "The Latin Quarter"},
+        {"question": "What is the French national anthem called?", "answer": "La Marseillaise"},
+        {"question": "What does the Eiffel Tower symbolize for France?", "answer": "Innovation and national pride"},
+        {"question": "What philosopher wrote 'I think, therefore I am'?", "answer": "René Descartes"}
+      ]
+    }
+  ]
+}
