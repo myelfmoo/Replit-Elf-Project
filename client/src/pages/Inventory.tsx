@@ -108,7 +108,7 @@ export default function Inventory() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-ocean flex items-center justify-center">
+      <div className="min-h-screen bg-forest-lime-gradient flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-white font-semibold">Loading your collection...</p>
@@ -118,7 +118,7 @@ export default function Inventory() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-ocean">
+    <div className="min-h-screen bg-forest-lime-gradient">
       {/* Header */}
       <header className="bg-white/20 backdrop-blur border-b border-white/30 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">

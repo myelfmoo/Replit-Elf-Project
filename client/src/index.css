@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Fredoka:wght@700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -78,11 +78,11 @@
   --chart-4: 15 85% 50%;
   --chart-5: 200 80% 45%;
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
-  --font-display: 'Fredoka', 'Inter', sans-serif;
-  --font-character: 'Comic Neue', cursive;
+  --font-sans: 'Bowlby One SC', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Bowlby One SC', serif;
+  --font-mono: 'Bowlby One SC', monospace;
+  --font-display: 'Bowlby One SC', sans-serif;
+  --font-character: 'Bowlby One SC', cursive;
   --radius: .75rem;
   --shadow-2xs: 0px 1px 2px 0px hsl(270 20% 40% / 0.05);
   --shadow-xs: 0px 1px 2px 0px hsl(270 20% 40% / 0.06);
@@ -111,6 +111,14 @@
   --elf-orange: 22 57% 59%;          /* #C76542 - Orange */
   --elf-orange-dark: 22 58% 42%;     /* #A54F31 - Dark orange */
   --elf-gold: 44 100% 65%;           /* #FFBB50 - Gold/Yellow */
+
+  /* Original Game Design Colors */
+  --forest-green: #103C00;        /* Dark forest green for backgrounds */
+  --lime-green: #27E32F;          /* Bright lime for gradients */
+  --active-red: #FA0017;          /* Red for ACTIVE toggle states */
+  --inactive-lime: #76FF03;       /* Lime for INACTIVE toggle states */
+  --game-blue-dark: #0D4DA1;      /* Quest background start */
+  --game-blue-light: #1E5BA8;     /* Quest background end */
 
   /* Automatically computed borders - intensity can be controlled by the user by the --opaque-button-border-intensity setting */
 
@@ -271,6 +279,8 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    font-family: var(--font-display);
+    font-weight: 700;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -697,5 +707,63 @@
 
   .border-elf-accent {
     border-color: hsl(var(--elf-green-accent));
+  }
+
+  /* Double-Gradient Button System (Original Game Design) */
+  .btn-double-gradient {
+    position: relative;
+    background: linear-gradient(135deg, #FFBB50 0%, #C76542 100%); /* Outer: exact gold to orange */
+    padding: 4px; /* Creates space for the outer gradient to show */
+    border-radius: 9999px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease;
+  }
+
+  .btn-double-gradient:hover {
+    transform: scale(1.05);
+  }
+
+  .btn-double-gradient:active {
+    transform: scale(0.95);
+  }
+
+  .btn-double-gradient-inner {
+    position: relative;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F5F5F5 100%); /* Inner: white to light gray */
+    color: #000000;
+    font-weight: 700;
+    font-size: 1.25rem; /* text-xl */
+    text-transform: uppercase;
+    padding: 1.25rem 3rem; /* py-5 px-12 */
+    border-radius: 9999px;
+    width: 100%;
+    letter-spacing: 0.05em;
+    border: 3px solid #A54F31; /* CRITICAL: Dark orange border between gradients */
+  }
+
+  /* Green variant for character screens */
+  .btn-double-gradient-green {
+    background: linear-gradient(135deg, var(--lime-green) 0%, var(--forest-green) 100%);
+  }
+
+  /* Blue variant for quest screens */
+  .btn-double-gradient-blue {
+    background: linear-gradient(135deg, #4169E1 0%, #1E3A8A 100%);
+  }
+
+  /* Character/Customization Screen Background */
+  .bg-forest-lime-gradient {
+    background: linear-gradient(to bottom, var(--forest-green), var(--lime-green));
+  }
+
+  /* Toggle States - Original Game Design */
+  .toggle-active {
+    background-color: var(--active-red); /* #FA0017 - Red for ACTIVE */
+    color: white;
+  }
+
+  .toggle-inactive {
+    background-color: var(--inactive-lime); /* #76FF03 - Lime for INACTIVE */
+    color: black;
   }
 }

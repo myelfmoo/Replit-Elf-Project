@@ -782,17 +782,19 @@ export default function Quest() {
                 <button
                   onClick={() => handleSubmitAnswer()}
                   disabled={submitAnswerMutation.isPending}
-                  className="btn-pill-primary w-full"
+                  className="btn-double-gradient w-full"
                   data-testid="button-continue-video"
                 >
-                  {submitAnswerMutation.isPending ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Loading...
-                    </span>
-                  ) : (
-                    currentQuestion.videoType === 'outro' ? 'Complete Quest!' : 'Continue'
-                  )}
+                  <span className="btn-double-gradient-inner">
+                    {submitAnswerMutation.isPending ? (
+                      <span className="flex items-center justify-center gap-2">
+                        <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                        Loading...
+                      </span>
+                    ) : (
+                      currentQuestion.videoType === 'outro' ? 'Complete Quest!' : 'Continue'
+                    )}
+                  </span>
                 </button>
               </div>
             </div>
@@ -1132,17 +1134,19 @@ export default function Quest() {
                     matchedPairs.length !== (currentQuestion.matchingPairs?.length || 0) &&
                     orderedItems.length === 0
                   )}
-                  className="btn-pill-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="btn-double-gradient w-full disabled:opacity-50 disabled:cursor-not-allowed"
                   data-testid="button-submit"
                 >
-                  {submitAnswerMutation.isPending ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Checking...
-                    </span>
-                  ) : (
-                    `SUBMIT ANSWER ${currentQuestionNumber < 10 ? `(${10 - currentQuestionNumber} left)` : ''}`
-                  )}
+                  <span className="btn-double-gradient-inner">
+                    {submitAnswerMutation.isPending ? (
+                      <span className="flex items-center justify-center gap-2">
+                        <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                        Checking...
+                      </span>
+                    ) : (
+                      `SUBMIT ANSWER ${currentQuestionNumber < 10 ? `(${10 - currentQuestionNumber} left)` : ''}`
+                    )}
+                  </span>
                 </button>
               </div>
             </div>

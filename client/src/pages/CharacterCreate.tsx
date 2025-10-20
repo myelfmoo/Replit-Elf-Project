@@ -119,7 +119,7 @@ export default function CharacterCreate() {
   };
 
   return (
-    <div className="min-h-screen bg-elf-green flex flex-col p-4 overflow-x-hidden">
+    <div className="min-h-screen bg-forest-lime-gradient flex flex-col p-4 overflow-x-hidden">
       {/* Header: Home and Settings Buttons */}
       <div className="flex justify-between items-center mb-8 max-w-md mx-auto w-full">
         <button
@@ -316,10 +316,12 @@ export default function CharacterCreate() {
         <button
           onClick={handleCreate}
           disabled={!name.trim() || createCharacterMutation.isPending}
-          className="btn-pill-white w-full disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+          className="btn-double-gradient w-full disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
           data-testid="button-create-character"
         >
-          {createCharacterMutation.isPending ? "CREATING..." : "START ADVENTURE"}
+          <span className="btn-double-gradient-inner">
+            {createCharacterMutation.isPending ? "CREATING..." : "START ADVENTURE"}
+          </span>
         </button>
       </div>
     </div>
