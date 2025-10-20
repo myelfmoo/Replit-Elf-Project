@@ -17,6 +17,7 @@ The frontend uses React 18, TypeScript, Wouter for routing, Tailwind CSS, Shadcn
 ### Feature Specifications
 - **Authentication**: Anonymous session-based authentication with UUID-based guest accounts and 30-day session persistence, providing immediate access to all game features.
 - **Character Creation**: Customizable elf gender (3 options), 5 skin tones, 5 age ranges, 3 starter outfits with dynamic image selection, and live Lottie animation preview.
+- **Question Database**: Comprehensive educational question library with 1,500+ questions across Paris (France) and Abu Dhabi (UAE). Questions are categorized by age group (5-6, 7-8, 9-10, 11-12, 12-13), topic (culture/food/music, history, language, landmarks, science), and difficulty level (easy, medium, hard). Questions automatically deduplicated and mapped to the 10-question sequence system.
 - **Interactive Globe**: Photorealistic 3D globe with dynamic day/night cycle based on real-time UTC positioning. Features include:
   - **Day/Night Textures**: Custom shader blending high-quality day (Earth Blue Marble) and night (city lights) textures with smooth transitions at the terminator line
   - **City Lights**: Glowing city lights visible on the night side of Earth (1.5x brightness)
