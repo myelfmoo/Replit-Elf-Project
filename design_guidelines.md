@@ -1,7 +1,7 @@
 # Where's My Elf - Educational Adventure Design System
 
 ## Design Philosophy
-A vibrant, mobile-app-inspired educational platform with bold double-gradient buttons, solid gradient backgrounds, and playful child-friendly interactions. Features the exact game aesthetic: BowlbyOneSC rounded bold typography, gold-orange gradient buttons with white inner glow, forest-to-lime character screens, and ocean blue quest backgrounds.
+A vibrant, mobile-app-inspired educational platform with bold double-gradient buttons, solid gradient backgrounds, and playful child-friendly interactions. Features the exact game aesthetic: Fredoka bold typography (weight 700), gold-orange gradient buttons with white inner glow, forest-to-lime character screens, and ocean blue quest backgrounds.
 
 ## Color Palette
 
@@ -31,11 +31,11 @@ A vibrant, mobile-app-inspired educational platform with bold double-gradient bu
 ## Typography
 
 ### Font Family
-**BowlbyOneSC** (rounded bold display font) for ALL text - headers, buttons, body, labels, inputs. No secondary fonts.
+**Fredoka** (weight 700 - bold) for ALL text - headers, buttons, body, labels, inputs. No secondary fonts.
 
 ### Text Styling Rules
 1. **ALL CAPS** for every UI element - buttons, labels, headings, toggles, badges, input placeholders
-2. **Bold weight only** - BowlbyOneSC is inherently bold and rounded
+2. **Bold weight (700)** - Fredoka at weight 700 for consistent, readable typography
 3. **Black text on white/light** - `#000000` for maximum contrast
 4. **White text on dark/gradients** - `#FFFFFF` for backgrounds and colored buttons
 

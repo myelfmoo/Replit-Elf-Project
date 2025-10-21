@@ -78,11 +78,11 @@
   --chart-4: 15 85% 50%;
   --chart-5: 200 80% 45%;
 
-  --font-sans: 'Bowlby One SC', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Bowlby One SC', serif;
-  --font-mono: 'Bowlby One SC', monospace;
-  --font-display: 'Bowlby One SC', sans-serif;
-  --font-character: 'Bowlby One SC', cursive;
+  --font-sans: 'Fredoka', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Fredoka', serif;
+  --font-mono: 'Fredoka', monospace;
+  --font-display: 'Fredoka', sans-serif;
+  --font-character: 'Fredoka', cursive;
   --radius: .75rem;
   --shadow-2xs: 0px 1px 2px 0px hsl(270 20% 40% / 0.05);
   --shadow-xs: 0px 1px 2px 0px hsl(270 20% 40% / 0.06);
