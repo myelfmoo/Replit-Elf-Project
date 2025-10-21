@@ -31,7 +31,7 @@ export default function Welcome() {
               
               <div className="bg-black/30 backdrop-blur-md rounded-3xl px-8 py-6 border border-white/20 shadow-2xl max-w-2xl">
                 <p className="text-xl sm:text-2xl md:text-3xl text-white leading-relaxed font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
-                  An interactive learning journey where kids explore the world and discover their magical elf companion!
+                  A fun learning adventure where children explore the world and meet their magical elf friend!
                 </p>
               </div>
               
@@ -56,14 +56,14 @@ export default function Welcome() {
               </div>
               
               <div className="flex items-center gap-6 pt-6 bg-black/30 backdrop-blur-md rounded-full px-6 py-4 border border-white/20 shadow-2xl inline-flex">
-                <div className="flex -space-x-3">
+                <div className="flex -space-x-3" aria-hidden="true">
                   {[1, 2, 3, 4].map((i) => (
                     <div key={i} className="w-12 h-12 rounded-full bg-gradient-green border-3 border-white shadow-lg"></div>
                   ))}
                 </div>
                 <div className="text-base">
-                  <p className="font-bold text-lg drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">1,000+ Young Explorers</p>
-                  <p className="text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">Learning Every Day!</p>
+                  <p className="font-bold text-lg drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">Over 1,000 Children</p>
+                  <p className="text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">Learning Every Day</p>
                 </div>
               </div>
             </div>
@@ -104,73 +104,73 @@ export default function Welcome() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-12 sm:mb-16">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold mb-4">
-              LEARNING THROUGH ADVENTURE
+              LEARN THROUGH ADVENTURE
             </h2>
             <p className="text-base sm:text-lg md:text-xl text-gray-700 max-w-3xl mx-auto px-4">
-              Combining education with excitement, Where's My Elf turns geography, history, math, and science into an unforgettable quest!
+              Where's My Elf makes learning fun! Children explore geography, history, math, and science through exciting quests around the world.
             </p>
           </div>
 
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 mb-12">
             <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
-              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-ultra">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-ultra" aria-hidden="true">
                 <Globe className="w-10 h-10 text-white" />
               </div>
-              <h3 className="font-display font-bold text-2xl">Interactive Globe</h3>
+              <h3 className="font-display font-bold text-2xl">Explore the World in 3D</h3>
               <p className="text-gray-600 leading-relaxed">
-                Explore destinations worldwide on a 3D interactive globe. Each location unlocks unique educational challenges based on real geography!
+                Spin and explore a 3D globe. Click on any country to start learning. Each place has its own fun questions and facts!
               </p>
             </div>
 
             <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
-              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-ultra">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-ultra" aria-hidden="true">
                 <Book className="w-10 h-10 text-white" />
               </div>
-              <h3 className="font-display font-bold text-2xl">Real-Time Learning</h3>
+              <h3 className="font-display font-bold text-2xl">Always Fresh Content</h3>
               <p className="text-gray-600 leading-relaxed">
-                Questions powered by live educational APIs including NASA, history databases, and geography sources for fresh, accurate content!
+                Questions come from trusted sources like NASA and educational databases. Content stays up-to-date and accurate!
               </p>
             </div>
 
             <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
-              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center shadow-ultra">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center shadow-ultra" aria-hidden="true">
                 <Sparkles className="w-10 h-10 text-white" />
               </div>
-              <h3 className="font-display font-bold text-2xl">Custom Elf Character</h3>
+              <h3 className="font-display font-bold text-2xl">Create Your Own Elf</h3>
               <p className="text-gray-600 leading-relaxed">
-                Create a unique elf companion with personalized styles, outfits, and accessories that grow with your learning journey!
+                Design your elf friend! Choose styles, outfits, and accessories. Unlock more options as you learn and play!
               </p>
             </div>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
             <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
-              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-ultra">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-ultra" aria-hidden="true">
                 <Trophy className="w-10 h-10 text-white" />
               </div>
-              <h3 className="font-display font-bold text-2xl">Unlock Rewards</h3>
+              <h3 className="font-display font-bold text-2xl">Earn Fun Rewards</h3>
               <p className="text-gray-600 leading-relaxed">
-                Complete quests to earn coins, unlock special outfits, and collect achievements. Every answer brings new discoveries!
+                Answer questions to earn coins! Use coins to buy special outfits and collect prizes. Learning earns rewards!
               </p>
             </div>
 
             <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
-              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center shadow-ultra">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center shadow-ultra" aria-hidden="true">
                 <MapPin className="w-10 h-10 text-white" />
               </div>
-              <h3 className="font-display font-bold text-2xl">Track Progress</h3>
+              <h3 className="font-display font-bold text-2xl">See Your Progress</h3>
               <p className="text-gray-600 leading-relaxed">
-                Watch as your child's world map fills with completed destinations, showing their growing knowledge of our planet!
+                Watch the world map fill up! Each completed country shows how much your child is learning about our planet.
               </p>
             </div>
 
             <div className="card-3d p-8 text-center space-y-4 hover:scale-105 transition-transform">
-              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full flex items-center justify-center shadow-ultra">
+              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full flex items-center justify-center shadow-ultra" aria-hidden="true">
                 <Gift className="w-10 h-10 text-white" />
               </div>
-              <h3 className="font-display font-bold text-2xl">Virtual Store</h3>
+              <h3 className="font-display font-bold text-2xl">Shop for Outfits</h3>
               <p className="text-gray-600 leading-relaxed">
-                Spend earned coins on premium outfits and accessories. Learning becomes a rewarding, goal-driven experience!
+                Spend your earned coins at the store! Buy special outfits and accessories for your elf friend.
               </p>
             </div>
           </div>
@@ -182,31 +182,31 @@ export default function Welcome() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-display font-extrabold mb-4">
-              HOW IT WORKS
+              EASY TO START
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Simple steps to start your child's educational adventure
+              Four simple steps to begin your child's learning adventure
             </p>
           </div>
 
           <div className="grid md:grid-cols-4 gap-8">
             {[
-              { num: "1", title: "Create Your Elf", desc: "Choose your elf's appearance with fun customization options", icon: Sparkles, color: "from-purple-400 to-purple-600" },
-              { num: "2", title: "Pick a Destination", desc: "Explore the 3D globe and select your first adventure", icon: Globe, color: "from-blue-400 to-blue-600" },
-              { num: "3", title: "Complete Quests", desc: "Answer educational questions about geography, history, math & more", icon: Book, color: "from-green-400 to-green-600" },
-              { num: "4", title: "Earn & Unlock", desc: "Collect coins and unlock rewards as you learn", icon: Trophy, color: "from-yellow-400 to-orange-500" }
+              { num: "1", title: "Create Your Elf", desc: "Pick how your elf friend looks. Choose hair, outfits, and colors!", icon: Sparkles, color: "from-purple-400 to-purple-600" },
+              { num: "2", title: "Choose a Country", desc: "Spin the 3D globe. Click on any country to visit!", icon: Globe, color: "from-blue-400 to-blue-600" },
+              { num: "3", title: "Answer Questions", desc: "Learn about geography, history, math, and science through fun questions!", icon: Book, color: "from-green-400 to-green-600" },
+              { num: "4", title: "Earn Coins", desc: "Get coins for correct answers. Use coins to unlock prizes!", icon: Trophy, color: "from-yellow-400 to-orange-500" }
             ].map((step, i) => (
               <div key={i} className="text-center space-y-4">
                 <div className="relative">
-                  <div className={`w-24 h-24 mx-auto bg-gradient-to-br ${step.color} rounded-full flex items-center justify-center shadow-ultra`}>
+                  <div className={`w-24 h-24 mx-auto bg-gradient-to-br ${step.color} rounded-full flex items-center justify-center shadow-ultra`} aria-hidden="true">
                     <step.icon className="w-12 h-12 text-white" />
                   </div>
-                  <div className="absolute -top-2 -right-2 w-10 h-10 bg-white rounded-full shadow-elevated flex items-center justify-center font-display font-bold text-xl">
+                  <div className="absolute -top-2 -right-2 w-10 h-10 bg-white rounded-full shadow-elevated flex items-center justify-center font-display font-bold text-xl" aria-label={`Step ${step.num}`}>
                     {step.num}
                   </div>
                 </div>
                 <h3 className="font-display font-bold text-xl">{step.title}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">{step.desc}</p>
+                <p className="text-gray-600 text-base leading-relaxed">{step.desc}</p>
               </div>
             ))}
           </div>
@@ -222,22 +222,22 @@ export default function Welcome() {
             </h2>
             <div className="bg-black/30 backdrop-blur-md rounded-3xl px-8 py-6 border border-white/20 shadow-2xl inline-block mx-auto">
               <p className="text-xl text-white font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] max-w-3xl">
-                Powered by trusted educational sources and designed for meaningful learning
+                Questions from trusted educational sources. Designed to help children learn and grow.
               </p>
             </div>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: Star, title: "Geography", desc: "Countries, capitals, flags & cultures" },
-              { icon: Book, title: "History", desc: "Events, dates & historical facts" },
-              { icon: Sparkles, title: "Mathematics", desc: "Arithmetic & number concepts" },
-              { icon: Globe, title: "Science", desc: "Space, weather & natural world" }
+              { icon: Star, title: "Geography", desc: "Learn about countries, capitals, flags, and cultures" },
+              { icon: Book, title: "History", desc: "Discover important events, dates, and historical facts" },
+              { icon: Sparkles, title: "Math", desc: "Practice numbers, counting, and simple math" },
+              { icon: Globe, title: "Science", desc: "Explore space, weather, and the natural world" }
             ].map((subject, i) => (
               <div key={i} className="card-3d p-6 text-center space-y-3 hover:scale-105 transition-transform">
-                <subject.icon className="w-12 h-12 mx-auto text-green-600" />
+                <subject.icon className="w-12 h-12 mx-auto text-green-600" aria-hidden="true" />
                 <h3 className="font-display font-bold text-lg">{subject.title}</h3>
-                <p className="text-sm text-gray-600">{subject.desc}</p>
+                <p className="text-base text-gray-600">{subject.desc}</p>
               </div>
             ))}
           </div>
@@ -248,30 +248,30 @@ export default function Welcome() {
       <div className="bg-white py-20">
         <div className="max-w-7xl mx-auto px-4">
           <div className="card-3d p-12 text-center max-w-4xl mx-auto space-y-8">
-            <div className="w-24 h-24 mx-auto bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-ultra">
+            <div className="w-24 h-24 mx-auto bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-ultra" aria-hidden="true">
               <Shield className="w-12 h-12 text-white" />
             </div>
             
             <h2 className="text-3xl md:text-4xl font-display font-extrabold">
-              SAFE, SECURE & CHILD-FRIENDLY
+              SAFE AND CHILD-FRIENDLY
             </h2>
             
             <p className="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
-              We prioritize your child's safety with COPPA-compliant authentication, parental consent requirements, and age-appropriate content. No ads, no social features, just pure educational fun!
+              Your child's safety comes first. We follow strict privacy laws. Parents control access. All content is safe for children. No ads. No strangers. Just learning and fun!
             </p>
 
             <div className="flex flex-wrap justify-center gap-6 pt-4">
               <div className="flex items-center gap-2 text-gray-700">
-                <Shield className="w-5 h-5 text-green-600" />
-                <span className="font-semibold">COPPA Compliant</span>
+                <Shield className="w-5 h-5 text-green-600" aria-hidden="true" />
+                <span className="font-semibold">Privacy Protected</span>
               </div>
               <div className="flex items-center gap-2 text-gray-700">
-                <Heart className="w-5 h-5 text-green-600" />
-                <span className="font-semibold">Ad-Free Experience</span>
+                <Heart className="w-5 h-5 text-green-600" aria-hidden="true" />
+                <span className="font-semibold">No Ads</span>
               </div>
               <div className="flex items-center gap-2 text-gray-700">
-                <Star className="w-5 h-5 text-green-600" />
-                <span className="font-semibold">Age-Appropriate Content</span>
+                <Star className="w-5 h-5 text-green-600" aria-hidden="true" />
+                <span className="font-semibold">Safe for All Ages</span>
               </div>
             </div>
           </div>
@@ -282,12 +282,12 @@ export default function Welcome() {
       <div className="bg-gradient-elf py-20">
         <div className="max-w-4xl mx-auto px-4 text-center text-white space-y-8">
           <h2 className="text-4xl md:text-5xl font-display font-extrabold drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
-            READY TO START EXPLORING?
+            READY TO START?
           </h2>
           
           <div className="bg-black/30 backdrop-blur-md rounded-3xl px-8 py-6 border border-white/20 shadow-2xl inline-block mx-auto">
             <p className="text-xl text-white font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
-              Join thousands of young learners discovering the world through play!
+              Join thousands of children learning about the world through fun games!
             </p>
           </div>
           
@@ -301,7 +301,7 @@ export default function Welcome() {
           
           <div className="bg-black/30 backdrop-blur-md rounded-full px-6 py-3 border border-white/20 shadow-xl inline-block mx-auto">
             <p className="text-sm text-white font-semibold drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
-              Free to start • No credit card required • Safe for kids
+              Free to start • No credit card needed • Safe for children
             </p>
           </div>
         </div>
