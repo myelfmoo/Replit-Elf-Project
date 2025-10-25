@@ -31,11 +31,11 @@ A vibrant, mobile-app-inspired educational platform with bold double-gradient bu
 ## Typography
 
 ### Font Family
-**Fredoka** (weight 700 - bold) for ALL text - headers, buttons, body, labels, inputs. No secondary fonts.
+**Nunito** (weights 600-900) for ALL text - headers, buttons, body, labels, inputs. No secondary fonts.
 
 ### Text Styling Rules
 1. **ALL CAPS** for every UI element - buttons, labels, headings, toggles, badges, input placeholders
-2. **Bold weight (700)** - Fredoka at weight 700 for consistent, readable typography
+2. **Multiple weights** - Nunito 800 for headers, 700 for body text, 600 for small text
 3. **Black text on white/light** - `#000000` for maximum contrast
 4. **White text on dark/gradients** - `#FFFFFF` for backgrounds and colored buttons
 

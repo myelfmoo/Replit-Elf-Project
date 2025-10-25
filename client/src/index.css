@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Fredoka:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -78,11 +78,11 @@
   --chart-4: 15 85% 50%;
   --chart-5: 200 80% 45%;
 
-  --font-sans: 'Fredoka', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Fredoka', serif;
-  --font-mono: 'Fredoka', monospace;
-  --font-display: 'Fredoka', sans-serif;
-  --font-character: 'Fredoka', cursive;
+  --font-sans: 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Nunito', serif;
+  --font-mono: 'Nunito', monospace;
+  --font-display: 'Nunito', sans-serif;
+  --font-character: 'Nunito', cursive;
   --radius: .75rem;
   --shadow-2xs: 0px 1px 2px 0px hsl(270 20% 40% / 0.05);
   --shadow-xs: 0px 1px 2px 0px hsl(270 20% 40% / 0.06);
@@ -280,7 +280,8 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 800;
+    overflow-x: hidden;
   }
 
   h1, h2, h3, h4, h5, h6 {
