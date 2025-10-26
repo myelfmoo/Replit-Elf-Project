@@ -474,10 +474,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Award outfit when Q9 (flag question) is completed
         if (question.questionOrder === 9) {
+          console.log('[DEBUG] Q9 completed - attempting to award outfit');
+          console.log('[DEBUG] Destination ID:', destinationId);
           const destination = await storage.getDestinationById(destinationId);
+          console.log('[DEBUG] Destination data:', destination);
+          console.log('[DEBUG] Unlocks outfit:', destination?.unlocksOutfit);
           if (destination?.unlocksOutfit) {
             const hasOutfit = await storage.hasItem(userId, destination.unlocksOutfit);
+            console.log('[DEBUG] User already has outfit?', hasOutfit);
             if (!hasOutfit) {
+              console.log('[DEBUG] Adding outfit to inventory:', destination.unlocksOutfit);
               await storage.addToInventory({
                 userId,
                 itemId: destination.unlocksOutfit,
@@ -485,6 +491,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 acquired: true,
                 source: 'destination',
               });
+              console.log('[DEBUG] Outfit added successfully');
             }
           }
         }
