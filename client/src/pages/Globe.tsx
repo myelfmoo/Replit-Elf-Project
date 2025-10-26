@@ -1015,10 +1015,11 @@ export default function Globe() {
                 </p>
               </div>
 
-              <div className="relative z-10">
-                {!globeError ? (
+              {/* Globe Display */}
+              {!globeError && (
+                <div className="relative z-10 mb-8">
                   <div 
-                    className={`relative flex items-center justify-center ${isMobile ? 'h-[600px]' : 'h-[800px]'}`}
+                    className={`relative flex items-center justify-center ${isMobile ? 'h-[400px]' : 'h-[600px]'}`}
                     role="img"
                     aria-label="Interactive 3D globe showing destination markers"
                   >
@@ -1083,44 +1084,47 @@ export default function Globe() {
                       enablePointerInteraction={true}
                     />
                   </div>
-                ) : (
-                  <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="grid md:grid-cols-2 gap-4"
-                    id="destinations-list"
-                  >
-                    {destinationsWithStatus.map((dest, index) => (
-                      <motion.div
-                        key={dest.id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                        className={`p-4 border-2 rounded-2xl transition-all ${
-                          dest.locked 
-                            ? 'border-gray-300 bg-gray-50 opacity-60' 
-                            : 'border-blue-200 bg-white hover:border-blue-400 hover:shadow-lg cursor-pointer'
-                        }`}
-                        onClick={() => !dest.locked && handlePointClick({ ...dest, lat: parseFloat(dest.latitude), lng: parseFloat(dest.longitude) })}
-                      >
-                        <div className="flex items-center gap-3">
-                          <PulsingMarker 
-                            point={globePoints[index]}
-                            isSelected={dest.id === selectedDestination}
-                            onClick={() => !dest.locked && setSelectedDestination(dest.id)}
-                            onHover={() => {}}
-                          />
-                          <div className="flex-1">
-                            <h3 className="font-bold text-lg">{dest.name}</h3>
-                            <p className="text-sm text-gray-600">{dest.country}</p>
-                          </div>
-                          {dest.completed && <CheckCircle2 className="w-5 h-5 text-green-500" />}
-                          {dest.locked && <Lock className="w-5 h-5 text-gray-400" />}
+                </div>
+              )}
+
+              {/* Destination List - Always shown below globe */}
+              <div className="relative z-10">
+                <motion.div 
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="grid md:grid-cols-2 gap-4"
+                  id="destinations-list"
+                >
+                  {destinationsWithStatus.map((dest, index) => (
+                    <motion.div
+                      key={dest.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      className={`p-4 border-2 rounded-2xl transition-all ${
+                        dest.locked 
+                          ? 'border-gray-300 bg-gray-50 opacity-60' 
+                          : 'border-blue-200 bg-white hover:border-blue-400 hover:shadow-lg cursor-pointer'
+                      } ${dest.id === selectedDestination ? 'ring-4 ring-yellow-400 ring-opacity-60 border-yellow-400' : ''}`}
+                      onClick={() => !dest.locked && handlePointClick({ ...dest, lat: parseFloat(dest.latitude), lng: parseFloat(dest.longitude) })}
+                    >
+                      <div className="flex items-center gap-3">
+                        <PulsingMarker 
+                          point={globePoints[index]}
+                          isSelected={dest.id === selectedDestination}
+                          onClick={() => !dest.locked && setSelectedDestination(dest.id)}
+                          onHover={() => {}}
+                        />
+                        <div className="flex-1">
+                          <h3 className="font-bold text-lg">{dest.name}</h3>
+                          <p className="text-sm text-gray-600">{dest.country}</p>
                         </div>
-                      </motion.div>
-                    ))}
-                  </motion.div>
-                )}
+                        {dest.completed && <CheckCircle2 className="w-5 h-5 text-green-500" />}
+                        {dest.locked && <Lock className="w-5 h-5 text-gray-400" />}
+                      </div>
+                    </motion.div>
+                  ))}
+                </motion.div>
               </div>
 
               {/* Selected destination details */}
