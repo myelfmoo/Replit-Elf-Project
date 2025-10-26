@@ -1,5 +1,4 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
-import { createRoot } from "react-dom/client";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
 import { ArrowLeft, Compass, Lock, CheckCircle2, Circle, Globe as GlobeIcon, Loader2, X, MapPin, Star, Sparkles, Flag, Building2, Palette, Mountain, GraduationCap, Info, Plane, Users } from "lucide-react";
@@ -1047,27 +1046,27 @@ export default function Globe() {
                         const flagUrl = countryCode ? getFlagUrl(countryCode, 'w80') : null;
                         
                         if (flagUrl) {
-                          const size = point.size || 1;
-                          const flagSize = selectedDestination === point.id ? 60 : 45;
-                          const flagHeight = selectedDestination === point.id ? 45 : 34;
+                          const isSelected = selectedDestination === point.id;
+                          const flagSize = isSelected ? 60 : 45;
+                          const flagHeight = isSelected ? 45 : 34;
                           
+                          // Create marker HTML with proper styling
                           el.innerHTML = `
-                            <div class="relative" style="width: ${flagSize}px; height: ${flagHeight}px;">
+                            <div style="position: relative; width: ${flagSize}px; height: ${flagHeight}px; ${isSelected ? 'box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.6); border-radius: 4px;' : ''}">
                               <img 
                                 src="${flagUrl}" 
                                 alt="${point.country} - ${point.name}"
-                                class="w-full h-full rounded object-cover shadow-lg transition-all"
-                                style="filter: ${point.locked ? 'grayscale(100%) brightness(0.5)' : 'none'};"
+                                style="width: 100%; height: 100%; border-radius: 4px; object-fit: cover; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: all 0.3s; filter: ${point.locked ? 'grayscale(100%) brightness(0.5)' : 'none'};"
                               />
-                              ${point.completed ? '<div class="absolute -top-1 -right-1 bg-green-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">✓</div>' : ''}
-                              ${point.locked ? '<div class="absolute -top-1 -right-1 bg-gray-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">🔒</div>' : ''}
+                              ${point.completed ? '<div style="position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; background-color: #22c55e; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">✓</div>' : ''}
+                              ${point.locked ? '<div style="position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; background-color: #6b7280; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px;">🔒</div>' : ''}
                             </div>
                           `;
                         }
                         
                         return el;
                       }}
-                      htmlAltitude={(point: GlobePoint) => 0.01 + (point.size * 0.005)}
+                      htmlAltitude={(point: any) => 0.01 + ((point.size || 1) * 0.005)}
                       onHtmlElementClick={handlePointClick}
                       onHtmlElementHover={(point: any, prevPoint: any, event: any) => {
                         if (point) {
