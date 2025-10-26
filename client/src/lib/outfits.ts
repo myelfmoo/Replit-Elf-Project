@@ -39,6 +39,16 @@ export const OUTFIT_CATALOG: Record<string, OutfitWithImage> = {
     ...BASE_OUTFIT_CATALOG.default3,
     image: elfOutfit3,
   },
+  
+  // Ensure destination outfits are included (they're in BASE_OUTFIT_CATALOG but need explicit inclusion)
+  dubai_traditional: {
+    ...BASE_OUTFIT_CATALOG.dubai_traditional,
+    // Image will be dynamically generated or use placeholder
+  },
+  paris_beret: {
+    ...BASE_OUTFIT_CATALOG.paris_beret,
+    // Image will be dynamically generated or use placeholder
+  },
 
   // Extend new outfit entries with layer images
   elf_vest_ornate: {
