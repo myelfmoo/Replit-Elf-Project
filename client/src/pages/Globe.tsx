@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { createRoot } from "react-dom/client";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
 import { ArrowLeft, Compass, Lock, CheckCircle2, Circle, Globe as GlobeIcon, Loader2, X, MapPin, Star, Sparkles, Flag, Building2, Palette, Mountain, GraduationCap, Info, Plane, Users } from "lucide-react";
@@ -1037,7 +1038,32 @@ export default function Globe() {
                       htmlElementsData={globePoints}
                       htmlElement={(point: any) => {
                         const el = document.createElement('div');
-                        el.innerHTML = `<div id="globe-marker-${point.id}"></div>`;
+                        el.className = 'globe-marker-container';
+                        el.style.cssText = 'cursor: pointer; pointer-events: auto;';
+                        
+                        // Get country code and flag URL
+                        const countryCode = getCountryCode(point.country);
+                        const flagUrl = countryCode ? getFlagUrl(countryCode, 'w80') : null;
+                        
+                        if (flagUrl) {
+                          const size = point.size || 1;
+                          const flagSize = selectedDestination === point.id ? 60 : 45;
+                          const flagHeight = selectedDestination === point.id ? 45 : 34;
+                          
+                          el.innerHTML = `
+                            <div class="relative" style="width: ${flagSize}px; height: ${flagHeight}px;">
+                              <img 
+                                src="${flagUrl}" 
+                                alt="${point.country} - ${point.name}"
+                                class="w-full h-full rounded object-cover shadow-lg transition-all"
+                                style="filter: ${point.locked ? 'grayscale(100%) brightness(0.5)' : 'none'};"
+                              />
+                              ${point.completed ? '<div class="absolute -top-1 -right-1 bg-green-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">✓</div>' : ''}
+                              ${point.locked ? '<div class="absolute -top-1 -right-1 bg-gray-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">🔒</div>' : ''}
+                            </div>
+                          `;
+                        }
+                        
                         return el;
                       }}
                       htmlAltitude={(point: GlobePoint) => 0.01 + (point.size * 0.005)}
