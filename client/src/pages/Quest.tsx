@@ -1171,14 +1171,19 @@ export default function Quest() {
                   className="btn-double-gradient w-full disabled:opacity-50 disabled:cursor-not-allowed"
                   data-testid="button-submit"
                 >
-                  <span className="btn-double-gradient-inner">
+                  <span className="btn-double-gradient-inner flex items-center justify-center gap-2">
                     {submitAnswerMutation.isPending ? (
-                      <span className="flex items-center justify-center gap-2">
+                      <>
                         <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                        Checking...
-                      </span>
+                        <span>Checking...</span>
+                      </>
                     ) : (
-                      `SUBMIT ANSWER ${currentQuestionNumber < 10 ? `(${10 - currentQuestionNumber} left)` : ''}`
+                      <>
+                        <span>SUBMIT ANSWER</span>
+                        {currentQuestionNumber < 10 && (
+                          <span className="text-sm opacity-90">({10 - currentQuestionNumber} left)</span>
+                        )}
+                      </>
                     )}
                   </span>
                 </button>
