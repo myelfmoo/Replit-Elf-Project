@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Lightbulb, Sparkles, Shuffle, ArrowUpDown, Check, X, Play } from "lucide-react";
+import { ArrowLeft, Lightbulb, Sparkles, Shuffle, ArrowUpDown, Check, X, Play, Trophy, Coins, Star } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -20,6 +20,21 @@ import { WordSearchPanel, CrosswordPanel, HangmanPanel, BogglePanel, TypingAdven
 import ElfieAnimation from "@/components/ElfieAnimation";
 import CharacterShadow from "@/components/CharacterShadow";
 import type { AnimationType } from "@shared/animations";
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  AnimatedPage, 
+  AnimatedCard, 
+  questionVariants, 
+  shakeVariants, 
+  coinVariants,
+  successVariants,
+  sparkleVariants,
+  AnimatedProgress,
+  FloatingContainer,
+  SparkleOverlay,
+  triggerConfetti,
+  triggerCelebration
+} from '@/components/AnimatedComponents';
 
 type Question = {
   id: string;
@@ -202,10 +217,15 @@ export default function Quest() {
         // Show thumbsUp animation for correct answer
         setAnimationType('thumbsUp');
         setTimeout(() => setAnimationType('pose'), 2000);
+        
+        // Trigger celebration confetti
+        triggerCelebration();
 
         // Force refetch inventory if it's Q9 (flag question - outfit unlocks here)
         if (currentQuestionNumber === 9 && destination && 'unlocksOutfit' in destination && destination.unlocksOutfit) {
           await queryClient.refetchQueries({ queryKey: ["/api/inventory"] });
+          // Extra confetti for outfit unlock
+          setTimeout(() => triggerConfetti({ particleCount: 100, spread: 70 }), 500);
           toast({
             title: "New Outfit Unlocked! 🎉",
             description: "Check your inventory to equip your new outfit!",
@@ -216,6 +236,9 @@ export default function Quest() {
         // Check if quest is complete (all 10 questions done)
         if (data.completed) {
           setShowCompletionModal(true);
+          // Epic confetti celebration for quest completion
+          setTimeout(() => triggerConfetti({ particleCount: 200, spread: 100 }), 300);
+          setTimeout(() => triggerConfetti({ particleCount: 100, spread: 120 }), 700);
           // Refetch inventory to ensure outfit is shown
           await queryClient.refetchQueries({ queryKey: ["/api/inventory"] });
         } else if (currentQuestionNumber !== 9) {
@@ -708,7 +731,12 @@ export default function Quest() {
 
         <div className="max-w-4xl mx-auto p-4 md:p-8">
           {/* Progress Section */}
-          <div className="card-3d p-6 mb-6 animate-in fade-in-50 duration-300">
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="card-3d p-6 mb-6"
+          >
             <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
               <h3 className="font-display font-bold text-lg" data-testid="text-destination-name">
                 {destination.name}
@@ -723,9 +751,9 @@ export default function Quest() {
                 <span>Question {currentQuestionNumber} of 10</span>
                 <span>{Math.round(progressPercentage)}%</span>
               </div>
-              <Progress value={progressPercentage} className="h-3" data-testid="progress-bar" />
+              <AnimatedProgress value={progressPercentage} className="h-3" data-testid="progress-bar" />
             </div>
-          </div>
+          </motion.div>
 
           {/* Video Question Card */}
           {currentQuestion.questionType === 'video' && (
@@ -802,7 +830,13 @@ export default function Quest() {
 
           {/* Regular Question Card */}
           {currentQuestion.questionType !== 'video' && (
-            <div className="card-mobile overflow-hidden max-w-md mx-auto">
+            <motion.div 
+              key={currentQuestion.id}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+              className="card-mobile overflow-hidden max-w-md mx-auto">
               {/* Image Section (if media exists) */}
               {currentQuestion.mediaPath && (
                 <div className="w-full aspect-[4/3]">
@@ -1149,7 +1183,7 @@ export default function Quest() {
                   </span>
                 </button>
               </div>
-            </div>
+            </motion.div>
           )}
         </div>
       </div>
