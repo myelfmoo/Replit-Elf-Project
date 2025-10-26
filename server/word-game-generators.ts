@@ -358,20 +358,33 @@ export function generateTypingAdventure(
  */
 export type WordGameType = 'word_search' | 'crossword' | 'hangman' | 'boggle' | 'typing_adventure';
 
-export function getRandomWordGameType(ageGroup: AgeGroup): WordGameType {
+export function getRandomWordGameType(ageGroup: AgeGroup, usedGameTypes: WordGameType[] = []): WordGameType {
   // Age 5-6: Only word search and hangman (simpler games)
   if (ageGroup === '5-6') {
-    return Math.random() < 0.5 ? 'word_search' : 'hangman';
+    const games: WordGameType[] = ['word_search', 'hangman'];
+    const available = games.filter(g => !usedGameTypes.includes(g));
+    if (available.length > 0) {
+      return available[Math.floor(Math.random() * available.length)];
+    }
+    return games[Math.floor(Math.random() * games.length)];
   }
   
   // Age 7-8: Word search, hangman, and typing
   if (ageGroup === '7-8') {
     const games: WordGameType[] = ['word_search', 'hangman', 'typing_adventure'];
+    const available = games.filter(g => !usedGameTypes.includes(g));
+    if (available.length > 0) {
+      return available[Math.floor(Math.random() * available.length)];
+    }
     return games[Math.floor(Math.random() * games.length)];
   }
   
   // Age 9+: All games
   const allGames: WordGameType[] = ['word_search', 'crossword', 'hangman', 'boggle', 'typing_adventure'];
+  const available = allGames.filter(g => !usedGameTypes.includes(g));
+  if (available.length > 0) {
+    return available[Math.floor(Math.random() * available.length)];
+  }
   return allGames[Math.floor(Math.random() * allGames.length)];
 }
 
@@ -382,9 +395,10 @@ export function generateWordGame(
   ageGroup: AgeGroup,
   topic: string,
   destination?: Destination,
-  gameType?: WordGameType
+  gameType?: WordGameType,
+  usedGameTypes?: WordGameType[]
 ): any {
-  const selectedGameType = gameType || getRandomWordGameType(ageGroup);
+  const selectedGameType = gameType || getRandomWordGameType(ageGroup, usedGameTypes || []);
   
   switch (selectedGameType) {
     case 'word_search':

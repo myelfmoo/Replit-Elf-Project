@@ -11,7 +11,7 @@ import {
   getNASAImageOfDay,
   type CountryData 
 } from './api-utils';
-import { generateWordGame } from './word-game-generators';
+import { generateWordGame, type WordGameType } from './word-game-generators';
 
 export interface AgeAppropriateQuestion {
   questionText: string;
@@ -105,7 +105,8 @@ function generateMatchQuestion(pairs: {left: string, right: string}[], questionT
 export async function generateAgeAppropriateQuestion(
   ageGroup: AgeGroup,
   topic: QuestionTopic,
-  destinationData?: Destination
+  destinationData?: Destination,
+  usedGameTypes?: WordGameType[]
 ): Promise<AgeAppropriateQuestion> {
   try {
     switch (topic) {
@@ -126,13 +127,13 @@ export async function generateAgeAppropriateQuestion(
       case 'history':
         return await generateHistoryQuestion(ageGroup);
       case 'culture_food_music':
-        return await generateCultureFoodMusicQuestion(ageGroup, destinationData);
+        return await generateCultureFoodMusicQuestion(ageGroup, destinationData, usedGameTypes);
       case 'language':
         return await generateLanguageQuestion(ageGroup, destinationData);
       case 'toys':
-        return await generateToysQuestion(ageGroup);
+        return await generateToysQuestion(ageGroup, usedGameTypes);
       case 'kids_hobbies':
-        return await generateKidsHobbiesQuestion(ageGroup);
+        return await generateKidsHobbiesQuestion(ageGroup, usedGameTypes);
       default:
         return await generateMathQuestion(ageGroup);
     }
@@ -1612,12 +1613,12 @@ function generateFallbackQuestion(ageGroup: AgeGroup, topic: QuestionTopic): Age
 /**
  * CULTURE/FOOD/MUSIC QUESTIONS - Age-appropriate puzzles + word games
  */
-async function generateCultureFoodMusicQuestion(ageGroup: AgeGroup, destinationData?: Destination): Promise<AgeAppropriateQuestion> {
+async function generateCultureFoodMusicQuestion(ageGroup: AgeGroup, destinationData?: Destination, usedGameTypes?: WordGameType[]): Promise<AgeAppropriateQuestion> {
   const difficulty = getDifficultyForAge(ageGroup);
   
   // Ages 7+: ALWAYS use word games
   if (ageGroup !== '5-6') {
-    const wordGame = generateWordGame(ageGroup, 'culture_food_music', destinationData);
+    const wordGame = generateWordGame(ageGroup, 'culture_food_music', destinationData, undefined, usedGameTypes);
     return {
       ...wordGame,
       options: wordGame.options || [],
@@ -1682,12 +1683,12 @@ async function generateLanguageQuestion(ageGroup: AgeGroup, destinationData?: De
 /**
  * TOYS QUESTIONS - Age-appropriate puzzles
  */
-async function generateToysQuestion(ageGroup: AgeGroup): Promise<AgeAppropriateQuestion> {
+async function generateToysQuestion(ageGroup: AgeGroup, usedGameTypes?: WordGameType[]): Promise<AgeAppropriateQuestion> {
   const difficulty = getDifficultyForAge(ageGroup);
 
   // Ages 7+: ALWAYS use word games
   if (ageGroup !== '5-6') {
-    const wordGame = generateWordGame(ageGroup, 'toys');
+    const wordGame = generateWordGame(ageGroup, 'toys', undefined, undefined, usedGameTypes);
     return {
       ...wordGame,
       options: wordGame.options || [],
@@ -1713,12 +1714,12 @@ async function generateToysQuestion(ageGroup: AgeGroup): Promise<AgeAppropriateQ
 /**
  * KIDS HOBBIES QUESTIONS - Age-appropriate puzzles
  */
-async function generateKidsHobbiesQuestion(ageGroup: AgeGroup): Promise<AgeAppropriateQuestion> {
+async function generateKidsHobbiesQuestion(ageGroup: AgeGroup, usedGameTypes?: WordGameType[]): Promise<AgeAppropriateQuestion> {
   const difficulty = getDifficultyForAge(ageGroup);
 
   // Ages 7+: ALWAYS use word games
   if (ageGroup !== '5-6') {
-    const wordGame = generateWordGame(ageGroup, 'kids_hobbies');
+    const wordGame = generateWordGame(ageGroup, 'kids_hobbies', undefined, undefined, usedGameTypes);
     return {
       ...wordGame,
       options: wordGame.options || [],

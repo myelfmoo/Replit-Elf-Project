@@ -10,6 +10,7 @@
 
 import { COUNTRIES_DATA, getAllCountries, type CountryData } from '../shared/countries-data';
 import { generateAgeAppropriateQuestion } from './age-question-generators';
+import type { WordGameType } from './word-game-generators';
 import type { AgeGroup, QuestionTopic, QuestionDifficulty, Destination } from '../shared/schema';
 
 export type TenQuestionSequenceItem = {
@@ -198,6 +199,7 @@ export async function buildTenQuestionSequence(
   
   // Q2-8: Seven randomized educational topics
   const shuffledTopics = shuffleArray([...SEVEN_CORE_TOPICS]);
+  const usedGameTypes: WordGameType[] = []; // Track word game types for variety
   
   for (let i = 0; i < 7; i++) {
     const topic = shuffledTopics[i];
@@ -207,8 +209,15 @@ export async function buildTenQuestionSequence(
       const generatedQuestion = await generateAgeAppropriateQuestion(
         ageGroup,
         topic,
-        destination
+        destination,
+        usedGameTypes
       );
+      
+      // Track word game type if this was a word game
+      if (generatedQuestion.questionType && 
+          ['word_search', 'crossword', 'hangman', 'boggle', 'typing_adventure'].includes(generatedQuestion.questionType)) {
+        usedGameTypes.push(generatedQuestion.questionType as WordGameType);
+      }
       
       // Age restriction check for 5-6 year olds
       const questionType = generatedQuestion.questionType || 'multiple_choice';
@@ -217,7 +226,8 @@ export async function buildTenQuestionSequence(
         const fallbackQuestion = await generateAgeAppropriateQuestion(
           ageGroup,
           'math', // Safe fallback
-          destination
+          destination,
+          usedGameTypes
         );
         sequence.push({
           ...fallbackQuestion,
