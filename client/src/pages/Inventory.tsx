@@ -1,17 +1,35 @@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocation } from "wouter";
-import { ArrowLeft, Lock, CheckCircle2, Sparkles, Trophy, Award, MapPin, Coins } from "lucide-react";
+import { ArrowLeft, Lock, CheckCircle2, Sparkles, Trophy, Award, MapPin, Coins, Star } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { OUTFIT_CATALOG } from "@/lib/outfits";
 import { COUNTRIES_DATA } from "@shared/countries-data";
 import type { Character, Inventory as InventoryItem, UserProgress, Destination, User } from "@shared/schema";
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { 
+  AnimatedPage, 
+  AnimatedCard, 
+  AnimatedCounter, 
+  SparkleEffect, 
+  Card3D, 
+  TabTransition, 
+  NewBadge,
+  FloatingContainer,
+  triggerConfetti,
+  AnimatedProgress
+} from '@/components/AnimatedComponents';
+import { useState, useMemo, useEffect } from 'react';
 
 export default function Inventory() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState('outfits');
+  const [hoveredOutfitId, setHoveredOutfitId] = useState<string | null>(null);
+  const [justEquippedId, setJustEquippedId] = useState<string | null>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   // Fetch all data
   const { data: user } = useQuery<User>({
@@ -42,12 +60,22 @@ export default function Inventory() {
       });
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (_, outfitId) => {
       queryClient.invalidateQueries({ queryKey: ["/api/characters/me"] });
+      setJustEquippedId(outfitId);
+      
+      // Trigger confetti animation on success
+      if (!shouldReduceMotion) {
+        triggerConfetti({ particleCount: 50, spread: 60 });
+      }
+      
       toast({
         title: "Outfit Equipped!",
         description: "Your elf is looking fabulous!",
       });
+      
+      // Reset animation state after 2 seconds
+      setTimeout(() => setJustEquippedId(null), 2000);
     },
     onError: (error: Error) => {
       toast({
@@ -267,63 +295,111 @@ export default function Inventory() {
           </TabsList>
 
           <TabsContent value="outfits" className="space-y-6">
-            {/* Outfits Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {allOutfits.map((outfit) => {
-                const catalogItem = OUTFIT_CATALOG[outfit.id];
-                return (
-                  <button
-                    key={outfit.id}
-                    className={`card-3d p-6 space-y-4 transition-all ${
-                      outfit.locked
-                        ? 'opacity-60 cursor-not-allowed'
-                        : outfit.equipped
-                        ? 'ring-4 ring-green-500 scale-105'
-                        : 'hover:scale-105'
-                    }`}
-                    onClick={() => !outfit.locked && !equipOutfitMutation.isPending && handleEquipOutfit(outfit.id)}
-                    disabled={outfit.locked}
-                    data-testid={`card-outfit-${outfit.id}`}
-                  >
-                    <div className="aspect-square bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl flex items-center justify-center relative overflow-hidden">
-                      {catalogItem?.image ? (
-                        <img 
-                          src={catalogItem.image} 
-                          alt={outfit.name}
-                          className="w-full h-full object-contain p-2"
-                        />
-                      ) : (
-                        <span className="text-6xl">{outfit.emoji}</span>
-                      )}
-                      {outfit.locked && (
-                        <div className="absolute inset-0 bg-gray-900/60 rounded-3xl flex items-center justify-center">
-                          <Lock className="w-10 h-10 text-white" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <h3 className="font-bold text-sm line-clamp-1 text-gray-900">{outfit.name}</h3>
-                      {outfit.equipped && (
-                        <Badge className="w-full justify-center gap-1 bg-green-500 text-white font-bold">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Equipped
-                        </Badge>
-                      )}
-                      {outfit.locked && (
-                        <Badge className="w-full justify-center text-xs bg-gray-400 text-white font-bold">
-                          Complete quest to unlock
-                        </Badge>
-                      )}
-                      {outfit.acquired && !outfit.equipped && (
-                        <Badge className="w-full justify-center text-xs bg-blue-100 text-blue-700 font-bold">
-                          {outfit.source === 'default' ? 'Starter' : 'Unlocked'}
-                        </Badge>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            <TabTransition tabKey={activeTab}>
+              {/* Outfits Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {allOutfits.map((outfit, index) => {
+                  const catalogItem = OUTFIT_CATALOG[outfit.id];
+                  const isNew = outfit.acquired && Date.now() - 604800000 < Date.now(); // Show NEW badge for items acquired in last week
+                  const isJustEquipped = justEquippedId === outfit.id;
+                  
+                  return (
+                    <motion.div
+                      key={outfit.id}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: index * 0.05, duration: 0.3 }}
+                    >
+                      <Card3D
+                        className="h-full"
+                        flipped={isJustEquipped && !shouldReduceMotion}
+                        onHoverPreview={
+                          !outfit.locked && hoveredOutfitId === outfit.id && (
+                            <div className="bg-white rounded-xl shadow-2xl p-4">
+                              <div className="text-center">
+                                <p className="text-sm font-bold mb-2">Preview</p>
+                                {catalogItem?.image && (
+                                  <img src={catalogItem.image} alt={outfit.name} className="w-32 h-32 object-contain" />
+                                )}
+                              </div>
+                            </div>
+                          )
+                        }
+                      >
+                        <SparkleEffect active={outfit.equipped && !shouldReduceMotion}>
+                          <motion.button
+                            className={`card-3d p-6 space-y-4 w-full h-full ${
+                              outfit.locked
+                                ? 'opacity-60 cursor-not-allowed'
+                                : outfit.equipped
+                                ? 'ring-4 ring-green-500'
+                                : ''
+                            }`}
+                            whileHover={!outfit.locked && !shouldReduceMotion ? { scale: 1.05 } : {}}
+                            whileTap={!outfit.locked ? { scale: 0.95 } : {}}
+                            onClick={() => !outfit.locked && !equipOutfitMutation.isPending && handleEquipOutfit(outfit.id)}
+                            onMouseEnter={() => setHoveredOutfitId(outfit.id)}
+                            onMouseLeave={() => setHoveredOutfitId(null)}
+                            disabled={outfit.locked}
+                            data-testid={`card-outfit-${outfit.id}`}
+                          >
+                            <div className="relative">
+                              <NewBadge show={isNew && !outfit.locked} />
+                              <div className="aspect-square bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl flex items-center justify-center relative overflow-hidden">
+                                <motion.div
+                                  animate={isJustEquipped ? { rotate: 360 } : {}}
+                                  transition={{ duration: 0.5 }}
+                                >
+                                  {catalogItem?.image ? (
+                                    <img 
+                                      src={catalogItem.image} 
+                                      alt={outfit.name}
+                                      className="w-full h-full object-contain p-2"
+                                    />
+                                  ) : (
+                                    <span className="text-6xl">{outfit.emoji}</span>
+                                  )}
+                                </motion.div>
+                                {outfit.locked && (
+                                  <div className="absolute inset-0 bg-gray-900/60 rounded-3xl flex items-center justify-center">
+                                    <Lock className="w-10 h-10 text-white" />
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="space-y-2">
+                              <h3 className="font-bold text-sm line-clamp-1 text-gray-900">{outfit.name}</h3>
+                              {outfit.equipped && (
+                                <motion.div
+                                  initial={isJustEquipped ? { scale: 0 } : {}}
+                                  animate={{ scale: 1 }}
+                                  transition={{ type: 'spring', stiffness: 300 }}
+                                >
+                                  <Badge className="w-full justify-center gap-1 bg-green-500 text-white font-bold">
+                                    <CheckCircle2 className="w-3 h-3" />
+                                    Equipped
+                                  </Badge>
+                                </motion.div>
+                              )}
+                              {outfit.locked && (
+                                <Badge className="w-full justify-center text-xs bg-gray-400 text-white font-bold">
+                                  Complete quest to unlock
+                                </Badge>
+                              )}
+                              {outfit.acquired && !outfit.equipped && (
+                                <Badge className="w-full justify-center text-xs bg-blue-100 text-blue-700 font-bold">
+                                  {outfit.source === 'default' ? 'Starter' : 'Unlocked'}
+                                </Badge>
+                              )}
+                            </div>
+                          </motion.button>
+                        </SparkleEffect>
+                      </Card3D>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </TabTransition>
           </TabsContent>
 
           <TabsContent value="accessories" className="space-y-6">

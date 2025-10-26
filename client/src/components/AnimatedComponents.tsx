@@ -1,5 +1,5 @@
 import { motion, AnimatePresence, useMotionValue, useTransform, MotionProps } from 'framer-motion';
-import { ReactNode, forwardRef } from 'react';
+import React, { ReactNode, forwardRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 
 // Page transition variants
@@ -519,6 +519,234 @@ export const SparkleOverlay: React.FC<{ active?: boolean; className?: string }> 
   );
 };
 
+// Sparkle effect component for equipped items
+export const SparkleEffect: React.FC<{ children: ReactNode; active?: boolean }> = ({ children, active = false }) => {
+  return (
+    <div className="relative">
+      {children}
+      {active && (
+        <div className="absolute inset-0 pointer-events-none">
+          {[...Array(4)].map((_, i) => (
+            <motion.div
+              key={i}
+              className="absolute"
+              style={{
+                left: `${25 + i * 20}%`,
+                top: `${25 + i * 15}%`,
+              }}
+              animate={{
+                scale: [0, 1, 0],
+                opacity: [0, 1, 0],
+                rotate: [0, 180],
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                delay: i * 0.5,
+                ease: 'easeInOut',
+              }}
+            >
+              ✨
+            </motion.div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// 3D Card component with flip animation
+export const Card3D: React.FC<{
+  children: ReactNode;
+  className?: string;
+  flipped?: boolean;
+  onHoverPreview?: ReactNode;
+}> = ({ children, className = '', flipped = false, onHoverPreview }) => {
+  const [isHovered, setIsHovered] = useState(false);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotateX = useTransform(y, [-100, 100], [15, -15]);
+  const rotateY = useTransform(x, [-100, 100], [-15, 15]);
+  
+  return (
+    <motion.div
+      className={`relative preserve-3d ${className}`}
+      style={{
+        perspective: 1000,
+        transformStyle: 'preserve-3d',
+        x,
+        y,
+        rotateX: rotateX,
+        rotateY: rotateY,
+      }}
+      onMouseMove={(e) => {
+        if (!isHovered) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        x.set((e.clientX - centerX) * 0.1);
+        y.set((e.clientY - centerY) * 0.1);
+      }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        x.set(0);
+        y.set(0);
+      }}
+      animate={{ rotateY: flipped ? 180 : 0 }}
+      transition={{ duration: 0.6, type: 'spring' }}
+    >
+      {children}
+      {onHoverPreview && isHovered && (
+        <motion.div
+          className="absolute -top-32 left-1/2 transform -translate-x-1/2 z-50"
+          initial={{ opacity: 0, scale: 0.8, y: 10 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.8, y: 10 }}
+        >
+          {onHoverPreview}
+        </motion.div>
+      )}
+    </motion.div>
+  );
+};
+
+// Purchase fly animation component
+export const FlyToCart: React.FC<{
+  trigger: boolean;
+  startPosition?: { x: number; y: number };
+  endPosition?: { x: number; y: number };
+  onComplete?: () => void;
+}> = ({ trigger, startPosition = { x: 0, y: 0 }, endPosition = { x: 100, y: -100 }, onComplete }) => {
+  if (!trigger) return null;
+  
+  return (
+    <motion.div
+      className="fixed pointer-events-none z-50"
+      style={{
+        left: startPosition.x,
+        top: startPosition.y,
+      }}
+      animate={{
+        x: endPosition.x - startPosition.x,
+        y: endPosition.y - startPosition.y,
+        scale: [1, 1.5, 0],
+        opacity: [1, 1, 0],
+      }}
+      transition={{
+        duration: 0.8,
+        ease: 'easeInOut',
+      }}
+      onAnimationComplete={onComplete}
+    >
+      <div className="text-3xl">🛍️</div>
+    </motion.div>
+  );
+};
+
+// Insufficient funds shake component
+export const ShakeOnError: React.FC<{
+  children: ReactNode;
+  shake: boolean;
+  className?: string;
+}> = ({ children, shake, className = '' }) => {
+  return (
+    <motion.div
+      className={className}
+      animate={shake ? {
+        x: [0, -10, 10, -10, 10, 0],
+        transition: {
+          duration: 0.5,
+          ease: 'easeInOut',
+        },
+      } : {}}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+// NEW badge with pulse
+export const NewBadge: React.FC<{ show?: boolean }> = ({ show = true }) => {
+  if (!show) return null;
+  
+  return (
+    <motion.div
+      className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full z-10"
+      animate={{
+        scale: [1, 1.1, 1],
+      }}
+      transition={{
+        duration: 1.5,
+        repeat: Infinity,
+        ease: 'easeInOut',
+      }}
+    >
+      NEW
+    </motion.div>
+  );
+};
+
+// Tab transition wrapper
+export const TabTransition: React.FC<{
+  children: ReactNode;
+  tabKey: string;
+}> = ({ children, tabKey }) => {
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={tabKey}
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -20 }}
+        transition={{ duration: 0.3, ease: 'easeInOut' }}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
+// Loading skeleton animation
+export const LoadingSkeleton: React.FC<{
+  count?: number;
+  className?: string;
+}> = ({ count = 3, className = '' }) => {
+  return (
+    <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 ${className}`}>
+      {[...Array(count)].map((_, i) => (
+        <motion.div
+          key={i}
+          className="card-3d p-6 space-y-4"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.1 }}
+        >
+          <motion.div
+            className="aspect-square bg-gradient-to-br from-gray-200 to-gray-300 rounded-3xl"
+            animate={{
+              backgroundImage: [
+                'linear-gradient(to right, #e5e7eb, #d1d5db)',
+                'linear-gradient(to right, #d1d5db, #e5e7eb)',
+                'linear-gradient(to right, #e5e7eb, #d1d5db)',
+              ],
+            }}
+            transition={{
+              duration: 1.5,
+              repeat: Infinity,
+              ease: 'linear',
+            }}
+          />
+          <div className="space-y-2">
+            <div className="h-4 bg-gray-200 rounded animate-pulse" />
+            <div className="h-3 bg-gray-200 rounded w-2/3 animate-pulse" />
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
 export default {
   AnimatedPage,
   AnimatedCard,
@@ -527,6 +755,13 @@ export default {
   AnimatedProgress,
   FloatingContainer,
   SparkleOverlay,
+  SparkleEffect,
+  Card3D,
+  FlyToCart,
+  ShakeOnError,
+  NewBadge,
+  TabTransition,
+  LoadingSkeleton,
   triggerConfetti,
   triggerCelebration,
 };

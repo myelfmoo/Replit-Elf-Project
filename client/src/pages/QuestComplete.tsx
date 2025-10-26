@@ -1,6 +1,17 @@
 import { useLocation, useParams } from "wouter";
-import { Trophy, Star, Package, Home } from "lucide-react";
+import { Trophy, Star, Package, Home, Award, Coins, Target, Share2, Zap } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { motion, useReducedMotion } from 'framer-motion';
+import { 
+  AnimatedPage,
+  AnimatedCounter,
+  AnimatedProgress,
+  FloatingContainer,
+  triggerCelebration,
+  SparkleEffect
+} from '@/components/AnimatedComponents';
+import { useEffect, useState } from 'react';
+import { Badge } from "@/components/ui/badge";
 
 type Destination = {
   id: string;
@@ -35,6 +46,9 @@ export default function QuestComplete() {
   const params = useParams();
   const destinationId = params.id;
   const [, setLocation] = useLocation();
+  const shouldReduceMotion = useReducedMotion();
+  const [showReward, setShowReward] = useState(false);
+  const [coinsEarned] = useState(Math.floor(Math.random() * 50) + 25); // Mock coins earned
 
   const { data: destination, isLoading: destLoading } = useQuery<Destination>({
     queryKey: ["/api/destinations", destinationId],
@@ -123,26 +137,100 @@ export default function QuestComplete() {
 
   const outfitInfo = destination.unlocksOutfit ? outfitNames[destination.unlocksOutfit] : null;
 
+  // Trigger celebration on mount
+  useEffect(() => {
+    if (!shouldReduceMotion) {
+      setTimeout(() => {
+        triggerCelebration();
+      }, 500);
+      
+      setTimeout(() => {
+        setShowReward(true);
+      }, 1500);
+    } else {
+      setShowReward(true);
+    }
+  }, [shouldReduceMotion]);
+
   return (
-    <div className="min-h-screen bg-gradient-green flex items-center justify-center p-4">
-      <div className="max-w-3xl w-full space-y-8 animate-in zoom-in-95 duration-500">
+    <AnimatedPage className="min-h-screen bg-gradient-green flex items-center justify-center p-4">
+      <motion.div 
+        className="max-w-3xl w-full space-y-8"
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5, type: "spring" }}
+      >
         {/* Success Header */}
         <div className="text-center space-y-6">
-          <div className="flex justify-center">
-            <div className="w-28 h-28 bg-white rounded-full flex items-center justify-center shadow-ultra animate-bounce">
-              <Trophy className="w-16 h-16 text-yellow-500" />
-            </div>
-          </div>
+          <FloatingContainer>
+            <motion.div 
+              className="flex justify-center"
+              initial={{ rotate: -180, scale: 0 }}
+              animate={{ rotate: 0, scale: 1 }}
+              transition={{ 
+                type: "spring", 
+                stiffness: 200, 
+                damping: 15,
+                duration: 0.8 
+              }}
+            >
+              <SparkleEffect active={!shouldReduceMotion}>
+                <div className="w-32 h-32 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-ultra">
+                  <Trophy className="w-20 h-20 text-white" />
+                </div>
+              </SparkleEffect>
+            </motion.div>
+          </FloatingContainer>
+          
           <div className="space-y-3">
-            <h1 className="text-5xl md:text-6xl font-display font-extrabold text-white drop-shadow-2xl">
+            <motion.h1 
+              className="text-5xl md:text-7xl font-display font-extrabold text-white drop-shadow-2xl"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.5 }}
+            >
               QUEST COMPLETE!
-            </h1>
-            <div className="flex items-center justify-center gap-3">
-              {destination.flag && <span className="text-4xl">{destination.flag}</span>}
-              <p className="text-2xl text-white font-bold">
+            </motion.h1>
+            
+            <motion.div 
+              className="flex items-center justify-center gap-3"
+              initial={{ opacity: 0, scale: 0.5 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.5, type: "spring" }}
+            >
+              {destination.flag && <span className="text-5xl">{destination.flag}</span>}
+              <p className="text-3xl text-white font-bold">
                 {destination.name}
               </p>
-            </div>
+            </motion.div>
+            
+            {/* Stars animation */}
+            <motion.div 
+              className="flex justify-center gap-2"
+              initial="hidden"
+              animate="visible"
+            >
+              {[...Array(5)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  variants={{
+                    hidden: { opacity: 0, scale: 0, rotate: -180 },
+                    visible: {
+                      opacity: 1,
+                      scale: 1,
+                      rotate: 0,
+                      transition: {
+                        delay: 0.7 + i * 0.1,
+                        type: "spring",
+                        stiffness: 300
+                      }
+                    }
+                  }}
+                >
+                  <Star className="w-8 h-8 text-yellow-300 fill-current" />
+                </motion.div>
+              ))}
+            </motion.div>
           </div>
         </div>
 
@@ -236,7 +324,7 @@ export default function QuestComplete() {
             BACK HOME
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </AnimatedPage>
   );
 }
